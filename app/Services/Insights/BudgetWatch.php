@@ -5,7 +5,9 @@ namespace App\Services\Insights;
 use App\Models\AgentRun;
 use App\Models\Organization;
 use App\Models\UsageBudget;
+use App\Models\User;
 use App\Notifications\BudgetNotification;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Notification;
 
 /** Holds a business to the limit it set, from what its runs actually cost this month. */
@@ -40,8 +42,12 @@ class BudgetWatch
 
         $budget->update(['warned_for' => now()->format('Y-m')]);
 
-        $payers = Organization::findOrFail($organizationId)->users()->get()->filter(fn ($user) => $user->canInOrganization('billing.manage', $organizationId));
+        Notification::send($this->payers($organizationId), new BudgetNotification($spent, (float) $budget->monthly_limit, $organizationId));
+    }
 
-        Notification::send($payers, new BudgetNotification($spent, (float) $budget->monthly_limit));
+    /** The people who may manage billing in this business: the ones told about its money. */
+    public function payers(int $organizationId): Collection
+    {
+        return Organization::findOrFail($organizationId)->users()->get()->filter(fn (User $user) => $user->canInOrganization('billing.manage', $organizationId))->values();
     }
 }

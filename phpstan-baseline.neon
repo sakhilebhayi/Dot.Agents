@@ -349,15 +349,9 @@ parameters:
 			path: app/Listeners/UpdateReputationOnTaskComplete.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$display_name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Listeners/UpdateReputationOnTaskFailed.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 1
 			path: app/Listeners/UpdateReputationOnTaskFailed.php
 
 		-

@@ -24,11 +24,11 @@ use App\Models\ApprovalRule;
 use App\Models\DecisionLog;
 use App\Models\Organization;
 use App\Models\User;
-use App\Notifications\ApprovalAnsweredNotification;
 use App\Notifications\ApprovalRequiredNotification;
 use App\Services\Approvals\ApprovalDecision;
 use App\Services\Models\ScriptedGateway;
 use App\Services\Runs\RunStepper;
+use App\Services\Runs\RunSweeper;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -96,12 +96,14 @@ class ApprovalFlowTest extends TestCase
 
     private function agentMessage(): string
     {
-        return (string) DB::table('notifications')->where('type', 'like', '%AgentMessageNotification')->value('data');
+        $row = DB::table('platform_notifications')->where('type', 'agent_message')->first();
+
+        return $row === null ? '' : $row->title."\n".$row->body."\n".$row->data;
     }
 
     private function sent(): int
     {
-        return DB::table('notifications')->where('type', 'like', '%AgentMessageNotification')->count();
+        return DB::table('platform_notifications')->where('type', 'agent_message')->count();
     }
 
     public function test_the_card_states_facts_from_the_system_and_keeps_the_agents_words_apart(): void
@@ -160,6 +162,54 @@ class ApprovalFlowTest extends TestCase
         $this->assertSame(1, $this->sent());
         $this->assertSame(AgentRun::COMPLETED, $run->refresh()->status);
         $this->assertSame(AgentEffect::DONE, AgentEffect::firstOrFail()->status);
+    }
+
+    /** The claim committed, then resuming threw: the run is left waiting with its answer on record. */
+    private function answeredButNotResumed(string $status): AgentRun
+    {
+        $run = $this->held();
+        AgentApproval::query()->update(['status' => $status, 'reviewed_by' => $this->approver->id, 'reviewed_at' => now()]);
+
+        return $run;
+    }
+
+    public function test_the_sweeper_resumes_a_run_whose_approval_was_answered_but_never_resumed(): void
+    {
+        $run = $this->answeredButNotResumed('approved');
+        $this->model->say('Done, the team has been told.');
+
+        $this->assertSame(0, app(RunSweeper::class)->sweep()['answered'], 'a fresh answer is left to the request answering it');
+        $this->assertSame(AgentRun::WAITING_APPROVAL, $run->refresh()->status);
+
+        $this->travel(6)->minutes();
+        $this->assertSame(1, app(RunSweeper::class)->sweep()['answered']);
+
+        $this->assertSame(AgentRun::COMPLETED, $run->refresh()->status);
+        $this->assertSame(1, $this->sent());
+        $this->assertSame(0, app(RunSweeper::class)->sweep()['answered']);
+    }
+
+    public function test_the_sweeper_tells_a_run_about_a_refusal_it_never_heard_and_runs_nothing(): void
+    {
+        $run = $this->answeredButNotResumed('rejected');
+        $this->model->say('Understood.');
+
+        $this->travel(6)->minutes();
+        app(RunSweeper::class)->sweep();
+
+        $this->assertSame(AgentRun::COMPLETED, $run->refresh()->status);
+        $this->assertSame(0, $this->sent());
+        $this->assertSame(AgentEffect::DENIED, AgentEffect::firstOrFail()->status);
+    }
+
+    public function test_the_sweeper_leaves_a_run_that_still_waits_for_an_answer(): void
+    {
+        $run = $this->held();
+
+        $this->travel(10)->minutes();
+
+        $this->assertSame(0, app(RunSweeper::class)->sweep()['answered']);
+        $this->assertSame(AgentRun::WAITING_APPROVAL, $run->refresh()->status);
     }
 
     public function test_rejecting_runs_nothing_and_the_agent_hears_the_persons_words(): void
@@ -381,7 +431,8 @@ class ApprovalFlowTest extends TestCase
 
         $notification = new ApprovalRequiredNotification(AgentApproval::firstOrFail(), $this->deployment);
 
-        $this->assertSame(1, DB::table('notifications')->where('type', ApprovalRequiredNotification::class)->where('notifiable_id', $this->approver->id)->count());
+        $this->assertSame(1, DB::table('platform_notifications')->where('type', 'approval_required')->where('user_id', $this->approver->id)->count());
+        $this->assertSame(0, DB::table('notifications')->count());
         $this->assertTrue($notification->toMail($this->approver)->hasTo($this->approver->email));
         $this->assertStringContainsString('approval=', $notification->toArray($this->approver)['url']);
     }
@@ -418,7 +469,7 @@ class ApprovalFlowTest extends TestCase
 
         $this->answer('approved');
 
-        $this->assertSame(1, DB::table('notifications')->where('type', ApprovalAnsweredNotification::class)->count());
+        $this->assertSame(1, DB::table('platform_notifications')->where('type', 'approval_answered')->where('user_id', $this->deployment->deployed_by)->where('organization_id', $this->deployment->organization_id)->count());
     }
 
     public function test_history_records_everything_that_happened(): void

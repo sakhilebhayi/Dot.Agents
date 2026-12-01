@@ -2,8 +2,9 @@
 
 namespace App\Jobs;
 
-use App\Models\PlatformNotification;
 use App\Models\User;
+use App\Notifications\PlatformMessage;
+use App\Services\Notifications\PlatformInbox;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\InteractsWithQueue;
@@ -32,36 +33,22 @@ class SendPlatformNotification implements ShouldQueue
         public readonly ?string $actionLabel = null
     ) {
         $this->onQueue('notifications');
+        // Sent only once the change that caused it has committed (not the queue connection's after_commit, which run dispatch relies on).
+        $this->afterCommit();
     }
 
-    public function handle(): void
+    public function handle(PlatformInbox $inbox): void
     {
-        // Idempotency: skip if a matching unread notification already exists within 5 min
-        $exists = PlatformNotification::where('user_id', $this->userId)
-            ->where('type', $this->type)
-            ->where('title', $this->title)
-            ->where('created_at', '>=', now()->subMinutes(5))
-            ->exists();
-
-        if ($exists) {
-            return;
-        }
-
-        PlatformNotification::create([
-            'user_id' => $this->userId,
-            'organization_id' => $this->organizationId,
-            'type' => $this->type,
-            'title' => $this->title,
-            'body' => $this->message,
-            'priority' => match ($this->severity) {
-                'critical' => 'urgent',
-                'error', 'high' => 'high',
-                'info', 'success' => 'low',
-                default => 'normal',
-            },
-            'data' => $this->data,
-            'action_url' => $this->actionUrl,
-        ]);
+        $inbox->deliver($this->userId, new PlatformMessage(
+            organizationId: $this->organizationId,
+            type: $this->type,
+            title: $this->title,
+            body: $this->message,
+            severity: $this->severity,
+            actionUrl: $this->actionUrl,
+            actionLabel: $this->actionLabel,
+            data: $this->data,
+        ));
     }
 
     public static function toAdmins(
@@ -71,7 +58,8 @@ class SendPlatformNotification implements ShouldQueue
         string $message,
         string $severity = 'warning',
         array $data = [],
-        ?string $actionUrl = null
+        ?string $actionUrl = null,
+        ?string $actionLabel = null
     ): void {
         $admins = User::whereHas('organizations', fn ($q) => $q
             ->where('organizations.id', $organizationId)
@@ -89,7 +77,8 @@ class SendPlatformNotification implements ShouldQueue
                 message: $message,
                 severity: $severity,
                 data: $data,
-                actionUrl: $actionUrl
+                actionUrl: $actionUrl,
+                actionLabel: $actionLabel
             ));
         }
     }

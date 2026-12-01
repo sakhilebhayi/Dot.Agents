@@ -40,7 +40,7 @@ class NotifyMember implements AgentTool
             throw new ToolFailure('That person is not in this business.');
         }
 
-        $notification = new AgentMessageNotification($context->run->deployment->name, $arguments['subject'], $arguments['message'], $context->run->uuid);
+        $notification = new AgentMessageNotification($context->run->deployment->name, $arguments['subject'], $arguments['message'], $context->run->uuid, $context->organizationId());
         // Derived from the effect, so sending it twice can only ever store it once.
         $notification->id = Uuid::uuid5(Uuid::NAMESPACE_URL, $context->idempotencyKey)->toString();
         $member->notify($notification);

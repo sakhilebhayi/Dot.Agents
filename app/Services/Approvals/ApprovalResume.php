@@ -51,6 +51,35 @@ class ApprovalResume
         $this->resume($approval, 'A person answered');
     }
 
+    /**
+     * The answer is on record but the run never heard it: whatever came after the claim threw, or the worker died. Used by
+     * RunSweeper. Carries on from the record: an approval is replayed (ApprovalDesk still checks the action against the
+     * approved hash before anything runs, so an edit that was lost cannot run as the original); a refusal that already
+     * reached the journal only wakes the run, otherwise it is told now.
+     */
+    public function recover(AgentApproval $approval): void
+    {
+        $effect = $this->effect($approval);
+
+        if ($approval->status === 'approved') {
+            $this->approved($approval);
+
+            return;
+        }
+
+        if ($effect?->status === AgentEffect::DENIED) {
+            $this->resume($approval, 'A person answered');
+
+            return;
+        }
+
+        $this->declined($approval, (string) $approval->status, match ($approval->status) {
+            'expired' => 'Nobody answered in time, so this was not done.',
+            'rejected' => 'A person said no.',
+            default => 'A person asked for changes.',
+        });
+    }
+
     /** An approval step in a workflow passes on what it was shown, and the workflow moves on. */
     private function answerStep(AgentApproval $approval, string $status, ?string $message): void
     {

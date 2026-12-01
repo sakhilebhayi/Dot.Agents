@@ -11,6 +11,9 @@ class NotifyOnApprovalProcessed implements ShouldQueue
 {
     public string $queue = 'notifications';
 
+    /** Queued only after the transaction that fired the event commits. */
+    public bool $afterCommit = true;
+
     public function handle(ApprovalProcessed $event): void
     {
         $approval = $event->approval;

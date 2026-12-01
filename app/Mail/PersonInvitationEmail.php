@@ -24,9 +24,10 @@ class PersonInvitationEmail extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'emails.person-invitation', with: [
-            'roleLabel' => OrgRoles::LABELS[$this->role] ?? 'Member',
-            'days' => PersonInvitations::DAYS_VALID,
-        ]);
+        return new Content(view: 'emails.person-invitation',
+            text: 'emails.text.person-invitation', with: [
+                'roleLabel' => OrgRoles::LABELS[$this->role] ?? 'Member',
+                'days' => PersonInvitations::DAYS_VALID,
+            ]);
     }
 }

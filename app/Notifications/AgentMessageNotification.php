@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Notifications\Channels\PlatformChannel;
 use Illuminate\Notifications\Notification;
 
 /** A message an agent sent a person, labelled as coming from the agent. */
@@ -12,17 +13,25 @@ class AgentMessageNotification extends Notification
         private readonly string $subject,
         private readonly string $message,
         private readonly string $run,
+        private readonly int $organizationId,
     ) {}
 
     /** @return list<string> */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return [PlatformChannel::class];
     }
 
-    /** @return array<string, string> */
-    public function toArray(object $notifiable): array
+    public function toPlatform(object $notifiable): PlatformMessage
     {
-        return ['type' => 'agent_message', 'agent' => $this->agent, 'subject' => $this->subject, 'message' => $this->message, 'run' => $this->run];
+        return new PlatformMessage(
+            organizationId: $this->organizationId,
+            type: 'agent_message',
+            title: "{$this->agent}: {$this->subject}",
+            body: $this->message,
+            actionUrl: route('runs.show', ['run' => $this->run], false),
+            actionLabel: 'Open the run',
+            data: ['agent' => $this->agent, 'subject' => $this->subject, 'run' => $this->run],
+        );
     }
 }

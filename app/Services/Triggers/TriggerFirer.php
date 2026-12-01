@@ -12,6 +12,7 @@ use App\Models\AgentRun;
 use App\Models\AgentTrigger;
 use App\Models\AgentWorkflow;
 use App\Models\WorkflowExecution;
+use App\Services\Runs\RunAlerts;
 use App\Support\MarkedData;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -19,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 /** Turns a trigger into work. Every fire has a key, so a repeated event or a retried delivery starts nothing twice. */
 class TriggerFirer
 {
-    public function __construct(private readonly StartRunAction $runs, private readonly StartWorkflowAction $workflows) {}
+    public function __construct(private readonly StartRunAction $runs, private readonly StartWorkflowAction $workflows, private readonly RunAlerts $alerts) {}
 
     public function fire(AgentTrigger $trigger, string $key, ?string $content = null): AgentRun|WorkflowExecution|null
     {
@@ -34,6 +35,7 @@ class TriggerFirer
                 ));
         } catch (RunRefused|ValidationException|HttpException $e) {
             $trigger->update(['last_error' => mb_substr($e->getMessage(), 0, 500)]);
+            rescue(fn () => $this->alerts->triggerFailed($trigger, mb_substr($e->getMessage(), 0, 500)));
 
             return null;
         }

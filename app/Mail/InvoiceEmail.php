@@ -18,12 +18,15 @@ class InvoiceEmail extends Mailable implements ShouldQueue
     public function __construct(
         public readonly Invoice $invoice,
         public readonly Organization $organization,
-    ) {}
+    ) {
+        // Queued only once the transaction that caused it has committed.
+        $this->afterCommit();
+    }
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Invoice #{$this->invoice->invoice_number} — Dot.Agents",
+            subject: "Dot.Agents invoice {$this->invoice->invoice_number}",
         );
     }
 
@@ -31,6 +34,7 @@ class InvoiceEmail extends Mailable implements ShouldQueue
     {
         return new Content(
             view: 'emails.invoice',
+            text: 'emails.text.invoice',
             with: [
                 'invoiceNumber' => $this->invoice->invoice_number,
                 'orgName' => $this->organization->name,
@@ -38,7 +42,7 @@ class InvoiceEmail extends Mailable implements ShouldQueue
                 'currency' => strtoupper($this->invoice->currency ?? 'USD'),
                 'dueDate' => $this->invoice->due_date,
                 'billingPeriod' => $this->invoice->billing_period_label ?? '',
-                'invoiceUrl' => url("/billing/invoices/{$this->invoice->id}"),
+                'invoiceUrl' => route('billing.index'),
                 'lineItems' => collect($this->invoice->line_items ?? [])
                     ->map(fn ($item) => [
                         'description' => $item['description'] ?? 'Service',

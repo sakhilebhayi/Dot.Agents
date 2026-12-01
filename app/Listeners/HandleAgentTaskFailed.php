@@ -4,8 +4,8 @@ namespace App\Listeners;
 
 use App\Events\AgentTaskFailed;
 use App\Jobs\RunDigitalImmuneSystemCheck;
-use App\Models\AgentTask;
 use App\Services\Governance\AuditService;
+use App\Services\Runs\FailureCount;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Log;
 
@@ -38,13 +38,10 @@ class HandleAgentTaskFailed implements ShouldQueue
             return;
         }
 
-        // If too many consecutive failures, flag the deployment for DIS review
-        $recentFailures = AgentTask::where('agent_deployment_id', $deployment->id)
-            ->where('status', 'failed')
-            ->where('created_at', '>=', now()->subHour())
-            ->count();
+        // If too many failures in the last hour, flag the deployment for DIS review (the same counter RunAlerts emails on)
+        $recentFailures = app(FailureCount::class)->lastHour($deployment->id);
 
-        if ($recentFailures >= 3) {
+        if ($recentFailures >= FailureCount::REPEATED) {
             Log::error('AgentDeployment: 3+ failures in 1 hour, triggering DIS check', [
                 'deployment_id' => $deployment->id,
             ]);

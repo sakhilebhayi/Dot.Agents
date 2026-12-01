@@ -19,12 +19,15 @@ class ApprovalRequestedEmail extends Mailable implements ShouldQueue
     public function __construct(
         public readonly AgentApproval $approval,
         public readonly AgentDeployment $deployment,
-    ) {}
+    ) {
+        // Queued only once the transaction that caused it has committed.
+        $this->afterCommit();
+    }
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "[Action Required] AI Agent Approval Requested — {$this->deployment->name}",
+            subject: "{$this->deployment->name} is waiting for your answer",
         );
     }
 
@@ -32,6 +35,7 @@ class ApprovalRequestedEmail extends Mailable implements ShouldQueue
     {
         return new Content(
             view: 'emails.approval-requested',
+            text: 'emails.text.approval-requested',
             with: [
                 'deploymentName' => $this->deployment->name,
                 'agentName' => $this->deployment->agent->name ?? 'Agent',

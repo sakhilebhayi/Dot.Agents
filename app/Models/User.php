@@ -123,9 +123,13 @@ class User extends Authenticatable implements PasskeyUser
         return $this->hasMany(AuditLog::class);
     }
 
-    public function unreadNotificationsCount(): int
+    /** Unread bell items for the business this person has open, the same set the bell counts. */
+    public function unreadNotificationsCount(?int $organizationId = null): int
     {
-        return $this->platformNotifications()->whereNull('read_at')->count();
+        $organizationId ??= TenantContext::id() ?? $this->currentOrganization()?->id;
+
+        return $this->platformNotifications()->withoutGlobalScope('organization')
+            ->where('platform_notifications.organization_id', $organizationId)->whereNull('read_at')->count();
     }
 
     public function pendingApprovals()

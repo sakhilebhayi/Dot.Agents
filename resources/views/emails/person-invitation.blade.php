@@ -1,8 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<body style="margin:0;padding:24px;background:#ffffff;color:#17151e;font-family:Arial,sans-serif;font-size:16px;line-height:1.5">
-    <p>{{ $invitedBy }} invited you to join <b>{{ $businessName }}</b> on Dot.Agents as {{ strtolower($roleLabel) }}.</p>
-    <p><a href="{{ $link }}" style="color:#17151e">Open your invitation</a></p>
-    <p>The link works for {{ $days }} days, and only with the account that uses this email address.</p>
-</body>
-</html>
+<x-mail.layout :title="'Join '.$businessName.' on Dot.Agents'" :preheader="$invitedBy.' invited you as '.strtolower($roleLabel).'.'" :reason="'You get this because '.$invitedBy.' entered this address. If you do not know them, ignore it and nothing happens.'">
+    <x-mail.text>{{ $invitedBy }} invited you to join {{ $businessName }} on Dot.Agents as {{ strtolower($roleLabel) }}.</x-mail.text>
+    <x-mail.button :href="$link">Open your invitation</x-mail.button>
+    <x-mail.text muted>The link works for {{ $days }} days, and only with the account that uses this email address.</x-mail.text>
+</x-mail.layout>

@@ -511,10 +511,18 @@ a.row:hover, button.row:hover { background: var(--raised); }
 @media (max-width: 479px) { .dh-brand__name { display: none; } }
 .bell-item { align-items: flex-start; }
 .bell-text { flex: 1; min-width: 0; color: var(--dhp-ink-2, var(--muted)); }
-.bell-text b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.bell-text b { display: block; color: var(--dhp-ink, var(--text)); font-weight: 500; overflow-wrap: anywhere; }
 .bell-item[data-unread] .bell-text b { font-weight: 600; }
 .bell-body { display: -webkit-box; margin: 2px 0 0; overflow: hidden; font-size: 13px; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
-.bell-text time { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; }
+.bell-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 4px; font-size: 12px; line-height: 16px; }
+.bell-meta time { font-variant-numeric: tabular-nums; }
+/* An item with a destination is one link; the dot-ui item-link defaults (inline-flex, underline) do not fit a block of text. */
+.dh-panel__item a.bell-link { display: block; min-height: 0; margin: -6px -8px; padding: 6px 8px; border-radius: var(--radius-chip); color: var(--dhp-ink-2, var(--muted)); text-decoration: none; }
+.dh-panel__item a.bell-link b { color: var(--dhp-ink, var(--text)); }
+.dh-panel__item a.bell-link:hover { background: var(--dhp-hover); }
+.dh-panel__item a.bell-link:hover .bell-go { text-decoration-thickness: 2px; }
+.dh-panel__item a.bell-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.bell-go { color: var(--dhp-ink, var(--text)); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .hs-sub { color: var(--dsr-text-3, var(--muted)); font-size: 12px; }
 .search-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 

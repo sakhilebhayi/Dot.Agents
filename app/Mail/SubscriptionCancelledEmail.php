@@ -16,12 +16,15 @@ class SubscriptionCancelledEmail extends Mailable implements ShouldQueue
 
     public function __construct(
         public readonly Organization $organization,
-    ) {}
+    ) {
+        // Queued only once the transaction that caused it has committed.
+        $this->afterCommit();
+    }
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Subscription cancelled — Dot.Agents',
+            subject: 'Your Dot.Agents subscription is cancelled',
         );
     }
 
@@ -29,9 +32,10 @@ class SubscriptionCancelledEmail extends Mailable implements ShouldQueue
     {
         return new Content(
             view: 'emails.subscription-cancelled',
+            text: 'emails.text.subscription-cancelled',
             with: [
                 'orgName' => $this->organization->name,
-                'reactivateUrl' => url('/billing/reactivate'),
+                'reactivateUrl' => route('billing.plans'),
             ],
         );
     }

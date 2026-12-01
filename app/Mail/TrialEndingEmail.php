@@ -18,12 +18,15 @@ class TrialEndingEmail extends Mailable implements ShouldQueue
     public function __construct(
         public readonly Organization $organization,
         public readonly ?string $trialEndsAt = null,
-    ) {}
+    ) {
+        // Queued only once the transaction that caused it has committed.
+        $this->afterCommit();
+    }
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Your trial ends soon — keep your AI Workforce running',
+            subject: 'Your Dot.Agents trial ends soon',
         );
     }
 
@@ -31,12 +34,13 @@ class TrialEndingEmail extends Mailable implements ShouldQueue
     {
         return new Content(
             view: 'emails.trial-ending',
+            text: 'emails.text.trial-ending',
             with: [
                 'orgName' => $this->organization->name,
                 'trialEndsAt' => $this->trialEndsAt
                     ? Carbon::parse($this->trialEndsAt)->format('M j, Y')
                     : null,
-                'upgradeUrl' => url('/billing/upgrade'),
+                'upgradeUrl' => route('billing.plans'),
             ],
         );
     }

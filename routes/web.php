@@ -5,6 +5,7 @@ use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\GuardianHealthController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\NotificationOpenController;
 use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ReadyController;
 use App\Http\Controllers\SchedulerProbeController;
@@ -93,6 +94,9 @@ Route::middleware([
 
     // Dashboard
     Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
+
+    // A bell item: marks it read and goes where it points (same-origin only)
+    Route::get('/notifications/{notification}/open', NotificationOpenController::class)->whereUuid('notification')->name('notifications.open');
 
     // Search across this business (the header search submits here)
     Route::get('/search', [SearchController::class, 'index'])->middleware('throttle:60,1')->name('search');
