@@ -14,7 +14,7 @@
                 <div><dt>Secret</dt><dd>{{ $newSecret }}</dd></div>
                 <div><dt>Sign with</dt><dd>X-Dot-Timestamp: seconds since 1970
 X-Dot-Signature: sha256= + HMAC-SHA256 of "timestamp.body"
-(with an Idempotency-Key header: "timestamp.key.body")</dd></div>
+(with an Idempotency-Key header: timestamp, newline, key, newline, body)</dd></div>
             </dl>
         </div>
     @endif
