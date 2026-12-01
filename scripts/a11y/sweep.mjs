@@ -7,7 +7,7 @@
  *   npm run a11y                       public and signed-in pages
  *   npm run a11y -- --public           public pages only
  *   npm run a11y -- --shots docs/x     also save a screenshot of every page and state (add --widths 1440,768,390)
- *   npm run a11y -- --only dashboard   pages whose name contains the word
+ *   npm run a11y -- --only runs,social pages whose name contains one of the words
  *
  * Needs: php with pdo_sqlite, a built public/build (npm run build), and `npx playwright install chromium` once.
  * It never touches .env: everything is passed in the environment, and production is refused by the app itself.
@@ -130,7 +130,7 @@ async function sweep(browser, pages, signedIn) {
                 if (!page.url().includes('/dashboard')) throw new Error(`Sign-in landed on ${page.url()}`);
             }
             for (const [name, target] of pages) {
-                if (only && !name.includes(only)) continue;
+                if (only && !only.split(',').some((word) => name.includes(word))) continue;
                 const label = `${name} @${width} ${theme}`;
                 try {
                     const { url, click } = await resolveTarget(page, target);

@@ -534,6 +534,7 @@ a.row:hover, button.row:hover { background: var(--raised); }
 
 /* Touch and tablet: every control is at least 44px, text fields are 16px (iOS zooms the page into anything smaller). Desktop keeps the dense 34px. */
 @media (max-width: 1024px), (pointer: coarse) {
+    .card-head:has(.select, .btn) { padding-block: 6px; } /* a 44px control never touches the head's rules */
     :root { --control-h: 44px; }
     .btn, .btn.small, .icon-btn { min-height: 44px; }
     .btn.small { height: 44px; padding: 0 12px; font-size: 14px; }
@@ -560,4 +561,5 @@ a.row:hover, button.row:hover { background: var(--raised); }
 }
 
 /* EA-6: the avatar's initials come from --dh-initials (the platform layout sets it), so the account button's text is its name alone. */
-.dh-avatar::before { content: var(--dh-initials, ''); }
+.dh-avatar { position: relative; }
+.dh-avatar::before { content: var(--dh-initials, ''); position: absolute; inset: 0; display: grid; place-items: center; }
