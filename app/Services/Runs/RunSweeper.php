@@ -134,9 +134,20 @@ class RunSweeper
             return false;
         }
 
-        return DB::table((string) config('queue.connections.agents.table'))
+        // The payload is JSON holding the serialized job, so its quotes are escaped. Narrow with plain fragments, then
+        // read the few candidates' command and match the job class and run id exactly.
+        $connection = config('queue.connections.agents');
+
+        return DB::connection($connection['connection'] ?? null)->table((string) $connection['table'])
             ->where('queue', config('agents.queue'))
-            ->where('payload', 'like', '%"runId";i:'.$run->id.';%')
-            ->exists();
+            ->where('payload', 'like', '%RunAgentStep%')
+            ->where('payload', 'like', '%i:'.$run->id.';%')
+            ->limit(50)->pluck('payload')
+            ->contains(function (string $payload) use ($run) {
+                $data = json_decode($payload, true)['data'] ?? [];
+
+                return ($data['commandName'] ?? null) === RunAgentStep::class
+                    && str_contains((string) ($data['command'] ?? ''), '"runId";i:'.$run->id.';');
+            });
     }
 }
