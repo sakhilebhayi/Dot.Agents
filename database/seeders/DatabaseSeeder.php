@@ -3,9 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -14,16 +14,18 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // These accounts have passwords in a public repository.
         abort_if(app()->isProduction(), 500, 'Demo accounts are never seeded in production. Seed the catalogue with AgentPlatformSeeder.');
 
-        // User::factory(10)->withPersonalTeam()->create();
+        // The repository is public: the password is generated here and printed once, never committed.
+        $password = Str::password(20);
 
         User::factory()->withPersonalTeam()->create([
             'name' => 'Platform Admin',
-            'email' => 'admin@dotagents.com',
-            'password' => Hash::make('DotAgents2024!'),
+            'email' => 'admin@example.com',
+            'password' => Hash::make($password),
         ]);
+
+        $this->command?->line('  <fg=yellow>Local admin:</> admin@example.com / '.$password.'  (shown once)');
 
         $this->call([
             AgentPlatformSeeder::class,
