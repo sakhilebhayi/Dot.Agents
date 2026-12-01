@@ -41,7 +41,7 @@ class HandleSkillApprovalRequested implements ShouldQueue
                     'skill_approval_id' => $approval->id,
                     'skill_id' => $approval->skill_id,
                     'skill_name' => $approval->skill?->name,
-                    'requested_by_agent' => $deployment?->display_name,
+                    'requested_by_agent' => $deployment->display_name,
                     'risk_level' => $approval->risk_level ?? 'medium',
                 ]
             );

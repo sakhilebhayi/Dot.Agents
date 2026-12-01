@@ -24,6 +24,7 @@ class AgentPersona extends Model
         'is_active' => 'boolean',
     ];
 
+    /** @return BelongsTo<Agent, $this> */
     public function agent(): BelongsTo
     {
         return $this->belongsTo(Agent::class);

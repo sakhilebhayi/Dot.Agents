@@ -87,16 +87,19 @@ class Agent extends Model
         static::deleted(fn () => TaggableCache::flush(['agents', 'catalog']));
     }
 
+    /** @return BelongsTo<AgentCategory, $this> */
     public function category(): BelongsTo
     {
         return $this->belongsTo(AgentCategory::class);
     }
 
+    /** @return BelongsTo<AgentDepartment, $this> */
     public function agentDepartment(): BelongsTo
     {
         return $this->belongsTo(AgentDepartment::class, 'department_id');
     }
 
+    /** @return HasMany<AgentPersona, $this> */
     public function personas(): HasMany
     {
         return $this->hasMany(AgentPersona::class);
@@ -108,11 +111,13 @@ class Agent extends Model
         return $this->hasOne(AgentPersona::class)->where('is_default', true);
     }
 
+    /** @return HasMany<AgentDeployment, $this> */
     public function deployments(): HasMany
     {
         return $this->hasMany(AgentDeployment::class);
     }
 
+    /** @return HasMany<AgentReview, $this> */
     public function reviews(): HasMany
     {
         return $this->hasMany(AgentReview::class);

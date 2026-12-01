@@ -60,11 +60,13 @@ class AgentPlugin extends Model
     // Relationships
     // ──────────────────────────────────────────────
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return HasMany<AgentPluginInstallation, $this> */
     public function installations(): HasMany
     {
         return $this->hasMany(AgentPluginInstallation::class, 'plugin_id');

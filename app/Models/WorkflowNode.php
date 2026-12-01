@@ -39,11 +39,13 @@ class WorkflowNode extends Model
         });
     }
 
+    /** @return BelongsTo<AgentWorkflow, $this> */
     public function workflow(): BelongsTo
     {
         return $this->belongsTo(AgentWorkflow::class);
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);

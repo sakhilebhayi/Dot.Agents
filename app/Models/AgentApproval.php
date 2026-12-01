@@ -39,6 +39,7 @@ class AgentApproval extends Model
         });
     }
 
+    /** @return BelongsTo<AgentTask, $this> */
     public function task(): BelongsTo
     {
         return $this->belongsTo(AgentTask::class);
@@ -68,6 +69,7 @@ class AgentApproval extends Model
         return $this->belongsTo(User::class, 'requested_from');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');

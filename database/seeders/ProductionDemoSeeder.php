@@ -33,20 +33,30 @@ use Illuminate\Support\Str;
  * Run:
  *   php artisan db:seed --class=ProductionDemoSeeder
  *
- * Login:
- *   Email   : demo@dotagents.com
- *   Password: DemoAdmin2026!
+ * Login: demo@example.com with a password generated at seed time and printed once to the console. Nothing secret
+ * is in this file (the repository is public). It refuses to run in production unless ALLOW_DEMO_SEED=true is set in
+ * the environment of that one command.
  */
 class ProductionDemoSeeder extends Seeder
 {
+    public const ADMIN_EMAIL = 'demo@example.com';
+
+    /** One random password for every demo account this run creates; printed once, never stored in the repository. */
+    private string $password;
+
     // ─────────────────────────────────────────────────────────────────────────
     // Entry point
     // ─────────────────────────────────────────────────────────────────────────
 
     public function run(): void
     {
-        // These accounts have passwords in a public repository.
-        abort_if(app()->isProduction(), 500, 'Demo accounts are never seeded in production. Seed the catalogue with AgentPlatformSeeder.');
+        abort_if(
+            app()->isProduction() && ! filter_var(env('ALLOW_DEMO_SEED', false), FILTER_VALIDATE_BOOL),
+            500,
+            'Demo accounts are not seeded in production unless ALLOW_DEMO_SEED=true is set for this command. Seed the catalogue with AgentPlatformSeeder.',
+        );
+
+        $this->password = Str::password(20);
 
         $this->command->info('▶  ProductionDemoSeeder starting …');
 
@@ -60,7 +70,7 @@ class ProductionDemoSeeder extends Seeder
 
         $this->command->info('✅  Demo environment ready.');
         $this->command->newLine();
-        $this->command->line('  <fg=yellow>Login:</> demo@dotagents.com / DemoAdmin2026!');
+        $this->command->line('  <fg=yellow>Login:</> '.self::ADMIN_EMAIL.' / '.$this->password.'  (shown once; the same password opens every demo account created in this run)');
         $this->command->line('  <fg=yellow>Org:</>   '.$org->name.' (plan: enterprise)');
         $this->command->line('  <fg=yellow>Agents deployed:</> '.AgentDeployment::withoutGlobalScopes()->where('organization_id', $org->id)->count());
         $this->command->line('  <fg=yellow>Tasks seeded:</> '.AgentTask::withoutGlobalScopes()->where('organization_id', $org->id)->count());
@@ -74,10 +84,10 @@ class ProductionDemoSeeder extends Seeder
     private function ensureAdminUser(): User
     {
         return User::firstOrCreate(
-            ['email' => 'demo@dotagents.com'],
+            ['email' => self::ADMIN_EMAIL],
             [
                 'name' => 'Demo Admin',
-                'password' => Hash::make('DemoAdmin2026!'),
+                'password' => Hash::make($this->password),
                 'email_verified_at' => now(),
             ]
         );
@@ -94,7 +104,7 @@ class ProductionDemoSeeder extends Seeder
             [
                 'name' => 'Dot Ventures Inc.',
                 'owner_id' => $admin->id,
-                'domain' => 'dotventures.com',
+                'domain' => 'example.com',
                 'industry' => 'Technology',
                 'size' => '201-500',
                 'country' => 'US',
@@ -147,32 +157,32 @@ class ProductionDemoSeeder extends Seeder
         $usersData = [
             [
                 'name' => 'Sarah Chen',
-                'email' => 'sarah.chen@dotventures.com',
-                'password' => Hash::make('Finance2026!'),
+                'email' => 'sarah.chen@example.com',
+                'password' => Hash::make($this->password),
                 'role' => 'admin',
                 'job_title' => 'Finance Director',
                 'department' => 'finance',
             ],
             [
                 'name' => 'Marcus Williams',
-                'email' => 'marcus.williams@dotventures.com',
-                'password' => Hash::make('HRLead2026!'),
+                'email' => 'marcus.williams@example.com',
+                'password' => Hash::make($this->password),
                 'role' => 'member',
                 'job_title' => 'HR Director',
                 'department' => 'hr',
             ],
             [
                 'name' => 'Priya Sharma',
-                'email' => 'priya.sharma@dotventures.com',
-                'password' => Hash::make('ITLead2026!'),
+                'email' => 'priya.sharma@example.com',
+                'password' => Hash::make($this->password),
                 'role' => 'admin',
                 'job_title' => 'Head of IT',
                 'department' => 'it',
             ],
             [
                 'name' => 'James Okafor',
-                'email' => 'james.okafor@dotventures.com',
-                'password' => Hash::make('SalesLead2026!'),
+                'email' => 'james.okafor@example.com',
+                'password' => Hash::make($this->password),
                 'role' => 'member',
                 'job_title' => 'VP Sales',
                 'department' => 'sales',

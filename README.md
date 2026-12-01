@@ -27,11 +27,12 @@ cp .env.example .env
 composer install
 npm install && npm run build
 php artisan key:generate
+touch database/database.sqlite
 php artisan migrate
 php artisan serve
 ```
 
-`.env.example` sets `DB_CONNECTION=pgsql`. For SQLite set `DB_CONNECTION=sqlite` and `DB_DATABASE` to a file path. To run agents with no provider key, set `AI_PROVIDER=scripted` outside production: a stand-in answers and every step says so.
+`.env.example` uses SQLite, as production does (`database/database.sqlite` unless `DB_DATABASE` names another file). Postgres lines are there, commented out, for reproducing CI's Postgres job. To run agents with no provider key, set `AI_PROVIDER=scripted` outside production: a stand-in answers and every step says so.
 
 ## Test
 

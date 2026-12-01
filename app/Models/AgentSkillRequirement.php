@@ -38,6 +38,7 @@ class AgentSkillRequirement extends Model
 
     // ── Relationships ────────────────────────────────────
 
+    /** @return BelongsTo<AgentSkill, $this> */
     public function skill(): BelongsTo
     {
         return $this->belongsTo(AgentSkill::class, 'skill_id');

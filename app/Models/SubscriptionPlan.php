@@ -33,6 +33,7 @@ class SubscriptionPlan extends Model
         return 'slug';
     }
 
+    /** @return HasMany<OrganizationSubscription, $this> */
     public function subscriptions(): HasMany
     {
         return $this->hasMany(OrganizationSubscription::class);

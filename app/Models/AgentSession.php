@@ -50,26 +50,31 @@ class AgentSession extends Model
             ->where('ended_at', '<=', now()->subDays(60));
     }
 
+    /** @return BelongsTo<AgentDeployment, $this> */
     public function deployment(): BelongsTo
     {
         return $this->belongsTo(AgentDeployment::class, 'agent_deployment_id');
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<AgentMessage, $this> */
     public function messages(): HasMany
     {
         return $this->hasMany(AgentMessage::class, 'session_id');
     }
 
+    /** @return HasMany<AgentTask, $this> */
     public function tasks(): HasMany
     {
         return $this->hasMany(AgentTask::class, 'session_id');

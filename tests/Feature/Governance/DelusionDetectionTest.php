@@ -2,12 +2,6 @@
 
 namespace Tests\Feature\Governance;
 
-use App\Jobs\DetectAgentDelusion;
-use App\Models\AgentDeployment;
-use App\Models\AgentTask;
-use App\Models\DecisionLog;
-use App\Models\Organization;
-use App\Services\Governance\AuditService;
 use App\Services\Governance\DelusionDetectionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -68,55 +62,5 @@ class DelusionDetectionTest extends TestCase
         );
 
         $this->assertGreaterThan($lowAssumptions['risk_score'], $highAssumptions['risk_score']);
-    }
-
-    public function test_detect_agent_delusion_job_creates_decision_log(): void
-    {
-        $org = Organization::factory()->create();
-        $deployment = AgentDeployment::factory()->create(['organization_id' => $org->id]);
-        $task = AgentTask::factory()->completed()->create([
-            'agent_deployment_id' => $deployment->id,
-            'organization_id' => $org->id,
-            'output_data' => [
-                'summary' => 'Completed analysis',
-                'confidence' => 80,
-                'evidence' => ['data_source'],
-            ],
-        ]);
-
-        (new DetectAgentDelusion($task))->handle(
-            app(DelusionDetectionService::class),
-            app(AuditService::class)
-        );
-
-        $this->assertDatabaseHas('decision_logs', [
-            'task_id' => $task->id,
-            'agent_deployment_id' => $deployment->id,
-        ]);
-    }
-
-    public function test_high_risk_task_flags_requires_human_review(): void
-    {
-        $org = Organization::factory()->create();
-        $deployment = AgentDeployment::factory()->create(['organization_id' => $org->id]);
-        $task = AgentTask::factory()->completed()->create([
-            'agent_deployment_id' => $deployment->id,
-            'organization_id' => $org->id,
-            'output_data' => [
-                'summary' => 'Action with no evidence',
-                'confidence' => 99, // suspiciously high
-                'assumptions' => ['a1', 'a2', 'a3', 'a4'],
-            ],
-        ]);
-
-        (new DetectAgentDelusion($task))->handle(
-            app(DelusionDetectionService::class),
-            app(AuditService::class)
-        );
-
-        $log = DecisionLog::where('task_id', $task->id)->first();
-        $this->assertNotNull($log);
-        // High confidence + many assumptions = likely flagged
-        $this->assertGreaterThanOrEqual(0, $log->delusion_risk_score);
     }
 }

@@ -2,9 +2,7 @@
 
 namespace App\Providers;
 
-use App\Services\AI\AgentPluginService;
 use App\Services\AI\AgentSandboxService;
-use App\Services\AI\MemoryService;
 use App\Services\AI\OutputModerationService;
 use App\Services\AI\SkillExecutionPipeline;
 use App\Services\AI\SkillRegistryService;
@@ -20,7 +18,6 @@ class AgentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(MemoryService::class);
         $this->app->singleton(ToolPermissionService::class);
         $this->app->singleton(OutputModerationService::class);
 
@@ -29,8 +26,6 @@ class AgentServiceProvider extends ServiceProvider
                 $app->make(ToolPermissionService::class)
             );
         });
-
-        $this->app->singleton(AgentPluginService::class);
 
         // Skill Registry — singleton so the built-in skill map is only constructed once
         $this->app->singleton(SkillRegistryService::class);

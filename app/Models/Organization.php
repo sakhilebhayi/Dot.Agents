@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
 
@@ -29,6 +30,7 @@ class Organization extends Model
         'subscription_ends_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<User, $this> */
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
@@ -42,58 +44,69 @@ class Organization extends Model
             ->withTimestamps();
     }
 
+    /** @return HasMany<Department, $this> */
     public function departments(): HasMany
     {
         return $this->hasMany(Department::class);
     }
 
+    /** @return HasMany<OrganizationSocialCredential, $this> */
     public function socialCredentials(): HasMany
     {
         return $this->hasMany(OrganizationSocialCredential::class);
     }
 
+    /** @return HasMany<Division, $this> */
     public function divisions(): HasMany
     {
         return $this->hasMany(Division::class);
     }
 
+    /** @return HasMany<AgentDeployment, $this> */
     public function agentDeployments(): HasMany
     {
         return $this->hasMany(AgentDeployment::class);
     }
 
+    /** @return HasMany<AgentDeployment, $this> */
     public function activeDeployments(): HasMany
     {
         return $this->hasMany(AgentDeployment::class)->where('status', 'active');
     }
 
+    /** @return HasMany<KnowledgeBase, $this> */
     public function knowledgeBases(): HasMany
     {
         return $this->hasMany(KnowledgeBase::class);
     }
 
+    /** @return HasMany<AuditLog, $this> */
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class);
     }
 
+    /** @return HasMany<OrganizationSubscription, $this> */
     public function subscription(): HasMany
     {
         return $this->hasMany(OrganizationSubscription::class);
     }
 
-    public function activeSubscription()
+    /** @return HasOne<OrganizationSubscription, $this> */
+    public function activeSubscription(): HasOne
     {
         return $this->hasOne(OrganizationSubscription::class)
             ->where('status', 'active')
             ->latest();
     }
 
+    /** @return HasMany<AgentWorkflow, $this> */
     public function workflows(): HasMany
     {
         return $this->hasMany(AgentWorkflow::class);
     }
 
+    /** @return HasMany<SecurityEvent, $this> */
     public function securityEvents(): HasMany
     {
         return $this->hasMany(SecurityEvent::class);

@@ -62,21 +62,25 @@ class AgentSkillExecution extends Model
 
     // ── Relationships ────────────────────────────────────
 
+    /** @return BelongsTo<AgentSkill, $this> */
     public function skill(): BelongsTo
     {
         return $this->belongsTo(AgentSkill::class, 'skill_id');
     }
 
+    /** @return BelongsTo<AgentDeployment, $this> */
     public function deployment(): BelongsTo
     {
         return $this->belongsTo(AgentDeployment::class, 'agent_deployment_id');
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<AgentTask, $this> */
     public function task(): BelongsTo
     {
         return $this->belongsTo(AgentTask::class, 'task_id');

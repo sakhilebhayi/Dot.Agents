@@ -102,6 +102,7 @@ class AgentDeployment extends Model
         return $this->belongsTo(Agent::class);
     }
 
+    /** @return BelongsTo<Department, $this> */
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);
@@ -113,46 +114,55 @@ class AgentDeployment extends Model
         return $this->belongsTo(User::class, 'deployed_by');
     }
 
+    /** @return HasMany<AgentSession, $this> */
     public function sessions(): HasMany
     {
         return $this->hasMany(AgentSession::class);
     }
 
+    /** @return HasMany<AgentTask, $this> */
     public function tasks(): HasMany
     {
         return $this->hasMany(AgentTask::class);
     }
 
+    /** @return HasMany<AgentMemory, $this> */
     public function memories(): HasMany
     {
         return $this->hasMany(AgentMemory::class);
     }
 
+    /** @return HasMany<DecisionLog, $this> */
     public function decisionLogs(): HasMany
     {
         return $this->hasMany(DecisionLog::class);
     }
 
+    /** @return HasMany<AgentScorecard, $this> */
     public function scorecards(): HasMany
     {
         return $this->hasMany(AgentScorecard::class);
     }
 
+    /** @return HasOne<AgentScorecard, $this> */
     public function latestScorecard(): HasOne
     {
         return $this->hasOne(AgentScorecard::class)->latestOfMany();
     }
 
+    /** @return HasMany<AgentApproval, $this> */
     public function approvals(): HasMany
     {
         return $this->hasMany(AgentApproval::class);
     }
 
+    /** @return HasMany<AuditLog, $this> */
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class);
     }
 
+    /** @return HasMany<AgentApproval, $this> */
     public function pendingApprovals(): HasMany
     {
         return $this->hasMany(AgentApproval::class)->where('status', 'pending');
@@ -160,6 +170,7 @@ class AgentDeployment extends Model
 
     // ── Skill relationships ──────────────────────────────
 
+    /** @return HasMany<AgentSkillAssignment, $this> */
     public function skillAssignments(): HasMany
     {
         return $this->hasMany(AgentSkillAssignment::class);

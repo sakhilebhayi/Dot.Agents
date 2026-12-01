@@ -22,6 +22,7 @@ class OrganizationInvitation extends Model
         return ['expires_at' => 'datetime', 'accepted_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);

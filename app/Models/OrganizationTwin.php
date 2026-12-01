@@ -52,6 +52,7 @@ class OrganizationTwin extends Model
         static::creating(fn (self $m) => $m->uuid ??= (string) Str::uuid());
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);

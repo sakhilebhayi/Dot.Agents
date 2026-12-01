@@ -80,6 +80,7 @@ class PlatformMegaScorecard extends Model
             ->where('created_at', '<=', now()->subMonths(12));
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);

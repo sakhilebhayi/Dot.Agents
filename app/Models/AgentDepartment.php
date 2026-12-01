@@ -19,6 +19,7 @@ class AgentDepartment extends Model
         'sort_order' => 'integer',
     ];
 
+    /** @return HasMany<Agent, $this> */
     public function agents(): HasMany
     {
         return $this->hasMany(Agent::class, 'department_id');

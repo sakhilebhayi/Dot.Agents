@@ -52,51 +52,61 @@ class SocialConversation extends Model
         });
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<SocialAccount, $this> */
     public function socialAccount(): BelongsTo
     {
         return $this->belongsTo(SocialAccount::class);
     }
 
+    /** @return BelongsTo<SocialPage, $this> */
     public function socialPage(): BelongsTo
     {
         return $this->belongsTo(SocialPage::class);
     }
 
+    /** @return BelongsTo<AgentDeployment, $this> */
     public function agentDeployment(): BelongsTo
     {
         return $this->belongsTo(AgentDeployment::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function assignedUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_user_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function escalatedTo(): BelongsTo
     {
         return $this->belongsTo(User::class, 'escalated_to');
     }
 
+    /** @return HasMany<SocialMessage, $this> */
     public function messages(): HasMany
     {
         return $this->hasMany(SocialMessage::class);
     }
 
+    /** @return HasOne<SocialLead, $this> */
     public function lead(): HasOne
     {
         return $this->hasOne(SocialLead::class);
     }
 
+    /** @return HasMany<SocialSentimentScore, $this> */
     public function sentimentScores(): HasMany
     {
         return $this->hasMany(SocialSentimentScore::class);
     }
 
+    /** @return HasMany<SocialConversion, $this> */
     public function conversions(): HasMany
     {
         return $this->hasMany(SocialConversion::class);

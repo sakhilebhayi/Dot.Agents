@@ -14,7 +14,23 @@ Three commands run every minute. On this host the deploy writes them to `~/.dot-
 
 A web request also runs the first steps of a new run after its response has gone (`RunKick`). The lease on each run keeps that apart from the queue worker.
 
-Scheduled every minute: `agents:fire-schedules` and the scheduler heartbeat. Every five minutes (shared-host CPU, 2026-11-27): `agents:sweep-runs` (finds stuck steps and resumes runs) and `agents:seal-audit`. Daily: `agents:forget-expired` at 02:30, `agents:prune-history` at 02:45 and `agents:backup-database` at 03:00.
+The schedule (`routes/console.php`): every minute `agents:fire-schedules` and the scheduler heartbeat; every five minutes `agents:sweep-runs` (finds stuck steps and resumes runs), `agents:seal-audit` and the queue and agent-step heartbeats; every 15 minutes the Digital Immune System check; every 30 minutes `approvals:expire-overdue`; daily `retention:detect-purge-candidates` at 02:00, `agents:forget-expired` at 02:30, `agents:prune-history` at 02:45, `agents:backup-database` at 03:00 and the MEGA V2 scorecard at 03:15; weekly `dwca:audit` on Sunday at 04:00.
+
+### Essential-only mode (in force since 2026-11-27)
+
+`config/dot_cron.php` decides which of those actually run. `DOT_CRON_ESSENTIAL_ONLY` defaults to `true` (owner order 2026-11-27), and then `schedule:run` skips everything except:
+
+| Runs under essential-only | Why |
+|---|---|
+| The three cron lines above (`schedule:run` and both `queue:work` lines) | They are outside the schedule; queued mail, notifications and agent steps still go out |
+| The scheduler, queue and agent-step heartbeats | The watchdogs and `/up/scheduler` read them |
+| Anything named in `dot_cron.essential` | Empty on this platform |
+
+Everything else in the schedule is **paused**: the agent engine's upkeep, the immune-system check, retention detection and pruning, the scorecard, the DWCA audit and the nightly database backup.
+
+`DOT_CRON_ENGINE=true` (then `php artisan config:cache`) turns the engine jobs back on while essential-only stays in force: `agents:fire-schedules`, `agents:sweep-runs`, `approvals:expire-overdue`, `agents:seal-audit` and `agents:forget-expired` (`dot_cron.engine`). While they are off, scheduled agent triggers do not fire, stuck runs are only resumed by web requests and the queue worker, approvals do not expire on time and the audit chain is not sealed; `/up/scheduler`, the Run centre, the trigger form and the approval email say so.
+
+`DOT_CRON_ESSENTIAL_ONLY=false` (then `php artisan config:cache`) restores the whole schedule. `php artisan dot:cron-status` lists what runs and what is paused on this host right now.
 
 ## Is it healthy
 

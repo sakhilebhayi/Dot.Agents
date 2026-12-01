@@ -31,11 +31,13 @@ class ExecutiveRecommendation extends Model
         'risk_score' => 'decimal:2',
     ];
 
+    /** @return BelongsTo<ExecutiveCouncilSession, $this> */
     public function session(): BelongsTo
     {
         return $this->belongsTo(ExecutiveCouncilSession::class, 'session_id');
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);

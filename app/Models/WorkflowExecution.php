@@ -57,11 +57,13 @@ class WorkflowExecution extends Model
         return $this->belongsTo(AgentWorkflow::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function triggeredBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'triggered_by');
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);

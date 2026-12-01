@@ -38,26 +38,31 @@ class SocialConversion extends Model
         });
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<SocialLead, $this> */
     public function socialLead(): BelongsTo
     {
         return $this->belongsTo(SocialLead::class);
     }
 
+    /** @return BelongsTo<SocialConversation, $this> */
     public function socialConversation(): BelongsTo
     {
         return $this->belongsTo(SocialConversation::class);
     }
 
+    /** @return BelongsTo<AgentDeployment, $this> */
     public function agentDeployment(): BelongsTo
     {
         return $this->belongsTo(AgentDeployment::class);
     }
 
+    /** @return BelongsTo<SocialCampaign, $this> */
     public function campaign(): BelongsTo
     {
         return $this->belongsTo(SocialCampaign::class, 'campaign_id');

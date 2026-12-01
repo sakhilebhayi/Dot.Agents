@@ -53,21 +53,25 @@ class SocialLead extends Model
         });
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<SocialConversation, $this> */
     public function socialConversation(): BelongsTo
     {
         return $this->belongsTo(SocialConversation::class);
     }
 
+    /** @return BelongsTo<AgentDeployment, $this> */
     public function agentDeployment(): BelongsTo
     {
         return $this->belongsTo(AgentDeployment::class);
     }
 
+    /** @return HasMany<SocialConversion, $this> */
     public function conversions(): HasMany
     {
         return $this->hasMany(SocialConversion::class);

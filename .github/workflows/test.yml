@@ -220,3 +220,47 @@ jobs:
       - run: composer install --no-interaction --no-progress --prefer-dist
       - name: Run Composer audit
         run: composer audit --no-interaction
+
+  # ── EA-7 quality gates (deploy.yml calls this workflow, so each of these blocks a deploy) ──
+
+  phpstan:
+    name: PHPStan (level 5, baseline)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+      # phpstan.neon.dist: level 5 over app/, with phpstan-baseline.neon. The baseline may only shrink: fix an
+      # error rather than adding it, and regenerate the baseline only to drop entries that no longer match.
+      - name: Run PHPStan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+  composer-validate:
+    name: Composer validate (strict)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+      - name: Validate composer.json and composer.lock
+        run: composer validate --strict --no-interaction
+
+  npm-audit:
+    name: npm audit (production, high+)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Audit production npm dependencies
+        run: npm audit --omit=dev --audit-level=high
