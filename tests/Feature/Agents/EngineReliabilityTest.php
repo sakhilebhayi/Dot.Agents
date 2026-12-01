@@ -184,6 +184,29 @@ class EngineReliabilityTest extends TestCase
         Queue::assertPushed(RunAgentStep::class, fn (RunAgentStep $job) => $job->runId === $run->id);
     }
 
+    public function test_the_sweeper_sees_a_step_already_waiting_on_the_database_queue(): void
+    {
+        $real = app('queue');
+        Queue::fake();
+        $queued = $this->start($this->first);
+        $orphan = $this->start($this->first, 'Nobody queued me');
+        foreach ([$queued, $orphan] as $run) {
+            $run->forceFill(['status' => AgentRun::QUEUED, 'leased_until' => null, 'updated_at' => now()->subMinutes(10)])->saveQuietly();
+        }
+        Queue::swap($real);
+        config(['agents.queue_connection' => 'agents']);
+
+        // A real step for the first run, waiting on the database queue the sweeper reads.
+        RunAgentStep::dispatch($queued->id, $this->organization->id);
+        $this->assertSame(1, DB::table('jobs')->count());
+
+        app(RunSweeper::class)->sweep();
+
+        $runIds = DB::table('jobs')->pluck('payload')->map(fn ($p) => unserialize(json_decode($p, true)['data']['command'])->runId)->all();
+        sort($runIds);
+        $this->assertSame([$queued->id, $orphan->id], $runIds, 'the queued run is not queued twice; the orphan is queued once');
+    }
+
     // F-03 ─────────────────────────────────────────────────────────────────
 
     public function test_a_run_finishing_during_the_holders_last_pass_is_not_missed(): void

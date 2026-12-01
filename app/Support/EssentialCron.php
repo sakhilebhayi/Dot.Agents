@@ -67,6 +67,22 @@ final class EssentialCron
         return self::engineRuns() ? [] : array_values(array_map('strval', (array) config('dot_cron.engine', [])));
     }
 
+    /** Whether the scheduled job with this name (as in routes/console.php) is skipped on this host right now. */
+    public static function isPaused(string $name): bool
+    {
+        if (! config('dot_cron.essential_only')) {
+            return false;
+        }
+
+        foreach (self::needles() as $needle) {
+            if (str_contains(strtolower($name), $needle)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /**
      * @return list<string>
      */

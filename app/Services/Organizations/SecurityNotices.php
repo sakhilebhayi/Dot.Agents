@@ -49,5 +49,15 @@ class SecurityNotices
             "{$removed->name} was removed from {$organization->name}",
             ['Removed' => "{$removed->name} ({$removed->email})", 'Removed by' => $by->name, 'Business' => $organization->name, 'When' => now()->format('j M Y, H:i T')],
         ));
+
+        // The person removed hears it too, by email only: they can no longer open this business's bell.
+        if ($owners->doesntContain('id', $removed->id)) {
+            Notification::send($removed, new SecurityNoticeNotification(
+                new PlatformMessage($organization->id, 'security_removed_you', "You were removed from {$organization->name}", "{$by->name} removed you from {$organization->name} on Dot.Agents. You can no longer open its agents, runs or data. If you did not expect this, contact the business's owner.", 'high', route('dashboard', absolute: false), 'Open Dot.Agents'),
+                "You were removed from {$organization->name} on Dot.Agents",
+                ['Business' => $organization->name, 'Removed by' => $by->name, 'When' => now()->format('j M Y, H:i T')],
+                bell: false,
+            ));
+        }
     }
 }

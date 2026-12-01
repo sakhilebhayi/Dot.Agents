@@ -43,6 +43,7 @@ class AgentTestBench extends Component
     public string $failTool = '';
 
     /** @var list<int> */
+    #[Locked]
     public array $runIds = [];
 
     public string $caseName = '';

@@ -58,12 +58,14 @@ return [
     // been finished for `runs_days`; the run itself, with its journal lines, effects and cost lines, is deleted once it
     // is also past `usage_events_days`, because the cost ledger hangs off the run. Runs still under way are never
     // touched, nor runs that are evidence for an agent test. Workflow executions that have finished go after
-    // `workflow_executions_days`, failed queue jobs after `failed_jobs_days`.
+    // `workflow_executions_days`, failed queue jobs after `failed_jobs_days`. A chat (the session and its messages) goes
+    // once nothing has been said in it for `chat_days`.
     'retention' => [
         'runs_days' => (int) env('AGENTS_RETENTION_RUNS_DAYS', 365),
         'usage_events_days' => (int) env('AGENTS_RETENTION_USAGE_DAYS', 400),
         'workflow_executions_days' => (int) env('AGENTS_RETENTION_WORKFLOWS_DAYS', 365),
         'failed_jobs_days' => (int) env('AGENTS_RETENTION_FAILED_JOBS_DAYS', 30),
+        'chat_days' => (int) env('AGENTS_RETENTION_CHAT_DAYS', 365),
         'chunk' => (int) env('AGENTS_RETENTION_CHUNK', 200),
     ],
 ];

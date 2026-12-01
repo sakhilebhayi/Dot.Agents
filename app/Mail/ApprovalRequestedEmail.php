@@ -4,7 +4,7 @@ namespace App\Mail;
 
 use App\Models\AgentApproval;
 use App\Models\AgentDeployment;
-use App\Support\EssentialCron;
+use App\Support\ApprovalDeadline;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -41,9 +41,10 @@ class ApprovalRequestedEmail extends Mailable implements ShouldQueue
                 'agentName' => $this->deployment->agent->name ?? 'Agent',
                 'taskDescription' => $this->approval->title,
                 'reviewUrl' => route('governance.approvals', ['approval' => $this->approval->uuid]),
-                'expiresAt' => $this->approval->expires_at,
-                // Only promised while approvals:expire-overdue actually runs on this host (see config/dot_cron.php).
-                'autoExpires' => $this->approval->expires_at !== null && EssentialCron::engineRuns(),
+                // A deadline only while approvals:expire-overdue runs on this host (config/dot_cron.php), in the business's
+                // time zone; otherwise a plain note that the request waits.
+                'due' => ApprovalDeadline::due($this->approval),
+                'waits' => ApprovalDeadline::pausedNote($this->approval),
             ],
         );
     }

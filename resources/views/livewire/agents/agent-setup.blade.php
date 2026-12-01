@@ -16,9 +16,9 @@
                 <div class="card-body">
                     <div class="pair-fields">
                         <label class="field"><span>Name</span><input class="input" wire:model="name" maxlength="100" @invalid('name')><x-input-error for="name" /></label>
-                        <label class="field"><span>Role</span><input class="input" wire:model="role" maxlength="120"></label>
+                        <label class="field"><span>Role</span><input class="input" wire:model="role" maxlength="120" @invalid('role')><x-input-error for="role" /></label>
                     </div>
-                    <label class="field"><span>Responsible for</span><input class="input" wire:model.blur="responsibility" maxlength="500"></label>
+                    <label class="field"><span>Responsible for</span><input class="input" wire:model.blur="responsibility" maxlength="500" @invalid('responsibility')><x-input-error for="responsibility" /></label>
                     <label class="field"><span>Why it matters</span><input class="input" wire:model="config.purpose" maxlength="500"></label>
                     <label class="field">
                         <span>Instructions</span>

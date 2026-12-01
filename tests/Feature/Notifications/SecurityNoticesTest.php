@@ -61,7 +61,7 @@ class SecurityNoticesTest extends TestCase
         $this->assertCount(2, $this->mails());
     }
 
-    public function test_removing_a_member_tells_every_owner(): void
+    public function test_removing_a_member_tells_every_owner_and_emails_the_person_removed(): void
     {
         $coOwner = User::factory()->create();
         $leaver = User::factory()->create(['name' => 'Sipho']);
@@ -75,6 +75,8 @@ class SecurityNoticesTest extends TestCase
         $this->assertNotNull($this->bell('security_member_removed', $coOwner));
         $this->assertNull(PlatformNotification::withoutGlobalScope('organization')->where('user_id', $leaver->id)->first());
         $to = collect($this->mails())->map(fn ($mail) => $mail->getTo()[0]->getAddress())->sort()->values()->all();
-        $this->assertSame(collect([$this->owner->email, $coOwner->email])->sort()->values()->all(), $to);
+        $this->assertSame(collect([$this->owner->email, $coOwner->email, $leaver->email])->sort()->values()->all(), $to);
+        $theirs = collect($this->mails())->first(fn ($mail) => $mail->getTo()[0]->getAddress() === $leaver->email);
+        $this->assertStringContainsString('You were removed from', (string) $theirs->getSubject());
     }
 }

@@ -132,4 +132,16 @@ class RunAlertsTest extends TestCase
         $this->assertSame(1, $this->bell('run_contract_breach', $this->owner));
         $this->assertStringContainsString('55 tool calls', PlatformNotification::withoutGlobalScope('organization')->where('type', 'run_contract_breach')->value('body'));
     }
+
+    public function test_an_alert_with_nobody_to_tell_does_not_hold_the_hour_for_the_next_one(): void
+    {
+        // Both have left the business, so nobody can be told.
+        $this->organization->users()->detach([$this->owner->id, $this->deployer->id]);
+        app(RunFinisher::class)->fail($this->newRun(), 'tool_failed', 'Nobody looks after this agent yet.');
+        $this->assertSame(0, $this->bell('run_failed'));
+
+        $this->organization->users()->attach($this->owner, ['role' => 'owner']);
+        app(RunFinisher::class)->fail($this->newRun(), 'tool_failed', 'Now someone does.');
+        $this->assertSame(1, $this->bell('run_failed', $this->owner));
+    }
 }

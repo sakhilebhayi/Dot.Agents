@@ -20,6 +20,8 @@ use Livewire\Component;
 
 class AgentChat extends Component
 {
+    public const SHOWN = 200;
+
     #[Locked]
     public int $deploymentId;
 
@@ -38,6 +40,7 @@ class AgentChat extends Component
      * waiting, pollForReply() watches for any assistant message created
      * after this row.
      */
+    #[Locked]
     public ?int $pendingMessageId = null;
 
     public bool $waitingForPerson = false;
@@ -74,9 +77,8 @@ class AgentChat extends Component
             return collect();
         }
 
-        return AgentMessage::where('session_id', $this->sessionId)
-            ->orderBy('created_at')
-            ->get();
+        // Polled while waiting, so only the latest SHOWN messages, oldest first; one more is read to know earlier ones exist.
+        return AgentMessage::where('session_id', $this->sessionId)->orderByDesc('created_at')->orderByDesc('id')->limit(self::SHOWN + 1)->get()->reverse()->values();
     }
 
     public function sendMessage(): void

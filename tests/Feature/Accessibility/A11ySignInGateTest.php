@@ -43,6 +43,9 @@ class A11ySignInGateTest extends TestCase
         $acme->users()->attach($person->id, ['role' => OrgRoles::OWNER, 'is_primary' => true, 'joined_at' => now()]);
 
         $this->get('/_a11y/probe?to=//evil.example/x')->assertRedirect('/dashboard');
+        $this->get('/_a11y/probe?to='.urlencode('/\\evil.example/x'))->assertRedirect('/dashboard');
+        $this->get('/_a11y/probe?to='.urlencode('https://evil.example/x'))->assertRedirect('/dashboard');
+        $this->get('/_a11y/probe?to=/runs')->assertRedirect('/runs');
         $this->assertAuthenticatedAs($person);
         $this->assertSame($acme->id, session('current_organization_id'));
     }

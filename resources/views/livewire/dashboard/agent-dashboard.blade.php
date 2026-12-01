@@ -92,7 +92,7 @@
                     @endforeach
                     @foreach($this->failures as $run)
                         <a class="row two" href="{{ route('runs.show', $run) }}" wire:key="failed-{{ $run->id }}">
-                            <span class="row-main"><b>{{ $run->summary }}</b><span>{{ $run->deployment?->name }}: {{ $run->error_message }}</span></span>
+                            <span class="row-main"><b>{{ $run->summary }}</b><span>{{ filled($run->error_message) ? $run->deployment?->name.': '.$run->error_message : $run->deployment?->name.' failed' }}</span></span>
                             <span class="row-age num">{{ $run->finished_at?->diffForHumans(null, true, true) }}</span>
                             <x-sig.lamp :state="$run->status" />
                         </a>

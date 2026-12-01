@@ -9,6 +9,7 @@ use App\DTOs\Organizations\SaveDepartmentData;
 use App\Models\Department;
 use App\Models\Organization;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -16,8 +17,10 @@ class DepartmentManager extends Component
 {
     public bool $showForm = false;
 
+    #[Locked]
     public ?int $editingId = null;
 
+    #[Locked]
     public ?int $deletingId = null;
 
     #[Validate('required|string|max:255')]
@@ -92,6 +95,11 @@ class DepartmentManager extends Component
     public function confirmDelete(int $id): void
     {
         $this->deletingId = $id;
+    }
+
+    public function cancelDelete(): void
+    {
+        $this->deletingId = null;
     }
 
     public function deleteDepartment(): void

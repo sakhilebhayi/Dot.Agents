@@ -17,7 +17,10 @@
     <div class="card-body plate">
         <header>
             <h2 id="approval-title">{{ $approval->title }}</h2>
-            <p class="muted">{{ $card['agent'] ?? $approval->deployment?->name }}@if($approval->status === 'pending' && $approval->expires_at), answer by {{ $approval->expires_at->format('j M, H:i') }}@endif</p>
+            <p class="muted">{{ $card['agent'] ?? $approval->deployment?->name }}@if($approval->status === 'pending' && ($due = \App\Support\ApprovalDeadline::due($approval))), answer by {{ $due }}@endif</p>
+            @if($approval->status === 'pending' && ($waits = \App\Support\ApprovalDeadline::pausedNote($approval)))
+                <p class="muted" data-test="approval-no-expiry">{{ $waits }}</p>
+            @endif
         </header>
 
         @if($isAction)

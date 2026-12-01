@@ -8,6 +8,7 @@ use App\DTOs\Social\SocialMessageResponseData;
 use App\Livewire\Concerns\ResolvesCurrentOrganization;
 use App\Models\SocialConversation;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class SocialInbox extends Component
@@ -23,6 +24,7 @@ class SocialInbox extends Component
 
     public string $priority = 'all';
 
+    #[Locked]
     public ?int $activeConversationId = null;
 
     public string $replyContent = '';

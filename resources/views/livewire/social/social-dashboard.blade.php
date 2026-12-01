@@ -20,7 +20,7 @@
         <div class="stat"><span>Converted</span><b>{{ $card['lead_conversion_rate'] }}%</b><small>{{ $card['total_conversions'] }} {{ Str::plural('conversion', $card['total_conversions']) }}</small></div>
         <div class="stat"><span>Revenue</span><b>${{ number_format($card['total_revenue'], 0) }}</b><small>{{ $card['upsell_conversions'] }} {{ Str::plural('upsell', $card['upsell_conversions']) }}</small></div>
         <div class="stat"><span>Sentiment</span><b>{{ number_format($card['sentiment_health_score'], 1) }}/100</b><small>Brand health</small></div>
-        <div class="stat"><span>Average response</span><b>{{ $seconds < 60 ? round($seconds).'s' : round($seconds / 60).'m' }}</b><small>{{ $card['connected_accounts'] }} {{ Str::plural('channel', $card['connected_accounts']) }}</small></div>
+        <div class="stat"><span>Average response</span><b>{{ $seconds === null ? '—' : ($seconds < 60 ? round($seconds).'s' : round($seconds / 60).'m') }}</b><small>{{ $card['connected_accounts'] }} {{ Str::plural('channel', $card['connected_accounts']) }}</small></div>
     </div>
 
     <div class="grid two">
@@ -30,7 +30,7 @@
                 <div class="row" wire:key="urgent-{{ $conv->id }}">
                     <div class="row-main">
                         <b>{{ $conv->contact_name ?? $conv->contact_handle }}</b>
-                        <span>{{ ucfirst($conv->platform) }} · {{ $conv->last_message_at?->diffForHumans() }}</span>
+                        <span>{{ \App\Support\SocialPlatformConfig::name($conv->platform) }} · {{ $conv->last_message_at?->diffForHumans() }}</span>
                     </div>
                     <div class="post-meta">
                         @if($conv->sentiment === 'angry')
@@ -65,7 +65,7 @@
                     <div class="row" wire:key="hot-{{ $lead->id }}">
                         <div class="row-main">
                             <b>{{ $lead->contact_name ?? $lead->contact_handle }}</b>
-                            <span>{{ ucfirst($lead->platform) }} · {{ ucfirst(str_replace('_', ' ', $lead->intent_level)) }}</span>
+                            <span>{{ \App\Support\SocialPlatformConfig::name($lead->platform) }} · {{ ucfirst(str_replace('_', ' ', $lead->intent_level)) }}</span>
                         </div>
                         <span class="row-end num">{{ round($lead->lead_score) }}</span>
                     </div>

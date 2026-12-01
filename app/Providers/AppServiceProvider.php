@@ -7,14 +7,17 @@ use App\Http\Middleware\OrganizationContextMiddleware;
 use App\Models\AgentCategory;
 use App\Models\AgentDepartment;
 use App\Models\PersonalAccessToken;
+use App\Services\Notifications\DeliveryFailureWatch;
 use App\Support\EssentialCron;
 use App\Support\Mail\RedactedLogTransport;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -42,6 +45,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         EssentialCron::listen();
+
+        // A queued email or notification that fails for good reaches the business's owners in the bell (EA-8, E-R1).
+        Queue::failing(fn (JobFailed $event) => app(DeliveryFailureWatch::class)->failed($event));
 
         // The `log` mailer records who and what about, never the body (EA-4, E-08).
         Mail::extend('log', fn (array $config) => new RedactedLogTransport(Log::channel($config['channel'] ?? null)));

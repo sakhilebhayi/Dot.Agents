@@ -240,7 +240,7 @@ class TriggersTest extends TestCase
         $this->model->say('Handled.');
         $saved = $this->trigger('webhook', []);
         $stamp = (string) now()->timestamp;
-        $signed = fn (string $key) => ['X-Dot-Timestamp' => $stamp, 'X-Dot-Signature' => 'sha256='.hash_hmac('sha256', "{$stamp}.{$key}.same", $saved['secret']), 'Idempotency-Key' => $key];
+        $signed = fn (string $key) => ['X-Dot-Timestamp' => $stamp, 'X-Dot-Signature' => 'sha256='.hash_hmac('sha256', "{$stamp}\n{$key}\nsame", $saved['secret']), 'Idempotency-Key' => $key];
         $send = fn (array $headers) => $this->call('POST', route('api.hooks', $saved['trigger']->uuid), [], [], [], $this->transformHeadersToServerVars($headers), 'same');
 
         $send($signed('delivery-1'))->assertStatus(202);
@@ -251,6 +251,22 @@ class TriggersTest extends TestCase
         $this->hook($saved, 'same', headers: ['Idempotency-Key' => 'delivery-3'])->assertStatus(401);
 
         $this->assertSame(1, AgentRun::count());
+    }
+
+    public function test_bytes_cannot_move_between_the_key_and_the_body(): void
+    {
+        $this->model->say('Handled.');
+        $saved = $this->trigger('webhook', []);
+        $stamp = (string) now()->timestamp;
+        $send = fn (string $key, string $body, string $signed) => $this->call('POST', route('api.hooks', $saved['trigger']->uuid), [], [], [], $this->transformHeadersToServerVars([
+            'X-Dot-Timestamp' => $stamp, 'Idempotency-Key' => $key, 'X-Dot-Signature' => 'sha256='.hash_hmac('sha256', $signed, $saved['secret']),
+        ]), $body);
+
+        // Signed for key "a.b" and body "c": the same bytes split as key "a" and body "b.c" must not verify.
+        $send('a', 'b.c', "{$stamp}\na.b\nc")->assertStatus(401);
+        // The old dot-joined form is no longer accepted for a keyed delivery.
+        $send('a', 'b.c', "{$stamp}.a.b.c")->assertStatus(401);
+        $send('a.b', 'c', "{$stamp}\na.b\nc")->assertStatus(202);
     }
 
     public function test_a_paused_or_oversized_webhook_is_refused(): void

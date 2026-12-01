@@ -29,6 +29,9 @@
                 @endforelse
             </section>
         @else
+            @if($tab === 'running' && \App\Support\EssentialCron::isPaused('agents-sweep-runs'))
+                <p class="notice hold" role="status" data-test="sweep-paused">Scheduled upkeep is paused on this server. A run that stops part-way is still picked up again by the queue heartbeat, within about five minutes; scheduled triggers and approval expiry wait until the owner turns the agent engine's jobs back on.</p>
+            @endif
             <section class="card" aria-label="Runs">
                 <div class="card-head roster-tools">
                     <select class="select" aria-label="Agent" wire:model.live="agent">

@@ -8,8 +8,10 @@ use App\Models\AgentSession;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -78,5 +80,28 @@ class AgentChatOwnershipTest extends TestCase
         Livewire::actingAs($this->member('operator'))
             ->test(AgentChat::class, ['deploymentId' => $this->deployment->id])
             ->set('deploymentId', 999);
+    }
+
+    public function test_a_long_chat_shows_only_the_latest_messages_and_says_so(): void
+    {
+        $component = Livewire::actingAs($this->theirs->user)->test(AgentChat::class, ['deploymentId' => $this->deployment->id]);
+        $sessionId = $component->get('sessionId');
+        $rows = [];
+        foreach (range(1, AgentChat::SHOWN + 5) as $i) {
+            $rows[] = ['uuid' => (string) Str::uuid(), 'organization_id' => $this->organization->id, 'session_id' => $sessionId, 'role' => 'user', 'content' => sprintf('Message number %03d', $i), 'created_at' => now()->subMinutes(500 - $i), 'updated_at' => now()];
+        }
+        DB::table('agent_messages')->insert($rows);
+
+        $component->call('$refresh')
+            ->assertSee('Showing the latest '.AgentChat::SHOWN.' messages.')
+            ->assertSee('Message number 205')
+            ->assertSee('Message number 006')
+            ->assertDontSee('Message number 005');
+    }
+
+    public function test_a_short_chat_shows_everything_without_the_note(): void
+    {
+        Livewire::actingAs($this->theirs->user)->test(AgentChat::class, ['deploymentId' => $this->deployment->id])
+            ->assertDontSee('Showing the latest');
     }
 }

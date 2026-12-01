@@ -4,14 +4,16 @@
 
 Agent: {!! $agentName !!}
 Asking to: {!! $taskDescription !!}
-@if($expiresAt)
-{{ ($autoExpires ?? false) ? 'Expires' : 'Answer by' }}: {{ \Carbon\Carbon::parse($expiresAt)->format('j M Y, H:i') }}
+@if($due)
+Expires: {{ $due }}
 @endif
 
 Review and answer: {!! $reviewUrl !!}
 
-@if($autoExpires ?? false)
+@if($due)
 If nobody answers before it expires, the agent is told no and carries on without doing it.
+@elseif($waits)
+{{ $waits }} The agent waits for your answer before it does this.
 @else
 The agent waits for your answer before it does this.
 @endif

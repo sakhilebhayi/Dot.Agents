@@ -39,10 +39,10 @@ class TriggerWebhookController extends Controller
     }
 
     /**
-     * The signature covers `timestamp.body`, or `timestamp.idempotency_key.body` when an Idempotency-Key is sent. The
-     * key decides whether a delivery is new, so a key outside the signature would let anyone who saw one delivery
-     * replay it under fresh keys within the five minutes. Without a key the hash of `timestamp.body` is the key, which
-     * the signature already covers.
+     * The signature covers `timestamp.body`, or `timestamp\nidempotency_key\nbody` when an Idempotency-Key is sent. The
+     * key decides whether a delivery is new, so it must be inside the signature; the newlines (which a header cannot
+     * hold) mark exactly where the key ends, so no bytes can move between the key and the body. Without a key the hash
+     * of `timestamp.body` is the key, which the signature already covers.
      */
     private function signed(Request $request, string $secret): bool
     {
@@ -54,7 +54,7 @@ class TriggerWebhookController extends Controller
             return false;
         }
 
-        $signed = $key === null || $key === '' ? $stamp.'.'.$request->getContent() : $stamp.'.'.$key.'.'.$request->getContent();
+        $signed = $key === null || $key === '' ? $stamp.'.'.$request->getContent() : $stamp."\n".$key."\n".$request->getContent();
 
         return hash_equals('sha256='.hash_hmac('sha256', $signed, $secret), $signature);
     }

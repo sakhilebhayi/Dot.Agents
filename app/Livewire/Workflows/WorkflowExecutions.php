@@ -19,8 +19,10 @@ class WorkflowExecutions extends Component
     #[Locked]
     public int $workflowId;
 
+    #[Locked]
     public ?int $openId = null;
 
+    #[Locked]
     public ?int $openStepId = null;
 
     #[Computed]

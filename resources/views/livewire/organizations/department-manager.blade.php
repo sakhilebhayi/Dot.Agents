@@ -77,7 +77,7 @@
                             <p>Delete {{ $dept->name }}? Its agents stay, without a department.</p>
                             <div class="answer-main">
                                 <button type="button" class="btn danger small" wire:click="deleteDepartment" wire:loading.attr="disabled">Delete</button>
-                                <button type="button" class="btn quiet small" wire:click="$set('deletingId', null)">Cancel</button>
+                                <button type="button" class="btn quiet small" wire:click="cancelDelete">Cancel</button>
                             </div>
                         </div>
                     @endif

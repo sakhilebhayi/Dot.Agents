@@ -22,7 +22,7 @@ class SocialCommerceService
      * Returns the Customer Success Scorecard for an organization.
      *
      * @return array{
-     *   response_time_avg_seconds: float,
+     *   response_time_avg_seconds: float|null,
      *   engagement_rate_avg: float,
      *   lead_conversion_rate: float,
      *   active_leads: int,
@@ -42,7 +42,7 @@ class SocialCommerceService
             ->where('organization_id', $organizationId)
             ->whereNotNull('response_time_seconds')
             ->where('created_at', '>=', $since)
-            ->avg('response_time_seconds') ?? 0;
+            ->avg('response_time_seconds');
 
         $engagementRateAvg = DB::table('social_pages')
             ->where('organization_id', $organizationId)
@@ -88,7 +88,7 @@ class SocialCommerceService
             ->count();
 
         return [
-            'response_time_avg_seconds' => round((float) $responseTimeAvg, 1),
+            'response_time_avg_seconds' => $responseTimeAvg === null ? null : round((float) $responseTimeAvg, 1),
             'engagement_rate_avg' => round((float) $engagementRateAvg, 2),
             'lead_conversion_rate' => $totalLeads > 0 ? round($convertedLeads / $totalLeads * 100, 2) : 0.0,
             'active_leads' => $activeLeads,

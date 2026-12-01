@@ -9,11 +9,13 @@ use App\Models\AgentDeployment;
 use App\Models\AgentRun;
 use App\Models\KnowledgeBase;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /** @property-read AgentDeployment $deployment */
 class DeploymentOverview extends Component
 {
+    #[Locked]
     public int $deploymentId;
 
     public function mount(int $deploymentId): void
