@@ -8,6 +8,7 @@ use App\Models\AgentRun;
 use App\Models\AgentRunStep;
 use App\Services\Models\ModelFailure;
 use App\Services\Tools\ToolRuntime;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
@@ -32,6 +33,7 @@ class RunStepper
         private readonly ToolRuntime $tools,
         private readonly RunFinisher $finisher,
         private readonly Journal $journal,
+        private readonly DelegationReturn $delegation,
     ) {}
 
     public function advance(int $runId, bool $dispatchNext = true): string
@@ -52,6 +54,12 @@ class RunStepper
             $this->finisher->fail($run, 'engine_error', 'Something went wrong inside the platform. The run stopped safely.');
         } finally {
             $this->lease->give($runId, $owner);
+        }
+
+        // A teammate that finished while this run was settling into WAITING_AGENT could not wake it (it held the lease),
+        // so it is asked again now the lease is back. Whichever of the two moves it on queues the next step, once.
+        if ($next === self::IDLE && $run->status === AgentRun::WAITING_AGENT) {
+            $this->delegation->wake($run);
         }
 
         // Only ever queued once the lease is back, so the next step can take it.
@@ -75,13 +83,12 @@ class RunStepper
         }
 
         if ($run->status === AgentRun::QUEUED) {
-            if ($this->atCapacity($run)) {
+            if (! $this->takeSlot($run)) {
                 $this->wait = 30;
 
                 return self::LATER;
             }
 
-            $run->update(['status' => AgentRun::RUNNING, 'started_at' => now()]);
             $this->journal->write($run, AgentRunStep::SYSTEM, 'Started from '.str_replace('_', ' ', $run->trigger_type), [
                 'payload' => ['version' => $run->configVersion->number],
             ]);
@@ -155,10 +162,22 @@ class RunStepper
         return self::IDLE;
     }
 
-    private function atCapacity(AgentRun $run): bool
+    /**
+     * Counting the agent's running work and joining it happen under one lock per agent, so two runs starting at once
+     * cannot both take the last place. A lock that is busy just means try again later.
+     */
+    private function takeSlot(AgentRun $run): bool
     {
-        $limit = (int) $run->limits['concurrency'];
+        return (bool) Cache::lock("agent-capacity:{$run->agent_deployment_id}", 10)->get(function () use ($run) {
+            $running = AgentRun::where('agent_deployment_id', $run->agent_deployment_id)->where('status', AgentRun::RUNNING)->count();
 
-        return AgentRun::where('agent_deployment_id', $run->agent_deployment_id)->where('status', AgentRun::RUNNING)->count() >= $limit;
+            if ($running >= (int) $run->limits['concurrency']) {
+                return false;
+            }
+
+            $run->update(['status' => AgentRun::RUNNING, 'started_at' => now()]);
+
+            return true;
+        });
     }
 }

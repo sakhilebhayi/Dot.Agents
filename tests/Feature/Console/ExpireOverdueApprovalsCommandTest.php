@@ -3,6 +3,7 @@
 namespace Tests\Feature\Console;
 
 use App\Models\AgentApproval;
+use App\Models\AgentApprovalEvent;
 use App\Models\AgentDeployment;
 use App\Models\AgentSkillApproval;
 use App\Models\AgentTask;
@@ -57,6 +58,23 @@ class ExpireOverdueApprovalsCommandTest extends TestCase
         $this->artisan('approvals:expire-overdue')->assertSuccessful();
 
         $this->assertSame('approved', $approval->fresh()->status);
+    }
+
+    public function test_a_person_answering_while_the_sweep_runs_is_not_overturned(): void
+    {
+        $approval = $this->agentApproval('pending', now()->subHour()->toDateTimeString());
+
+        // The command has read the row as pending; a person's claim lands before it writes.
+        AgentApproval::retrieved(function (AgentApproval $read) use ($approval) {
+            if ($read->id === $approval->id && $read->status === 'pending') {
+                AgentApproval::whereKey($approval->id)->where('status', 'pending')->update(['status' => 'approved']);
+            }
+        });
+
+        $this->artisan('approvals:expire-overdue')->expectsOutputToContain('Expired 0 agent approval(s)')->assertSuccessful();
+
+        $this->assertSame('approved', $approval->fresh()->status);
+        $this->assertFalse(AgentApprovalEvent::where('agent_approval_id', $approval->id)->where('action', 'expired')->exists());
     }
 
     public function test_an_overdue_pending_skill_approval_becomes_expired(): void

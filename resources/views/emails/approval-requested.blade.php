@@ -37,11 +37,15 @@
       <p><strong>Agent:</strong> {{ $agentName }}</p>
       <p><strong>Task:</strong> {{ $taskDescription }}</p>
       @if($expiresAt)
-      <p><strong>Expires:</strong> {{ \Carbon\Carbon::parse($expiresAt)->format('M j, Y g:i A') }}</p>
+      <p><strong>{{ ($autoExpires ?? false) ? 'Expires' : 'Please answer by' }}:</strong> {{ \Carbon\Carbon::parse($expiresAt)->format('M j, Y g:i A') }}</p>
       @endif
     </div>
 
+    @if($autoExpires ?? false)
     <p>Please review the agent's proposed action and approve or reject it. If no action is taken before the expiry time, the task will be automatically rejected.</p>
+    @else
+    <p>Please review the agent's proposed action and approve or reject it. The agent waits for your answer before it does this.</p>
+    @endif
 
     <div class="actions">
       <a href="{{ $reviewUrl }}" class="btn-approve">Review and answer</a>

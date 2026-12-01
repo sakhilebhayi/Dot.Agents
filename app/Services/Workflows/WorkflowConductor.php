@@ -12,6 +12,7 @@ use App\Services\Insights\BudgetWatch;
 use App\Support\RunTaint;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -75,19 +76,45 @@ class WorkflowConductor
         return $execution->fresh();
     }
 
+    /**
+     * One process advances an execution at a time. A wake-up that finds it busy first leaves a note, then tries; the
+     * holder reads the note before every round and once more after letting go, so a run that finished after the
+     * holder's last look is never missed.
+     */
     public function advance(int $executionId): void
     {
-        $until = now()->addSeconds(30);
-        $taken = WorkflowExecution::whereKey($executionId)
-            ->where(fn ($query) => $query->whereNull('advancing_until')->orWhere('advancing_until', '<', now()))
-            ->whereIn('status', WorkflowExecution::OPEN)
-            ->update(['advancing_until' => $until]);
+        $again = "workflow-advance-again:{$executionId}";
+        Cache::put($again, true, 300);
 
-        if ($taken === 0) {
+        while (Cache::has($again)) {
+            $taken = WorkflowExecution::whereKey($executionId)
+                ->where(fn ($query) => $query->whereNull('advancing_until')->orWhere('advancing_until', '<', now()))
+                ->whereIn('status', WorkflowExecution::OPEN)
+                ->update(['advancing_until' => now()->addSeconds(30)]);
+
+            if ($taken === 0) {
+                return;
+            }
+
+            try {
+                while (Cache::pull($again)) {
+                    WorkflowExecution::whereKey($executionId)->update(['advancing_until' => now()->addSeconds(30)]);
+                    $this->round($executionId);
+                }
+            } finally {
+                WorkflowExecution::whereKey($executionId)->update(['advancing_until' => null]);
+            }
+        }
+    }
+
+    private function round(int $executionId): void
+    {
+        $execution = WorkflowExecution::findOrFail($executionId);
+
+        if (! in_array($execution->status, WorkflowExecution::OPEN, true)) {
             return;
         }
 
-        $execution = WorkflowExecution::findOrFail($executionId);
         $graph = WorkflowGraph::restore(json_decode($execution->graph, true));
 
         do {
@@ -95,8 +122,6 @@ class WorkflowConductor
         } while ($moved);
 
         $this->settlement->settle($execution, $graph);
-
-        WorkflowExecution::whereKey($executionId)->update(['advancing_until' => null]);
     }
 
     public function cancel(WorkflowExecution $execution): void

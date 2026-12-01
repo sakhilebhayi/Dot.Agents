@@ -16,6 +16,9 @@ class CronEssentialStatus extends Command
     {
         $this->line('essential only: '.(config('dot_cron.essential_only') ? 'ON (non-email jobs paused)' : 'OFF (everything runs)'));
 
+        $paused = EssentialCron::enginePaused();
+        $this->line('engine jobs: '.($paused === [] ? 'RUNNING' : 'PAUSED (set DOT_CRON_ENGINE=true to run them): '.implode(', ', $paused)));
+
         foreach ($schedule->events() as $event) {
             $runs = ! config('dot_cron.essential_only') || EssentialCron::isEssential($event);
             $this->line(($runs ? 'RUNS    ' : 'PAUSED  ').str_pad($event->expression, 16).' '.($event->description ?: $event->command));

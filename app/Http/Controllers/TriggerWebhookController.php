@@ -27,7 +27,9 @@ class TriggerWebhookController extends Controller
         abort_if(strlen($request->getContent()) > self::MAX_BYTES, 413);
         abort_unless($this->signed($request, (string) $trigger->secret), 401);
 
-        $key = (string) ($request->header('Idempotency-Key') ?: hash('sha256', $request->getContent()));
+        // Without a key, the signed timestamp is part of the derived one: a retried delivery (same timestamp, same body) is
+        // still one event, but the same body sent again later is a new event rather than deduplicated forever.
+        $key = (string) ($request->header('Idempotency-Key') ?: hash('sha256', $request->header('X-Dot-Timestamp').'.'.$request->getContent()));
 
         $work = TenantContext::forOrganization($trigger->organization_id, fn () => $firer->fire($trigger, mb_substr($key, 0, 64), $request->getContent()));
 
@@ -39,8 +41,8 @@ class TriggerWebhookController extends Controller
     /**
      * The signature covers `timestamp.body`, or `timestamp.idempotency_key.body` when an Idempotency-Key is sent. The
      * key decides whether a delivery is new, so a key outside the signature would let anyone who saw one delivery
-     * replay it under fresh keys within the five minutes. Without a key the body's own hash is the key, which the
-     * signature already covers.
+     * replay it under fresh keys within the five minutes. Without a key the hash of `timestamp.body` is the key, which
+     * the signature already covers.
      */
     private function signed(Request $request, string $secret): bool
     {

@@ -12,6 +12,7 @@ use App\Models\WorkflowStep;
 use App\Services\Runs\Journal;
 use App\Services\Runs\RunKick;
 use App\Services\Runs\ToolJournal;
+use Illuminate\Support\Facades\DB;
 
 /** Puts a run back to work once a person has answered. Waiting held no process, so this is just the next step. */
 class ApprovalResume
@@ -40,8 +41,11 @@ class ApprovalResume
         $this->answerStep($approval, WorkflowStep::FAILED, $message);
 
         if ($effect !== null) {
-            $effect->update(['status' => AgentEffect::DENIED, 'error_code' => $code, 'error_message' => $message]);
-            $this->toolJournal->result($approval->run, $effect, 'A person answered', $message, ['error' => true, 'code' => $code]);
+            // The refusal and the journal line the model reads it from land together.
+            DB::transaction(function () use ($approval, $effect, $code, $message) {
+                $effect->update(['status' => AgentEffect::DENIED, 'error_code' => $code, 'error_message' => $message]);
+                $this->toolJournal->result($approval->run, $effect, 'A person answered', $message, ['error' => true, 'code' => $code]);
+            });
         }
 
         $this->resume($approval, 'A person answered');
@@ -69,12 +73,14 @@ class ApprovalResume
             return;
         }
 
-        $this->journal->write($run, AgentRunStep::APPROVAL, $title, [
-            'latency_ms' => (int) $approval->created_at->diffInMilliseconds(now()),
-            'payload' => ['approval' => $approval->uuid],
-        ]);
+        DB::transaction(function () use ($run, $approval, $title) {
+            $this->journal->write($run, AgentRunStep::APPROVAL, $title, [
+                'latency_ms' => (int) $approval->created_at->diffInMilliseconds(now()),
+                'payload' => ['approval' => $approval->uuid],
+            ]);
 
-        $run->update(['status' => AgentRun::RUNNING]);
+            $run->update(['status' => AgentRun::RUNNING]);
+        });
 
         RunAgentStep::dispatch($run->id, $run->organization_id);
         $this->kick->after($run);

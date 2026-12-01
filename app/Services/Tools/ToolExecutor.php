@@ -11,6 +11,7 @@ use App\Services\Runs\DelegationReturn;
 use App\Services\Runs\ToolJournal;
 use App\Support\MarkedData;
 use App\Support\RunTaint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -93,11 +94,14 @@ class ToolExecutor
             RunTaint::add($run, RunTaint::SENSITIVE);
         }
 
-        $effect->update(['status' => AgentEffect::DONE, 'result' => ['content' => $content]]);
-
         $signal = $untrusted && $this->audit->detectPromptInjection($content, $run->deployment);
 
-        $this->journal->result($run, $effect, $tool->label, MarkedData::wrap($tool->key, $content), ['signal' => $signal, 'version' => $tool->version, 'sources' => $output->sources]);
+        // Done and the journal line the model reads it from land together. If the line cannot be written the effect stays
+        // `executing`, and the sweeper calls its outcome unknown rather than claim a result nobody recorded.
+        DB::transaction(function () use ($run, $effect, $tool, $content, $signal, $output) {
+            $effect->update(['status' => AgentEffect::DONE, 'result' => ['content' => $content]]);
+            $this->journal->result($run, $effect, $tool->label, MarkedData::wrap($tool->key, $content), ['signal' => $signal, 'version' => $tool->version, 'sources' => $output->sources]);
+        });
         $this->audit->logAgentAction($run->deployment, 'tool_used', ['run' => $run->uuid, 'tool' => $tool->key, 'version' => $tool->version, 'effect' => $effect->id]);
     }
 
@@ -115,8 +119,10 @@ class ToolExecutor
             return;
         }
 
-        $effect->update(['status' => AgentEffect::FAILED, 'error_code' => 'tool_failed', 'error_message' => $failure->getMessage()]);
-        $this->journal->result($run, $effect, $tool->label, "This did not work: {$failure->getMessage()}", ['error' => true]);
+        DB::transaction(function () use ($run, $effect, $tool, $failure) {
+            $effect->update(['status' => AgentEffect::FAILED, 'error_code' => 'tool_failed', 'error_message' => $failure->getMessage()]);
+            $this->journal->result($run, $effect, $tool->label, "This did not work: {$failure->getMessage()}", ['error' => true]);
+        });
         $this->audit->logAgentAction($run->deployment, 'tool_failed', ['run' => $run->uuid, 'tool' => $tool->key, 'effect' => $effect->id]);
     }
 }

@@ -35,6 +35,9 @@ X-Dot-Signature: sha256= + HMAC-SHA256 of "timestamp.body"
             <label class="field"><span>What it should do</span><textarea class="textarea" rows="2" wire:model="instruction"></textarea></label>
 
             @if($kind === 'schedule')
+                @unless(\App\Support\EssentialCron::engineRuns())
+                    <p class="notice hold" role="status" data-test="schedules-paused">Scheduled triggers are paused on this server. You can set this one up now, but it will not start at its time until the owner turns the agent engine's scheduled jobs back on.</p>
+                @endunless
                 <div class="pair-fields">
                     <label class="field">
                         <span>How often</span>
