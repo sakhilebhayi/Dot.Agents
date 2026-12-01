@@ -7,6 +7,9 @@
         </div>
 
         @if($tab === 'scheduled')
+            @unless(\App\Support\EssentialCron::engineRuns())
+                <p class="notice hold" role="status" data-test="schedules-paused">Scheduled triggers are paused on this server, so nothing below will start at its time until the owner turns the agent engine's scheduled jobs back on.</p>
+            @endunless
             <section class="card" aria-label="Scheduled">
                 @forelse($this->schedules as $schedule)
                     <div class="row" wire:key="schedule-{{ $schedule->id }}">

@@ -201,6 +201,7 @@ class TriggersTest extends TestCase
 
     public function test_the_same_delivery_twice_starts_one_run(): void
     {
+        $this->freezeTime();
         $this->model->say('Handled.');
         $saved = $this->trigger('webhook', []);
 
@@ -208,6 +209,30 @@ class TriggersTest extends TestCase
         $this->hook($saved, 'same')->assertStatus(202);
 
         $this->assertSame(1, AgentRun::count());
+    }
+
+    public function test_the_same_body_sent_again_later_without_a_key_is_a_new_event(): void
+    {
+        $this->freezeTime();
+        $this->model->say('Handled.')->say('Handled again.');
+        $saved = $this->trigger('webhook', []);
+
+        $this->hook($saved, 'ping', at: now()->timestamp)->assertStatus(202);
+        $this->hook($saved, 'ping', at: now()->timestamp)->assertStatus(202);
+        $this->hook($saved, 'ping', at: now()->timestamp - 60)->assertStatus(202);
+
+        $this->assertSame(2, AgentRun::count());
+    }
+
+    public function test_the_schedule_form_says_when_scheduled_triggers_are_paused_on_this_server(): void
+    {
+        config(['dot_cron.essential_only' => true, 'dot_cron.engine_enabled' => false]);
+        $page = fn () => Livewire::test(AgentTriggers::class, ['targetType' => 'agent', 'targetId' => $this->agent->id])->set('adding', true)->set('kind', 'schedule');
+
+        $page()->assertSee('Scheduled triggers are paused on this server');
+
+        config(['dot_cron.engine_enabled' => true]);
+        $page()->assertDontSee('Scheduled triggers are paused on this server');
     }
 
     public function test_the_idempotency_key_is_covered_by_the_signature(): void

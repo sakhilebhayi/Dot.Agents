@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\AgentStepsHeartbeat;
 use App\Jobs\QueueHeartbeat;
+use App\Support\EssentialCron;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -17,6 +19,10 @@ use Illuminate\Support\Facades\Cache;
  * or the cache store was reset). .github/workflows/scheduler-watchdog.yml
  * asks this every 15 minutes from GitHub and fails loudly on anything but
  * 200, which is how a dead crontab reaches a person.
+ *
+ * `agent_steps` is the agent-steps worker's own heartbeat, held to the same rule as the main queue's. `engine` only
+ * reports whether the engine's scheduled upkeep (config('dot_cron.engine')) is paused by the owner's essential-cron
+ * order: that is a decision, not a fault, so it never turns the probe red.
  */
 class SchedulerProbeController extends Controller
 {
@@ -32,14 +38,19 @@ class SchedulerProbeController extends Controller
     {
         $scheduler = $this->age(self::SCHEDULER_KEY);
         $queue = $this->age(QueueHeartbeat::KEY);
+        $steps = $this->age(AgentStepsHeartbeat::KEY);
+        $paused = EssentialCron::enginePaused();
 
         $healthy = $scheduler !== null && $scheduler <= self::SCHEDULER_STALE_SECONDS
-            && $queue !== null && $queue <= self::QUEUE_STALE_SECONDS;
+            && $queue !== null && $queue <= self::QUEUE_STALE_SECONDS
+            && $steps !== null && $steps <= self::QUEUE_STALE_SECONDS;
 
         return response()->json([
             'status' => $healthy ? 'ok' : 'stale',
             'scheduler' => ['age_seconds' => $scheduler, 'stale_after' => self::SCHEDULER_STALE_SECONDS],
             'queue' => ['age_seconds' => $queue, 'stale_after' => self::QUEUE_STALE_SECONDS],
+            'agent_steps' => ['age_seconds' => $steps, 'stale_after' => self::QUEUE_STALE_SECONDS],
+            'engine' => ['running' => $paused === [], 'paused' => $paused],
         ], $healthy ? 200 : 503);
     }
 

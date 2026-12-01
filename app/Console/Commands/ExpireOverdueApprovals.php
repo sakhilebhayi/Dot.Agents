@@ -25,8 +25,14 @@ class ExpireOverdueApprovals extends Command
 
         // One at a time, because a run behind an approval has to hear the answer.
         TenantContext::system(fn () => AgentApproval::where('status', 'pending')->where('expires_at', '<', now())
-            ->each(function (AgentApproval $approval) use ($resume, $desk, &$expiredApprovals) {
-                $approval->update(['status' => 'expired']);
+            ->lazyById()->each(function (AgentApproval $approval) use ($resume, $desk, &$expiredApprovals) {
+                // Only if nobody answered in the meantime: a person's claim (ApprovalDecision) wins over the clock.
+                if (AgentApproval::whereKey($approval->id)->where('status', 'pending')->update(['status' => 'expired']) !== 1) {
+                    return;
+                }
+
+                $approval->status = 'expired';
+                $approval->syncOriginalAttribute('status');
                 $desk->record($approval, null, 'expired');
                 $expiredApprovals++;
 

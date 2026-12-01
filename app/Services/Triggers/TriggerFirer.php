@@ -38,7 +38,8 @@ class TriggerFirer
             return null;
         }
 
-        $trigger->update(['last_run_at' => now(), 'run_count' => $trigger->run_count + 1, 'last_error' => null]);
+        // Counted in the database, so two fires at once both count.
+        $trigger->increment('run_count', 1, ['last_run_at' => now(), 'last_error' => null]);
 
         return $work;
     }

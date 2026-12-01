@@ -1,0 +1,55 @@
+<?php
+
+namespace Tests\Feature\Agents;
+
+use App\Livewire\Runs\RunCentre;
+use App\Mail\ApprovalRequestedEmail;
+use App\Models\AgentApproval;
+use App\Models\AgentDeployment;
+use App\Models\Organization;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+/** While the owner's essential-cron order pauses the engine's scheduled jobs, the pages and mail that promise them say so. */
+class EnginePausedNoticesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Organization $organization;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $owner = User::factory()->create();
+        $this->organization = Organization::factory()->create(['owner_id' => $owner->id]);
+        $this->organization->users()->attach($owner, ['role' => 'owner']);
+        session(['current_organization_id' => $this->organization->id]);
+        $this->actingAs($owner);
+    }
+
+    public function test_the_run_centre_says_scheduled_triggers_are_paused(): void
+    {
+        config(['dot_cron.essential_only' => true, 'dot_cron.engine_enabled' => false]);
+        Livewire::test(RunCentre::class)->call('setTab', 'scheduled')->assertSee('Scheduled triggers are paused on this server');
+
+        config(['dot_cron.engine_enabled' => true]);
+        Livewire::test(RunCentre::class)->call('setTab', 'scheduled')->assertDontSee('Scheduled triggers are paused on this server');
+    }
+
+    public function test_the_approval_email_promises_automatic_rejection_only_while_expiry_runs(): void
+    {
+        $deployment = AgentDeployment::factory()->create(['organization_id' => $this->organization->id]);
+        $approval = AgentApproval::factory()->create(['organization_id' => $this->organization->id, 'agent_deployment_id' => $deployment->id, 'expires_at' => now()->addDay()]);
+
+        config(['dot_cron.essential_only' => true, 'dot_cron.engine_enabled' => false]);
+        $paused = (new ApprovalRequestedEmail($approval, $deployment))->render();
+        $this->assertStringNotContainsString('automatically rejected', $paused);
+        $this->assertStringContainsString('Please answer by', $paused);
+
+        config(['dot_cron.engine_enabled' => true]);
+        $this->assertStringContainsString('automatically rejected', (new ApprovalRequestedEmail($approval, $deployment))->render());
+    }
+}

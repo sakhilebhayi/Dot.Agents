@@ -11,6 +11,7 @@ use App\Services\Governance\AuditService;
 use App\Services\Tools\ToolArguments;
 use App\Services\Tools\ToolCatalogue;
 use App\Support\OrgRoles;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -37,14 +38,17 @@ class ApprovalDecision
 
         $edited = $data->decision === 'approved' ? $this->edited($approval, $data->editedArguments) : null;
 
-        if (! $this->claim($approval, $actor, $data, $edited)) {
-            throw ValidationException::withMessages(['approval' => 'Someone else has already answered this.']);
-        }
+        // The claim and its record land together. The run is resumed after, outside the transaction, because resuming can
+        // start work.
+        DB::transaction(function () use ($approval, $actor, $data, $edited) {
+            if (! $this->claim($approval, $actor, $data, $edited)) {
+                throw ValidationException::withMessages(['approval' => 'Someone else has already answered this.']);
+            }
 
-        $this->desk->record($approval, $actor, $edited === null ? $data->decision : 'approved_with_changes', $data->reviewerNotes);
-        $this->audit->logUserAction(event: "approval.{$data->decision}", description: "Approval {$approval->uuid}: {$data->decision}", subject: $approval, metadata: ['notes' => $data->reviewerNotes, 'edited' => $edited !== null]);
-
-        $this->log($approval, $actor, $data);
+            $this->desk->record($approval, $actor, $edited === null ? $data->decision : 'approved_with_changes', $data->reviewerNotes);
+            $this->audit->logUserAction(event: "approval.{$data->decision}", description: "Approval {$approval->uuid}: {$data->decision}", subject: $approval, metadata: ['notes' => $data->reviewerNotes, 'edited' => $edited !== null]);
+            $this->log($approval, $actor, $data);
+        });
 
         match ($data->decision) {
             'approved' => $this->resume->approved($approval, $edited),

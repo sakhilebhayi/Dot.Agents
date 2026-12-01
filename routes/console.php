@@ -2,6 +2,7 @@
 
 use App\Console\Commands\BackupSqliteDatabase;
 use App\Http\Controllers\SchedulerProbeController;
+use App\Jobs\AgentStepsHeartbeat;
 use App\Jobs\GenerateMegaV2PlatformScorecard;
 use App\Jobs\QueueHeartbeat;
 use App\Jobs\RunDigitalImmuneSystemCheck;
@@ -81,6 +82,10 @@ Schedule::call(fn () => Cache::forever(SchedulerProbeController::SCHEDULER_KEY, 
 // Proves the cron-driven queue worker actually drains jobs, not just that
 // the scheduler fires: only a worker that runs this can refresh the key.
 Schedule::job(new QueueHeartbeat)->everyFiveMinutes()->name('queue-heartbeat');
+
+// The same proof for the agent-steps worker (`queue:work agents --queue=agent-steps`): this job goes onto that
+// connection and queue, so only that worker can refresh its key.
+Schedule::job(new AgentStepsHeartbeat)->everyFiveMinutes()->name('agent-steps-heartbeat');
 
 // Nightly copy of the SQLite file, which holds the only copy of this app's
 // data. The SQLite-backed Dot apps share one host, so each one backs up at its

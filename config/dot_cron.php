@@ -16,4 +16,18 @@ return [
 
     // This platform's scheduled jobs that send email or notifications (matched against the command or name).
     'essential' => [],
+
+    // The agent engine's own upkeep: scheduled triggers firing, stuck-run recovery, approvals expiring, the audit chain
+    // being sealed and expired memories forgotten. Paused with everything else while essential_only is on, unless the
+    // owner turns them back on with DOT_CRON_ENGINE=true (then `php artisan config:cache`). While they are paused the
+    // platform says so: /up/scheduler, `dot:cron-status`, the Run centre, the trigger form and the approval email.
+    'engine_enabled' => (bool) env('DOT_CRON_ENGINE', false),
+
+    'engine' => [
+        'agents-fire-schedules',
+        'agents-sweep-runs',
+        'approvals:expire-overdue',
+        'agents-seal-audit',
+        'agents-forget-expired',
+    ],
 ];

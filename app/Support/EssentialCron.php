@@ -49,12 +49,37 @@ final class EssentialCron
     }
 
     /**
+     * Whether the engine's own scheduled upkeep (config('dot_cron.engine')) runs on this host: always when essential-only
+     * is off, otherwise only once the owner sets DOT_CRON_ENGINE=true.
+     */
+    public static function engineRuns(): bool
+    {
+        return ! config('dot_cron.essential_only') || (bool) config('dot_cron.engine_enabled');
+    }
+
+    /**
+     * The engine jobs skipped on this host right now (empty while they run).
+     *
+     * @return list<string>
+     */
+    public static function enginePaused(): array
+    {
+        return self::engineRuns() ? [] : array_values(array_map('strval', (array) config('dot_cron.engine', [])));
+    }
+
+    /**
      * @return list<string>
      */
     public static function needles(): array
     {
+        $lists = [(array) config('dot_cron.always', []), (array) config('dot_cron.essential', [])];
+
+        if (config('dot_cron.engine_enabled')) {
+            $lists[] = (array) config('dot_cron.engine', []);
+        }
+
         $needles = [];
-        foreach (array_merge((array) config('dot_cron.always', []), (array) config('dot_cron.essential', [])) as $needle) {
+        foreach (array_merge(...$lists) as $needle) {
             $needle = strtolower(trim((string) $needle));
             if ($needle !== '') {
                 $needles[] = $needle;
