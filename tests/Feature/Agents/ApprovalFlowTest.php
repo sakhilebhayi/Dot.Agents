@@ -34,6 +34,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
+use App\Services\Runs\RunSweeper;
 use Tests\TestCase;
 
 class ApprovalFlowTest extends TestCase
@@ -161,6 +162,54 @@ class ApprovalFlowTest extends TestCase
         $this->assertSame(1, $this->sent());
         $this->assertSame(AgentRun::COMPLETED, $run->refresh()->status);
         $this->assertSame(AgentEffect::DONE, AgentEffect::firstOrFail()->status);
+    }
+
+    /** The claim committed, then resuming threw: the run is left waiting with its answer on record. */
+    private function answeredButNotResumed(string $status): AgentRun
+    {
+        $run = $this->held();
+        AgentApproval::query()->update(['status' => $status, 'reviewed_by' => $this->approver->id, 'reviewed_at' => now()]);
+
+        return $run;
+    }
+
+    public function test_the_sweeper_resumes_a_run_whose_approval_was_answered_but_never_resumed(): void
+    {
+        $run = $this->answeredButNotResumed('approved');
+        $this->model->say('Done, the team has been told.');
+
+        $this->assertSame(0, app(RunSweeper::class)->sweep()['answered'], 'a fresh answer is left to the request answering it');
+        $this->assertSame(AgentRun::WAITING_APPROVAL, $run->refresh()->status);
+
+        $this->travel(6)->minutes();
+        $this->assertSame(1, app(RunSweeper::class)->sweep()['answered']);
+
+        $this->assertSame(AgentRun::COMPLETED, $run->refresh()->status);
+        $this->assertSame(1, $this->sent());
+        $this->assertSame(0, app(RunSweeper::class)->sweep()['answered']);
+    }
+
+    public function test_the_sweeper_tells_a_run_about_a_refusal_it_never_heard_and_runs_nothing(): void
+    {
+        $run = $this->answeredButNotResumed('rejected');
+        $this->model->say('Understood.');
+
+        $this->travel(6)->minutes();
+        app(RunSweeper::class)->sweep();
+
+        $this->assertSame(AgentRun::COMPLETED, $run->refresh()->status);
+        $this->assertSame(0, $this->sent());
+        $this->assertSame(AgentEffect::DENIED, AgentEffect::firstOrFail()->status);
+    }
+
+    public function test_the_sweeper_leaves_a_run_that_still_waits_for_an_answer(): void
+    {
+        $run = $this->held();
+
+        $this->travel(10)->minutes();
+
+        $this->assertSame(0, app(RunSweeper::class)->sweep()['answered']);
+        $this->assertSame(AgentRun::WAITING_APPROVAL, $run->refresh()->status);
     }
 
     public function test_rejecting_runs_nothing_and_the_agent_hears_the_persons_words(): void

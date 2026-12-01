@@ -4,24 +4,34 @@ namespace App\Services\Runs;
 
 use App\Jobs\AdvanceWorkflow;
 use App\Jobs\RunAgentStep;
+use App\Models\AgentApproval;
 use App\Models\AgentEffect;
 use App\Models\AgentRun;
 use App\Models\WorkflowExecution;
+use App\Services\Approvals\ApprovalResume;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Recovers what a dead worker left behind. Runs whose lease lapsed go back on the queue, from the journal. An effect
  * caught mid-call is marked unknown rather than repeated, because nobody can say whether it happened. A supervisor left
- * waiting on a teammate that has already finished hears the result. Each pass touches at most LIMIT rows of each kind,
+ * waiting on a teammate that has already finished hears the result, and a run whose approval was answered but never
+ * resumed carries on. Each pass touches at most LIMIT rows of each kind,
  * because it also runs from the always-on queue heartbeat (SweepStuckRuns) on a shared host.
  */
 class RunSweeper
 {
     private const LIMIT = 100;
 
-    public function __construct(private readonly DelegationReturn $delegation) {}
+    /** Approval answers a run can carry on from. */
+    private const ANSWERS = ['approved', 'rejected', 'changes_requested', 'expired'];
 
-    /** @return array{resumed: int, unknown: int, returned: int} */
+    /** An answered approval is left alone this long, so a person's own answer finishes resuming the run first. */
+    private const ANSWER_GRACE_MINUTES = 5;
+
+    public function __construct(private readonly DelegationReturn $delegation, private readonly ApprovalResume $approvals) {}
+
+    /** @return array{resumed: int, unknown: int, returned: int, answered: int} */
     public function sweep(): array
     {
         $unknown = AgentEffect::query()
@@ -47,6 +57,7 @@ class RunSweeper
             });
 
         $returned = $this->returnFinishedTeammates();
+        $answered = $this->resumeAnsweredApprovals();
 
         WorkflowExecution::whereIn('status', WorkflowExecution::OPEN)
             ->where('updated_at', '<', now()->subSeconds((int) config('agents.stale_seconds')))
@@ -56,7 +67,7 @@ class RunSweeper
                 AdvanceWorkflow::dispatch($execution->id, $execution->organization_id);
             });
 
-        return compact('resumed', 'unknown', 'returned');
+        return compact('resumed', 'unknown', 'returned', 'answered');
     }
 
     /**
@@ -86,6 +97,35 @@ class RunSweeper
             });
 
         return $returned;
+    }
+
+    /**
+     * A person answered and the claim committed, but resuming the run threw (or the worker died) before the run left
+     * WAITING_APPROVAL. Nothing would ever wake it. Only runs with no approval still open, whose answer is a few minutes
+     * old, are picked up, so this never races the request that is answering.
+     */
+    private function resumeAnsweredApprovals(): int
+    {
+        $before = now()->subMinutes(self::ANSWER_GRACE_MINUTES);
+        $answered = 0;
+
+        AgentRun::where('status', AgentRun::WAITING_APPROVAL)
+            ->where('updated_at', '<', $before)
+            ->whereNotExists(fn ($query) => $query->from('agent_approvals')->whereColumn('agent_approvals.agent_run_id', 'agent_runs.id')->where('agent_approvals.status', 'pending'))
+            ->whereExists(fn ($query) => $query->from('agent_approvals')->whereColumn('agent_approvals.agent_run_id', 'agent_runs.id')->whereIn('agent_approvals.status', self::ANSWERS)->where('agent_approvals.updated_at', '<', $before))
+            ->orderBy('id')->limit(self::LIMIT)->get()
+            ->each(function (AgentRun $run) use (&$answered) {
+                $approval = AgentApproval::where('agent_run_id', $run->id)->whereIn('status', self::ANSWERS)->latest('id')->first();
+
+                try {
+                    $this->approvals->recover($approval);
+                    $answered++;
+                } catch (Throwable $e) {
+                    report($e); // one run that still cannot resume does not stop the rest of the sweep
+                }
+            });
+
+        return $answered;
     }
 
     private function alreadyQueued(AgentRun $run): bool
