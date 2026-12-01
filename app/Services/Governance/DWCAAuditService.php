@@ -2,7 +2,6 @@
 
 namespace App\Services\Governance;
 
-use App\Models\Agent;
 use App\Models\AgentDeployment;
 use App\Services\Governance\Audit\DWCAPhaseRunner;
 use Illuminate\Support\Facades\Cache;
@@ -55,15 +54,9 @@ class DWCAAuditService
         $agentResults = $deployments->map(fn ($d) => $this->auditDeployment($d))->all();
         $report = $this->compileReport($organizationId, $agentResults);
 
-        foreach ($agentResults as $result) {
-            if (isset($result['agent_id'])) {
-                Agent::where('id', $result['agent_id'])->update([
-                    'dwca_certification_level' => $result['certification_level'],
-                    'dwca_certified_at' => now(),
-                    'maturity_level' => $result['maturity_level'],
-                ]);
-            }
-        }
+        // Results belong to this business: they live in its report (cached below) and its audit trail. They are not
+        // written onto the Agent row, which is the shared catalogue entry every business deploys from, so one
+        // business's audit could otherwise set the certification another business sees.
 
         $this->auditService->logUserAction(
             event: 'dwca.audit.completed',

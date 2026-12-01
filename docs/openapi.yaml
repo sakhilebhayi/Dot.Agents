@@ -20,13 +20,13 @@ paths:
   /hooks/{uuid}:
     post:
       summary: Start work from a signed webhook trigger
-      description: Sign `timestamp.body` with HMAC SHA-256 and the trigger's secret. The body may be up to 64 KB and the timestamp must be within five minutes.
+      description: Sign `timestamp.body` with HMAC SHA-256 and the trigger's secret. When you send an `Idempotency-Key`, sign `timestamp.key.body` instead, so the key cannot be changed to replay a delivery. The body may be up to 64 KB and the timestamp must be within five minutes.
       security: []
       parameters:
         - { name: uuid, in: path, required: true, schema: { type: string } }
         - { name: X-Dot-Timestamp, in: header, required: true, schema: { type: string } }
         - { name: X-Dot-Signature, in: header, required: true, description: "sha256=<hex>", schema: { type: string } }
-        - { name: Idempotency-Key, in: header, schema: { type: string } }
+        - { name: Idempotency-Key, in: header, description: "Optional. When sent, it is part of the signed string: timestamp.key.body", schema: { type: string } }
       responses:
         '202': { description: 'Accepted. Returns accepted, id and type (run or workflow).' }
         '401': { description: 'Signature missing, wrong or too old.' }

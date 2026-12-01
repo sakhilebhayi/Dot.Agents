@@ -45,27 +45,32 @@ class DetectAgentDelusion implements ShouldQueue
             'reality_alignment_score' => $analysis['reality_alignment'],
         ]);
 
-        // Create or update the associated decision log
-        $decisionLog = DecisionLog::updateOrCreate(
-            ['task_id' => $this->task->id],
-            [
-                'agent_deployment_id' => $this->task->agent_deployment_id,
-                'organization_id' => $this->task->organization_id,
-                'decision_type' => 'task_output',
-                'title' => "Delusion Analysis: {$this->task->title}",
-                'decision_summary' => $analysis['analysis'],
-                'confidence_score' => $this->task->output_data['confidence'] ?? 75,
-                'delusion_risk_score' => $analysis['risk_score'],
-                'reality_alignment_score' => $analysis['reality_alignment'],
-                'verification_score' => $analysis['verification_score'],
-                'evidence_quality_score' => $analysis['evidence_quality'],
-                'source_credibility_score' => $analysis['source_credibility'],
-                'assumption_count' => $analysis['assumption_count'],
-                'delusion_analysis' => $analysis,
-                'requires_human_review' => $analysis['risk_score'] >= 60,
-                'compliance_checked' => true,
-            ]
-        );
+        // The analysis joins the task's decision log. What was decided stays as it was recorded (DecisionLog's own
+        // record is immutable); only the analysis and the review flag are added to an existing log.
+        $assessment = [
+            'delusion_risk_score' => $analysis['risk_score'],
+            'reality_alignment_score' => $analysis['reality_alignment'],
+            'verification_score' => $analysis['verification_score'],
+            'evidence_quality_score' => $analysis['evidence_quality'],
+            'source_credibility_score' => $analysis['source_credibility'],
+            'assumption_count' => $analysis['assumption_count'],
+            'delusion_analysis' => $analysis,
+            'requires_human_review' => $analysis['risk_score'] >= 60,
+            'compliance_checked' => true,
+        ];
+
+        $existing = DecisionLog::where('task_id', $this->task->id)->first();
+
+        $existing !== null ? $existing->update($assessment) : DecisionLog::create([
+            'task_id' => $this->task->id,
+            'agent_deployment_id' => $this->task->agent_deployment_id,
+            'organization_id' => $this->task->organization_id,
+            'decision_type' => 'task_output',
+            'title' => "Delusion Analysis: {$this->task->title}",
+            'decision_summary' => $analysis['analysis'],
+            'confidence_score' => $this->task->output_data['confidence'] ?? 75,
+            ...$assessment,
+        ]);
 
         // If delusion risk is high, flag for human review and fire drift event
         if ($analysis['risk_score'] >= 60) {

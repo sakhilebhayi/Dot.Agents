@@ -13,5 +13,7 @@ readonly class StartWorkflowData
         public ?User $actor = null,
         public bool $isTest = false,
         public ?string $idempotencyKey = null,
+        /** manual, api, or the kind of trigger that started it (schedule, webhook, event, email). */
+        public string $origin = 'manual',
     ) {}
 }

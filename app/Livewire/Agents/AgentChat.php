@@ -12,14 +12,19 @@ use App\Models\AgentMessage;
 use App\Models\AgentRun;
 use App\Models\AgentSession;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class AgentChat extends Component
 {
+    #[Locked]
     public int $deploymentId;
 
+    /** Set only by initSession(), never by the browser: a chat belongs to the person who started it. */
+    #[Locked]
     public ?int $sessionId = null;
 
     public string $message = '';
@@ -52,13 +57,20 @@ class AgentChat extends Component
     #[Computed]
     public function session(): ?AgentSession
     {
-        return $this->sessionId ? AgentSession::find($this->sessionId) : null;
+        if (! $this->sessionId) {
+            return null;
+        }
+
+        $session = AgentSession::findOrFail($this->sessionId);
+        Gate::authorize('view', $session);
+
+        return $session;
     }
 
     #[Computed]
     public function chatMessages()
     {
-        if (! $this->sessionId) {
+        if (! $this->session()) {
             return collect();
         }
 
@@ -81,7 +93,8 @@ class AgentChat extends Component
         RateLimiter::hit('agent-chat:'.$rateLimitKey, 60);
 
         $deployment = $this->deployment;
-        $session = $this->session;
+        Gate::authorize('chat', $deployment);
+        $session = $this->session() ?? abort(404);
         $userMessage = $this->message;
         $this->message = '';
 
@@ -162,11 +175,10 @@ class AgentChat extends Component
 
     public function endSession(): void
     {
-        if ($this->sessionId) {
-            $session = AgentSession::find($this->sessionId);
-            if ($session) {
-                app(StartAgentChatSessionAction::class)->endSession($session);
-            }
+        $session = $this->session();
+
+        if ($session) {
+            app(StartAgentChatSessionAction::class)->endSession($session);
         }
 
         $this->redirect(route('agents.deployments'));

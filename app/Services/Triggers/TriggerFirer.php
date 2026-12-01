@@ -28,7 +28,7 @@ class TriggerFirer
 
         try {
             $work = $trigger->target_type === AgentTrigger::WORKFLOW
-                ? $this->workflows->execute(AgentWorkflow::findOrFail($trigger->target_id), new StartWorkflowData($request, idempotencyKey: $idempotency))
+                ? $this->workflows->execute(AgentWorkflow::findOrFail($trigger->target_id), new StartWorkflowData($request, idempotencyKey: $idempotency, origin: $trigger->kind))
                 : $this->runs->execute(AgentDeployment::findOrFail($trigger->target_id), new StartRunData(
                     $request, $trigger->kind, $trigger->uuid, $trigger->created_by, idempotencyKey: $idempotency,
                 ));

@@ -105,7 +105,7 @@ class WorkflowSettlement
             'completed_at' => now(),
         ]);
 
-        $this->events->raise($execution->organization_id, 'workflow.finished', $execution->uuid, "{$execution->workflow?->name} ended as {$status}.");
+        $this->events->workflowEnded($execution, $status);
     }
 
     /** @param  array<string, mixed>  $node */

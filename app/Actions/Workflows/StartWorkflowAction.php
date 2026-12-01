@@ -24,6 +24,6 @@ class StartWorkflowAction
             throw ValidationException::withMessages(['workflow' => $problems[0]]);
         }
 
-        return $this->conductor->start($workflow, $data->request, $data->actor?->id, $data->isTest, $data->idempotencyKey);
+        return $this->conductor->start($workflow, $data->request, $data->actor?->id, $data->isTest, $data->idempotencyKey, $data->origin);
     }
 }

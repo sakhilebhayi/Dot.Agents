@@ -28,4 +28,13 @@ final class RunTaint
     {
         return in_array($trigger, ['webhook', 'event', 'email', 'social'], true) ? self::UNTRUSTED : 0;
     }
+
+    /**
+     * A workflow started from outside the business's own screens: by a webhook, an event, an email or the API. What it
+     * was asked to do came from that caller, so every step of it starts as having seen outside content.
+     */
+    public static function forWorkflowOrigin(string $origin): int
+    {
+        return $origin === 'api' ? self::UNTRUSTED : self::forTrigger($origin);
+    }
 }

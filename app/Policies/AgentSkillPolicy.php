@@ -71,10 +71,11 @@ class AgentSkillPolicy
     }
 
     /**
-     * Authorize skill execution: user must belong to the deployment's org,
-     * the deployment must be active, and the skill itself must actually be
-     * available to that org (platform-wide, or that org's own custom skill
-     * — never another org's private custom skill).
+     * Authorize skill execution: user must be someone who may run agents in
+     * the deployment's org (OrgRoles 'agents.operate': not a viewer or an
+     * approver), the deployment must be active, and the skill itself must
+     * actually be available to that org (platform-wide, or that org's own
+     * custom skill — never another org's private custom skill).
      */
     public function execute(User $user, AgentSkill $skill, AgentDeployment $deployment): bool
     {
@@ -86,8 +87,6 @@ class AgentSkillPolicy
             return false;
         }
 
-        return $user->organizations()
-            ->where('organizations.id', $deployment->organization_id)
-            ->exists();
+        return $user->canInOrganization('agents.operate', $deployment->organization_id);
     }
 }

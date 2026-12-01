@@ -45,7 +45,7 @@ class ConversationContinuationService
             throw new \RuntimeException('No agent deployment found for conversation.');
         }
 
-        $requiresApproval = $this->requiresHumanApproval($deployment, $intentResult);
+        $requiresApproval = $this->requiresHumanApproval($deployment);
         $shouldDiscloseAi = $this->shouldDiscloseAsAi($deployment);
 
         try {
@@ -124,22 +124,18 @@ class ConversationContinuationService
         return $message;
     }
 
-    private function requiresHumanApproval(AgentDeployment $deployment, array $intentResult): bool
+    /**
+     * A reply to a public message goes out only after a person approves it. The one standing rule that lets it go
+     * out unreviewed is a deployment the business explicitly set to run autonomously (and that does not itself ask
+     * for human approval). Elevated delusion risk still forces review, see generateResponse().
+     */
+    private function requiresHumanApproval(AgentDeployment $deployment): bool
     {
         if ($deployment->requires_human_approval) {
             return true;
         }
 
-        // High-risk intent actions (discounts, demos, transfers) always require approval
-        // unless deployment mode is fully autonomous
-        if ($deployment->deployment_mode === 'autonomous') {
-            return false;
-        }
-
-        $highRiskActions = ['offer_discount', 'transfer_to_sales', 'book_demo', 'generate_quote'];
-        $recommendedActions = $intentResult['recommended_actions'] ?? [];
-
-        return ! empty(array_intersect($recommendedActions, $highRiskActions));
+        return $deployment->deployment_mode !== 'autonomous';
     }
 
     private function shouldDiscloseAsAi(AgentDeployment $deployment): bool

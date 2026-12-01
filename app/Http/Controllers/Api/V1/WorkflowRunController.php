@@ -21,7 +21,7 @@ class WorkflowRunController extends Controller
         abort_unless((int) $workflow->organization_id === (int) session('current_organization_id'), 404);
 
         try {
-            $execution = $action->execute($workflow, new StartWorkflowData($data['input'], $request->user(), idempotencyKey: $request->header('Idempotency-Key')));
+            $execution = $action->execute($workflow, new StartWorkflowData($data['input'], $request->user(), idempotencyKey: $request->header('Idempotency-Key'), origin: 'api'));
         } catch (ValidationException $e) {
             return response()->json(['error' => $e->validator->errors()->first()], 409);
         }

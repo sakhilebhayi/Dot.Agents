@@ -7,7 +7,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
+use RuntimeException;
 
+/**
+ * What an agent decided and why. The decision itself is written once: a person's review, the outcome and the later
+ * delusion analysis are added to it, but what was decided, on what evidence and with what confidence never changes,
+ * and a log is never deleted through the model.
+ */
 class DecisionLog extends Model
 {
     use HasFactory, HasOrganizationScope;
@@ -48,6 +54,13 @@ class DecisionLog extends Model
         'reviewed_at' => 'datetime',
     ];
 
+    /** The record of the decision. Everything else (review, outcome, analysis) may be added later. */
+    private const DECISION = [
+        'uuid', 'agent_deployment_id', 'organization_id', 'task_id', 'session_id', 'input_hash', 'model_used',
+        'decision_type', 'title', 'decision_summary', 'reasoning', 'evidence_used', 'alternatives_considered',
+        'proposed_actions', 'confidence_score', 'risk_score', 'impact_score', 'created_at',
+    ];
+
     protected static function boot(): void
     {
         parent::boot();
@@ -56,6 +69,12 @@ class DecisionLog extends Model
                 $log->uuid = (string) Str::uuid();
             }
         });
+        static::updating(function (self $log) {
+            if (array_intersect(array_keys($log->getDirty()), self::DECISION) !== []) {
+                throw new RuntimeException('A decision log is immutable: only its review, outcome and analysis may be added.');
+            }
+        });
+        static::deleting(fn () => throw new RuntimeException('A decision log is immutable and cannot be deleted.'));
     }
 
     public function deployment(): BelongsTo

@@ -187,9 +187,9 @@ class ContinuationContentGeneratorTest extends TestCase
         );
 
         $this->assertSame([
-            ['role' => 'user', 'text' => 'first turn'],
+            ['role' => 'user', 'text' => "<data source=\"social\">\nfirst turn\n</data>"],
             ['role' => 'assistant', 'text' => 'first reply'],
-            ['role' => 'user', 'text' => 'second turn'],
+            ['role' => 'user', 'text' => "<data source=\"social\">\nsecond turn\n</data>"],
         ], $model->requests[0]->messages);
     }
 }
