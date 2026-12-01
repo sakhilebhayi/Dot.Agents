@@ -7,7 +7,10 @@ use App\Models\AgentDeployment;
 use App\Models\AgentScorecard;
 use App\Models\Organization;
 use App\Models\User;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -30,6 +33,7 @@ class ScorecardViewerTest extends TestCase
 
         $this->user = User::factory()->create();
         $this->organization = Organization::factory()->create(['owner_id' => $this->user->id]);
+        $this->user->organizations()->attach($this->organization->id, ['role' => 'owner']);
         session(['current_organization_id' => $this->organization->id]);
 
         $this->deployment = AgentDeployment::factory()->create([
@@ -63,5 +67,68 @@ class ScorecardViewerTest extends TestCase
         Livewire::actingAs($this->user)
             ->test(ScorecardViewer::class, ['deploymentId' => $this->deployment->id])
             ->assertSee('111,222');
+    }
+
+    public function test_another_business_deployment_cannot_be_loaded_even_with_its_cache_warm(): void
+    {
+        $otherOwner = User::factory()->create();
+        $other = Organization::factory()->create(['owner_id' => $otherOwner->id]);
+        $otherOwner->organizations()->attach($other->id, ['role' => 'owner']);
+        $theirs = AgentDeployment::factory()->create(['organization_id' => $other->id, 'status' => 'active']);
+
+        // Warm the other business's cache for its own deployment.
+        session(['current_organization_id' => $other->id]);
+        Livewire::actingAs($otherOwner)->test(ScorecardViewer::class, ['deploymentId' => $theirs->id])->assertOk();
+
+        session(['current_organization_id' => $this->organization->id]);
+        Livewire::withoutLazyLoading();
+        $this->expectException(ModelNotFoundException::class);
+        Livewire::actingAs($this->user)->test(ScorecardViewer::class, ['deploymentId' => $theirs->id]);
+    }
+
+    public function test_the_deployment_id_cannot_be_changed_from_the_browser(): void
+    {
+        $theirs = AgentDeployment::factory()->create(['organization_id' => Organization::factory()->create()->id]);
+
+        $this->expectException(CannotUpdateLockedPropertyException::class);
+
+        Livewire::actingAs($this->user)
+            ->test(ScorecardViewer::class, ['deploymentId' => $this->deployment->id])
+            ->set('deploymentId', $theirs->id);
+    }
+
+    public function test_recalculate_never_touches_another_business_deployment(): void
+    {
+        $other = Organization::factory()->create();
+        $theirs = AgentDeployment::factory()->create(['organization_id' => $other->id, 'status' => 'active']);
+        Cache::put("scorecard_deployment_{$theirs->id}", $theirs, 300);
+
+        try {
+            Livewire::actingAs($this->user)->test(ScorecardViewer::class, ['deploymentId' => $theirs->id])->call('recalculate');
+            $this->fail('Another business deployment was loaded.');
+        } catch (ModelNotFoundException) {
+            // Refused before any work.
+        }
+        $this->assertDatabaseMissing('agent_scorecards', ['agent_deployment_id' => $theirs->id]);
+    }
+
+    public function test_the_owner_can_recalculate_their_own_scorecard(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(ScorecardViewer::class, ['deploymentId' => $this->deployment->id])
+            ->call('recalculate')
+            ->assertOk();
+    }
+
+    public function test_an_operator_cannot_recalculate(): void
+    {
+        $operator = User::factory()->create();
+        $operator->organizations()->attach($this->organization->id, ['role' => 'operator']);
+
+        Livewire::actingAs($operator)
+            ->test(ScorecardViewer::class, ['deploymentId' => $this->deployment->id])
+            ->assertOk()
+            ->call('recalculate')
+            ->assertForbidden();
     }
 }
