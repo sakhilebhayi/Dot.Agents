@@ -10,6 +10,7 @@ use App\Models\AgentRun;
 use App\Models\AgentRunStep;
 use App\Models\AgentSession;
 use App\Models\AgentTask;
+use App\Models\AgentTrigger;
 use App\Models\User;
 use App\Models\WorkflowExecution;
 use App\Models\WorkflowStep;
@@ -29,6 +30,9 @@ final class RunContentEraser
 {
     private const CHUNK = 200;
 
+    /** Run trigger types that a trigger, not a person, starts. */
+    private const TRIGGER_FIRED = [AgentTrigger::SCHEDULE, AgentTrigger::WEBHOOK, AgentTrigger::EVENT];
+
     /**
      * Erase what a person wrote and what their own chats and runs produced. Their audit trail stays: it is hash-chained
      * and records that the erasure happened.
@@ -39,9 +43,14 @@ final class RunContentEraser
     {
         $sessionIds = AgentSession::withoutGlobalScopes()->where('user_id', $user->id)->pluck('id')->all();
 
+        // A run a trigger fired (schedule, webhook, event) carries the trigger's creator as initiated_by and the trigger in
+        // trigger_ref: that is not the person's own work, so it is not theirs to erase. Runs in their chats always are.
         $runIds = AgentRun::withoutGlobalScopes()
-            ->where(fn ($query) => $query->where('initiated_by', $user->id)->orWhereIn('agent_session_id', $sessionIds))
+            ->where(fn ($query) => $query->where(fn ($own) => $own->where('initiated_by', $user->id)->where('trigger_type', '!=', 'delegation')
+                ->where(fn ($person) => $person->whereNotIn('trigger_type', self::TRIGGER_FIRED)->orWhereNull('trigger_ref')))
+                ->orWhereIn('agent_session_id', $sessionIds))
             ->pluck('id')->all();
+        $runIds = $this->withDelegations($runIds);
 
         // Work still under way for this person is stopped, so nothing new is written into what was just erased.
         AgentRun::withoutGlobalScopes()->whereIn('id', $runIds)->whereIn('status', AgentRun::OPEN)->whereNull('cancel_requested_at')
@@ -110,6 +119,24 @@ final class RunContentEraser
         }
 
         return count($runIds);
+    }
+
+    /**
+     * Work a person's run handed to teammates is part of it; a teammate's run started from someone else's work is not.
+     *
+     * @param  list<int>  $runIds
+     * @return list<int>
+     */
+    private function withDelegations(array $runIds): array
+    {
+        $all = $runIds;
+
+        for ($depth = 0, $parents = $runIds; $parents !== [] && $depth < 10; $depth++) {
+            $parents = array_values(array_diff(AgentRun::withoutGlobalScopes()->where('trigger_type', 'delegation')->whereIn('parent_run_id', $parents)->pluck('id')->all(), $all));
+            $all = [...$all, ...$parents];
+        }
+
+        return $all;
     }
 
     /** @param  Builder<AgentTask>  $tasks */

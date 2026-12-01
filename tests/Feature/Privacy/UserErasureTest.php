@@ -89,6 +89,23 @@ class UserErasureTest extends TestCase
         $this->assertSame('Reply to Quarterly report', AgentRunStep::where('agent_run_id', $theirs->id)->where('kind', AgentRunStep::MODEL)->sole()->payload['message']['text']);
     }
 
+    public function test_runs_a_trigger_fired_are_not_the_creators_to_erase_but_their_own_work_and_its_delegations_are(): void
+    {
+        $fired = app(StartRunAction::class)->execute($this->deployment, new StartRunData('Webhook body: order 12', 'webhook', 'trigger-uuid', $this->person->id, deferred: true));
+        $scheduled = app(StartRunAction::class)->execute($this->deployment, new StartRunData('Daily stock check', 'schedule', 'trigger-uuid-2', $this->person->id, deferred: true));
+        $firedChild = app(StartRunAction::class)->execute($this->deployment, new StartRunData('Check order 12', 'delegation', initiatedBy: $this->person->id, parentRunId: $fired->id, deferred: true));
+        $mine = $this->runBy($this->person, 'My own question');
+        $myChild = app(StartRunAction::class)->execute($this->deployment, new StartRunData('Part of my question', 'delegation', initiatedBy: $this->person->id, parentRunId: $mine->id, deferred: true));
+
+        $this->erase();
+
+        $this->assertSame('Webhook body: order 12', $fired->fresh()->input);
+        $this->assertSame('Daily stock check', $scheduled->fresh()->input);
+        $this->assertSame('Check order 12', $firedChild->fresh()->input);
+        $this->assertSame(AgentRun::ERASED, $mine->fresh()->input);
+        $this->assertSame(AgentRun::ERASED, $myChild->fresh()->input);
+    }
+
     public function test_the_persons_chats_are_emptied_and_their_runs_inside_them_erased(): void
     {
         $session = AgentSession::factory()->create(['user_id' => $this->person->id, 'agent_deployment_id' => $this->deployment->id, 'organization_id' => $this->deployment->organization_id, 'title' => 'Divorce questions']);
