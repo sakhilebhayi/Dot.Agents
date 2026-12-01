@@ -19,7 +19,7 @@ class SecurityNoticeNotification extends Notification implements ShouldQueue
     use Queueable;
 
     /** @param  array<string, string|null>  $facts */
-    public function __construct(public readonly PlatformMessage $message, public readonly string $subject, public readonly array $facts)
+    public function __construct(public readonly PlatformMessage $message, public readonly string $subject, public readonly array $facts, public readonly bool $bell = true)
     {
         $this->onQueue('notifications');
         $this->afterCommit();
@@ -28,7 +28,7 @@ class SecurityNoticeNotification extends Notification implements ShouldQueue
     /** @return list<string> */
     public function via(object $notifiable): array
     {
-        return [PlatformChannel::class, 'mail'];
+        return $this->bell ? [PlatformChannel::class, 'mail'] : ['mail'];
     }
 
     public function toPlatform(object $notifiable): PlatformMessage

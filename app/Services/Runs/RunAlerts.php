@@ -50,7 +50,7 @@ class RunAlerts
 
         if ($this->failures->isRepeated($deployment->id) && Cache::add("alerts:repeated:{$deployment->id}", true, 3600)) {
             $count = $this->failures->lastHour($deployment->id);
-            $this->send($this->keepers($deployment), new PlatformMessage($run->organization_id, 'agent_failing', "{$deployment->name} keeps failing", "{$count} runs failed or stopped in the last hour. The latest: {$message}", 'high', $link, 'Open the latest run', ['run' => $run->uuid, 'code' => $code]), [
+            $this->send("alerts:repeated:{$deployment->id}", $this->keepers($deployment), new PlatformMessage($run->organization_id, 'agent_failing', "{$deployment->name} keeps failing", "{$count} runs failed or stopped in the last hour. The latest: {$message}", 'high', $link, 'Open the latest run', ['run' => $run->uuid, 'code' => $code]), [
                 'subject' => "{$deployment->name} has failed {$count} times in the last hour",
                 'intro' => "{$deployment->name} failed or stopped {$count} times in the last hour. The agent is still switched on, so new work will keep reaching it until someone looks.",
                 'facts' => $facts,
@@ -60,13 +60,13 @@ class RunAlerts
         }
 
         if (Cache::add("alerts:run:{$deployment->id}", true, 3600)) {
-            $this->send($this->keepers($deployment), new PlatformMessage($run->organization_id, 'run_failed', "{$deployment->name} could not finish a run", $message, 'warning', $link, 'Open the run', ['run' => $run->uuid, 'code' => $code]));
+            $this->send("alerts:run:{$deployment->id}", $this->keepers($deployment), new PlatformMessage($run->organization_id, 'run_failed', "{$deployment->name} could not finish a run", $message, 'warning', $link, 'Open the run', ['run' => $run->uuid, 'code' => $code]));
         }
     }
 
     public function triggerFailed(AgentTrigger $trigger, string $error): void
     {
-        if (! Cache::add("alerts:trigger:{$trigger->id}:".now()->format('Y-m-d'), true, 86400)) {
+        if (! Cache::add($key = "alerts:trigger:{$trigger->id}:".now()->format('Y-m-d'), true, 86400)) {
             return;
         }
 
@@ -75,27 +75,27 @@ class RunAlerts
         $creator = $trigger->created_by === null ? null : $this->members($trigger->organization_id, [$trigger->created_by])->first();
         $link = $deployment === null ? route('workflows.index', absolute: false) : route('agents.show', ['deployment' => $deployment], false);
 
-        $this->send($people->push($creator)->filter()->unique('id'), new PlatformMessage($trigger->organization_id, 'trigger_failed', "The trigger \"{$trigger->name}\" could not start work", $error, 'warning', $link, 'Check the trigger', ['trigger' => $trigger->uuid]));
+        $this->send($key, $people->push($creator)->filter()->unique('id'), new PlatformMessage($trigger->organization_id, 'trigger_failed', "The trigger \"{$trigger->name}\" could not start work", $error, 'warning', $link, 'Check the trigger', ['trigger' => $trigger->uuid]));
     }
 
     public function contractBreach(AgentDeployment $deployment, string $bound, float $measured, float $limit): void
     {
-        if (! Cache::add("alerts:breach:{$deployment->id}", true, 3600)) {
+        if (! Cache::add($key = "alerts:breach:{$deployment->id}", true, 3600)) {
             return;
         }
 
         $what = $bound === 'wall_clock' ? sprintf('ran for %d seconds against a limit of %d', $measured, $limit) : sprintf('made %d tool calls against a limit of %d', $measured, $limit);
 
-        $this->send($this->keepers($deployment), new PlatformMessage($deployment->organization_id, 'run_contract_breach', "{$deployment->name} went past its run limits", "A run {$what}.", 'warning', route('agents.show', ['deployment' => $deployment], false), 'Open the agent', ['bound' => $bound]));
+        $this->send($key, $this->keepers($deployment), new PlatformMessage($deployment->organization_id, 'run_contract_breach', "{$deployment->name} went past its run limits", "A run {$what}.", 'warning', route('agents.show', ['deployment' => $deployment], false), 'Open the agent', ['bound' => $bound]));
     }
 
     private function budgetStopped(AgentRun $run): void
     {
-        if (! Cache::add("alerts:budget:{$run->organization_id}:".now()->format('Y-m-d'), true, 86400)) {
+        if (! Cache::add($key = "alerts:budget:{$run->organization_id}:".now()->format('Y-m-d'), true, 86400)) {
             return;
         }
 
-        $this->send($this->budget->payers($run->organization_id), new PlatformMessage($run->organization_id, 'budget_stop', 'Agents stopped: the monthly budget is used up', 'Runs are stopping because this business reached the monthly budget it set for agents. Raise the budget or wait for next month.', 'high', route('usage', absolute: false), 'See usage and the budget'), [
+        $this->send($key, $this->budget->payers($run->organization_id), new PlatformMessage($run->organization_id, 'budget_stop', 'Agents stopped: the monthly budget is used up', 'Runs are stopping because this business reached the monthly budget it set for agents. Raise the budget or wait for next month.', 'high', route('usage', absolute: false), 'See usage and the budget'), [
             'subject' => 'Your agents have stopped: the monthly budget is used up',
             'intro' => 'This business has reached the monthly budget it set for agents, so runs stop before their next step. Nothing more is spent until the budget is raised or the month turns.',
             'facts' => ['Spent this month' => number_format($this->budget->spentThisMonth($run->organization_id), 2)],
@@ -115,11 +115,20 @@ class RunAlerts
         return $ids === [] ? collect() : User::whereKey($ids)->whereIn('id', DB::table('organization_user')->where('organization_id', $organizationId)->select('user_id'))->get();
     }
 
-    /** @param  Collection<int, User>  $people @param  array<string, mixed>|null  $email */
-    private function send(Collection $people, PlatformMessage $message, ?array $email = null): void
+    /**
+     * The throttle key was claimed before anyone was known to hear it; with nobody to tell it is released, so the next
+     * alert can still go out once someone is there.
+     *
+     * @param  Collection<int, User>  $people  @param  array<string, mixed>|null  $email
+     */
+    private function send(string $throttle, Collection $people, PlatformMessage $message, ?array $email = null): void
     {
-        if ($people->isNotEmpty()) {
-            Notification::send($people, new AgentAlertNotification($message, $email));
+        if ($people->isEmpty()) {
+            Cache::forget($throttle);
+
+            return;
         }
+
+        Notification::send($people, new AgentAlertNotification($message, $email));
     }
 }
