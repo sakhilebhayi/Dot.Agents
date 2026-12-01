@@ -2,6 +2,8 @@
     $agent = $this->deployment;
     $level = \App\Services\Agents\AgentConfig::AUTONOMY[(int) $agent->autonomy_level] ?? null;
     $thread = $this->chatMessages;
+    $earlier = $thread->count() > \App\Livewire\Agents\AgentChat::SHOWN;
+    $thread = $earlier ? $thread->slice(1)->values() : $thread;
     $lastReply = $thread->where('role', 'assistant')->last();
     $department = $agent->department?->name ?? $agent->agent?->agentDepartment?->name;
 @endphp
@@ -23,6 +25,7 @@
                             Ask {{ $agent->display_name }} anything related to {{ strtolower($department ?? 'your department') }}.
                         </div>
                     @else
+                        @if($earlier)<p class="muted" data-test="chat-truncated">Showing the latest {{ \App\Livewire\Agents\AgentChat::SHOWN }} messages.</p>@endif
                         @foreach($thread as $msg)
                             <div @class(['msg', 'person' => $msg->role === 'user']) wire:key="message-{{ $msg->id }}">
                                 <p class="msg-meta">
