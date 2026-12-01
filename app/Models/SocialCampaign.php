@@ -44,21 +44,25 @@ class SocialCampaign extends Model
         });
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<AgentDeployment, $this> */
     public function agentDeployment(): BelongsTo
     {
         return $this->belongsTo(AgentDeployment::class);
     }
 
+    /** @return HasMany<SocialPost, $this> */
     public function posts(): HasMany
     {
         return $this->hasMany(SocialPost::class, 'campaign_id');
     }
 
+    /** @return HasMany<SocialConversion, $this> */
     public function conversions(): HasMany
     {
         return $this->hasMany(SocialConversion::class, 'campaign_id');

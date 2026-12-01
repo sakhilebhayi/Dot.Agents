@@ -36,16 +36,19 @@ class SecurityEvent extends Model
         });
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<AgentDeployment, $this> */
     public function deployment(): BelongsTo
     {
         return $this->belongsTo(AgentDeployment::class, 'agent_deployment_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

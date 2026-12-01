@@ -46,36 +46,43 @@ class SocialAccount extends Model
         });
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<AgentDeployment, $this> */
     public function agentDeployment(): BelongsTo
     {
         return $this->belongsTo(AgentDeployment::class);
     }
 
+    /** @return HasMany<SocialPage, $this> */
     public function pages(): HasMany
     {
         return $this->hasMany(SocialPage::class);
     }
 
+    /** @return HasOne<SocialConnectionSettings, $this> */
     public function connectionSettings(): HasOne
     {
         return $this->hasOne(SocialConnectionSettings::class);
     }
 
+    /** @return HasMany<SocialConversation, $this> */
     public function conversations(): HasMany
     {
         return $this->hasMany(SocialConversation::class);
     }
 
+    /** @return HasMany<SocialReview, $this> */
     public function reviews(): HasMany
     {
         return $this->hasMany(SocialReview::class);
     }
 
+    /** @return HasMany<SocialSentimentScore, $this> */
     public function sentimentScores(): HasMany
     {
         return $this->hasMany(SocialSentimentScore::class);

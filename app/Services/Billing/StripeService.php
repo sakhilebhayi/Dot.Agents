@@ -34,7 +34,8 @@ class StripeService
             'name' => $organization->name,
             'email' => $organization->owner->email ?? '',
             'metadata' => [
-                'organization_id' => $organization->id,
+                // Stripe metadata values are strings.
+                'organization_id' => (string) $organization->id,
                 'organization_slug' => $organization->slug,
             ],
         ]);
@@ -73,14 +74,14 @@ class StripeService
             'success_url' => $successUrl,
             'cancel_url' => $cancelUrl,
             'metadata' => [
-                'organization_id' => $organization->id,
-                'subscription_plan_id' => $plan->id,
+                'organization_id' => (string) $organization->id,
+                'subscription_plan_id' => (string) $plan->id,
             ],
             'subscription_data' => [
                 'trial_period_days' => $plan->trial_days > 0 ? $plan->trial_days : null,
                 'metadata' => [
-                    'organization_id' => $organization->id,
-                    'subscription_plan_id' => $plan->id,
+                    'organization_id' => (string) $organization->id,
+                    'subscription_plan_id' => (string) $plan->id,
                 ],
             ],
         ]);

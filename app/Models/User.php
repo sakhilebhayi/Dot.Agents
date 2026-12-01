@@ -9,6 +9,7 @@ use App\Support\TenantContext;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -87,7 +88,8 @@ class User extends Authenticatable implements PasskeyUser
         return $this->belongsToMany(AgentDeployment::class, 'agent_favourites')->withTimestamps();
     }
 
-    public function organizations()
+    /** @return BelongsToMany<Organization, $this> */
+    public function organizations(): BelongsToMany
     {
         return $this->belongsToMany(Organization::class)
             ->withPivot(['role', 'department', 'job_title', 'is_primary', 'joined_at'])
@@ -113,12 +115,14 @@ class User extends Authenticatable implements PasskeyUser
         return OrgRoles::allows($this->roleInOrganization($organizationId), $capability);
     }
 
-    public function platformNotifications()
+    /** @return HasMany<PlatformNotification, $this> */
+    public function platformNotifications(): HasMany
     {
         return $this->hasMany(PlatformNotification::class);
     }
 
-    public function auditLogs()
+    /** @return HasMany<AuditLog, $this> */
+    public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class);
     }

@@ -136,36 +136,43 @@ class AgentSkill extends Model
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return HasMany<AgentSkillAssignment, $this> */
     public function assignments(): HasMany
     {
         return $this->hasMany(AgentSkillAssignment::class, 'skill_id');
     }
 
+    /** @return HasMany<AgentSkillExecution, $this> */
     public function executions(): HasMany
     {
         return $this->hasMany(AgentSkillExecution::class, 'skill_id');
     }
 
+    /** @return HasMany<AgentSkillPermission, $this> */
     public function permissions(): HasMany
     {
         return $this->hasMany(AgentSkillPermission::class, 'skill_id');
     }
 
+    /** @return HasMany<AgentSkillRequirement, $this> */
     public function requirements(): HasMany
     {
         return $this->hasMany(AgentSkillRequirement::class, 'skill_id');
     }
 
+    /** @return HasMany<AgentSkillApproval, $this> */
     public function approvals(): HasMany
     {
         return $this->hasMany(AgentSkillApproval::class, 'skill_id');
     }
 
+    /** @return HasMany<AgentSkillAudit, $this> */
     public function audits(): HasMany
     {
         return $this->hasMany(AgentSkillAudit::class, 'skill_id');
     }
 
+    /** @return HasMany<AgentSkillScore, $this> */
     public function scores(): HasMany
     {
         return $this->hasMany(AgentSkillScore::class, 'skill_id');

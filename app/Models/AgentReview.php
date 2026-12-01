@@ -27,21 +27,25 @@ class AgentReview extends Model
         'responded_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Agent, $this> */
     public function agent(): BelongsTo
     {
         return $this->belongsTo(Agent::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<AgentDeployment, $this> */
     public function deployment(): BelongsTo
     {
         return $this->belongsTo(AgentDeployment::class, 'agent_deployment_id');

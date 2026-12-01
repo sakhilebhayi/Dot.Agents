@@ -36,21 +36,25 @@ class WorkflowConnection extends Model
         });
     }
 
+    /** @return BelongsTo<AgentWorkflow, $this> */
     public function workflow(): BelongsTo
     {
         return $this->belongsTo(AgentWorkflow::class);
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<WorkflowNode, $this> */
     public function fromNode(): BelongsTo
     {
         return $this->belongsTo(WorkflowNode::class, 'from_node_uuid', 'uuid');
     }
 
+    /** @return BelongsTo<WorkflowNode, $this> */
     public function toNode(): BelongsTo
     {
         return $this->belongsTo(WorkflowNode::class, 'to_node_uuid', 'uuid');

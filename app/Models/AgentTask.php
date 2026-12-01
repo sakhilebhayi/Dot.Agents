@@ -68,31 +68,37 @@ class AgentTask extends Model
             ->where('created_at', '<=', now()->subDays(90));
     }
 
+    /** @return BelongsTo<AgentDeployment, $this> */
     public function deployment(): BelongsTo
     {
         return $this->belongsTo(AgentDeployment::class, 'agent_deployment_id');
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<AgentSession, $this> */
     public function session(): BelongsTo
     {
         return $this->belongsTo(AgentSession::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function assignedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_by');
     }
 
+    /** @return BelongsTo<self, $this> */
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_task_id');
     }
 
+    /** @return HasMany<self, $this> */
     public function subtasks(): HasMany
     {
         return $this->hasMany(self::class, 'parent_task_id');
@@ -104,7 +110,8 @@ class AgentTask extends Model
         return $this->hasOne(AgentApproval::class, 'task_id');
     }
 
-    public function decisionLog()
+    /** @return HasOne<DecisionLog, $this> */
+    public function decisionLog(): HasOne
     {
         return $this->hasOne(DecisionLog::class, 'task_id');
     }

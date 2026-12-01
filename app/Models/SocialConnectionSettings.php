@@ -29,11 +29,13 @@ class SocialConnectionSettings extends Model
         'autonomy_level' => 'integer',
     ];
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<SocialAccount, $this> */
     public function socialAccount(): BelongsTo
     {
         return $this->belongsTo(SocialAccount::class);

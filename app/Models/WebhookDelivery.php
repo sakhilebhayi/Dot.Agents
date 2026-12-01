@@ -21,11 +21,13 @@ class WebhookDelivery extends Model
         'delivered_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Webhook, $this> */
     public function webhook(): BelongsTo
     {
         return $this->belongsTo(Webhook::class);
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);

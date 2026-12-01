@@ -50,31 +50,37 @@ class SocialPost extends Model
         });
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<SocialPage, $this> */
     public function socialPage(): BelongsTo
     {
         return $this->belongsTo(SocialPage::class);
     }
 
+    /** @return BelongsTo<AgentDeployment, $this> */
     public function agentDeployment(): BelongsTo
     {
         return $this->belongsTo(AgentDeployment::class);
     }
 
+    /** @return BelongsTo<SocialCampaign, $this> */
     public function campaign(): BelongsTo
     {
         return $this->belongsTo(SocialCampaign::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function approvedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
     }
 
+    /** @return HasMany<SocialEngagement, $this> */
     public function engagements(): HasMany
     {
         return $this->hasMany(SocialEngagement::class);

@@ -29,21 +29,25 @@ class SocialSentimentScore extends Model
         'scored_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<SocialAccount, $this> */
     public function socialAccount(): BelongsTo
     {
         return $this->belongsTo(SocialAccount::class);
     }
 
+    /** @return BelongsTo<SocialConversation, $this> */
     public function socialConversation(): BelongsTo
     {
         return $this->belongsTo(SocialConversation::class);
     }
 
+    /** @return BelongsTo<AgentDeployment, $this> */
     public function agentDeployment(): BelongsTo
     {
         return $this->belongsTo(AgentDeployment::class);

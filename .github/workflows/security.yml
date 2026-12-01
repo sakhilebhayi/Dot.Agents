@@ -53,14 +53,9 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate
-      # Uses this repo's own phpstan.neon.dist (level 5, app/), which
-      # includes phpstan-baseline.neon — a real baseline of every finding
-      # already triaged and confirmed as one of a few documented,
-      # systemic false-positive classes (see docs/feature-completion-ledger.md's
-      # "phpstan sweep" sections): Eloquent aggregate-alias properties,
-      # Livewire #[Computed] properties, untyped relation methods, and
-      # third-party SDK objects. Without it, this job hard-failed on every
-      # one of those ~229 pre-triaged findings on every single push.
+      # Uses this repo's own phpstan.neon.dist (level 5, app/), which includes phpstan-baseline.neon: findings
+      # already triaged as systemic false positives (Eloquent aggregate aliases, Livewire #[Computed] properties,
+      # untyped relations, third-party SDK objects). test.yml runs the same analysis as a deploy gate.
       - name: Run PHPStan
         run: |
           if [ -f "vendor/bin/phpstan" ]; then

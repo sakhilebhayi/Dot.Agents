@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
@@ -36,22 +37,26 @@ class AgentWorkflow extends Model
         });
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** @return HasMany<WorkflowExecution, $this> */
     public function executions(): HasMany
     {
         return $this->hasMany(WorkflowExecution::class, 'workflow_id');
     }
 
-    public function lastExecution()
+    /** @return HasOne<WorkflowExecution, $this> */
+    public function lastExecution(): HasOne
     {
         return $this->hasOne(WorkflowExecution::class, 'workflow_id')->latestOfMany();
     }
