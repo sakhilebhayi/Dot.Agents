@@ -26,6 +26,17 @@ class SocialPlatformConfig
         'twitch' => 'twitch',
     ];
 
+    /** Names that are not just the slug with a capital letter. */
+    private const NAMES = ['whatsapp' => 'WhatsApp', 'linkedin' => 'LinkedIn', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'twitter' => 'X'];
+
+    /** The platform's name as the platform writes it. */
+    public static function name(?string $platform): string
+    {
+        $slug = strtolower((string) $platform);
+
+        return self::NAMES[$slug] ?? ucfirst($slug);
+    }
+
     /** OAuth scopes required per platform to manage pages and messages. */
     private const PLATFORM_SCOPES = [
         'facebook' => ['pages_manage_posts', 'pages_read_engagement', 'pages_messaging', 'leads_retrieval', 'pages_manage_metadata'],

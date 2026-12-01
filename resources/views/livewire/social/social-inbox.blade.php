@@ -13,7 +13,7 @@
                 <button type="button" class="row inbox-row" wire:key="conversation-{{ $conv->id }}" wire:click="openConversation({{ $conv->id }})" aria-current="{{ $activeConversationId === $conv->id ? 'true' : 'false' }}">
                     <span class="row-main">
                         <b>{{ $conv->contact_name ?? $conv->contact_handle }}</b>
-                        <span>{{ ucfirst($conv->platform) }} · {{ ucfirst($conv->status) }}</span>
+                        <span>{{ \App\Support\SocialPlatformConfig::name($conv->platform) }} · {{ ucfirst($conv->status) }}</span>
                     </span>
                     <span class="row-end">
                         <span class="mono">{{ $conv->last_message_at?->diffForHumans(short: true) }}</span>
@@ -38,7 +38,7 @@
         <div class="inbox-thread">
             @if($active)
                 <div class="card-head">
-                    <h2>{{ $active->contact_name ?? $active->contact_handle }} <span class="muted">· {{ ucfirst($active->platform) }} · {{ ucfirst($active->channel_type) }}</span></h2>
+                    <h2>{{ $active->contact_name ?? $active->contact_handle }} <span class="muted">· {{ \App\Support\SocialPlatformConfig::name($active->platform) }} · {{ ucfirst($active->channel_type) }}</span></h2>
                     <div class="post-meta">
                         @if($active->intent_score > 0)
                             <span class="chip clear">Intent <span class="num">{{ round($active->intent_score) }}%</span></span>

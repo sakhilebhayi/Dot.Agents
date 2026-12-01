@@ -70,7 +70,7 @@
                                 <b>{{ $lead->contact_name ?? $lead->contact_handle }}</b>
                                 @if($lead->company)<div class="muted">{{ $lead->company }}</div>@endif
                             </td>
-                            <td><span class="chip">{{ ucfirst($lead->platform) }}</span></td>
+                            <td><span class="chip">{{ \App\Support\SocialPlatformConfig::name($lead->platform) }}</span></td>
                             <td><span class="chip {{ $intentTone[$lead->intent_level] ?? '' }}">{{ ucfirst(str_replace('_', ' ', $lead->intent_level)) }}</span></td>
                             <td>
                                 <span class="score-cell">
