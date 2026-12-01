@@ -196,21 +196,25 @@ jobs:
           # Works on the OLD release (plain PHP, no app code), so it runs before `git reset`. A snapshot that fails or
           # does not pass `PRAGMA integrity_check` stops the release and brings the site back up on the old code.
           DB_SNAPSHOT=""
+          # It is called as `if ! snapshot_database`, where bash ignores `set -e` inside the function, so every step
+          # that can fail returns non-zero itself, and old snapshots are pruned only after a good one exists.
           snapshot_database() {
             if ! grep -qE '^DB_CONNECTION=("?)sqlite' .env; then echo "== Database snapshot: skipped (not SQLite)"; return 0; fi
             local f; f="$(grep -E '^DB_DATABASE=' .env | tail -1 | cut -d= -f2- | tr -d "\"' ")"
             [ -n "$f" ] || f="database/database.sqlite"
             case "$f" in /*) ;; *) f="$DEPLOY_PATH/$f" ;; esac
             [ -f "$f" ] || { echo "::error::DB_CONNECTION=sqlite but $f does not exist"; return 1; }
-            mkdir -p "$HOME/dot-agents-db-snapshots" && chmod 700 "$HOME/dot-agents-db-snapshots"
+            mkdir -p "$HOME/dot-agents-db-snapshots" || return 1
+            chmod 700 "$HOME/dot-agents-db-snapshots" || return 1
             DB_SNAPSHOT="$HOME/dot-agents-db-snapshots/pre-$MODE-$STAMP.sqlite"
             SRC="$f" DST="$DB_SNAPSHOT" $PHP -r '
               $from = new SQLite3(getenv("SRC"), SQLITE3_OPEN_READONLY); $from->busyTimeout(15000);
               $to = new SQLite3(getenv("DST"));
               if (! $from->backup($to)) { fwrite(STDERR, "backup API failed\n"); exit(1); }
               $ok = $to->querySingle("PRAGMA integrity_check"); $to->close(); $from->close();
-              if ($ok !== "ok") { fwrite(STDERR, "integrity_check: $ok\n"); exit(1); }'
-            chmod 600 "$DB_SNAPSHOT"
+              if ($ok !== "ok") { fwrite(STDERR, "integrity_check: $ok\n"); exit(1); }' || { echo "::error::the SQLite snapshot or its integrity check failed"; rm -f "$DB_SNAPSHOT"; return 1; }
+            [ -s "$DB_SNAPSHOT" ] || { echo "::error::the SQLite snapshot $DB_SNAPSHOT is missing or empty"; return 1; }
+            chmod 600 "$DB_SNAPSHOT" || return 1
             ls -1t "$HOME"/dot-agents-db-snapshots/pre-*.sqlite | tail -n +6 | xargs -r rm -f
             echo "== Database snapshot: $DB_SNAPSHOT ($(du -h "$DB_SNAPSHOT" | cut -f1), integrity ok)  [restore: artisan down, copy it over $f, artisan up]"
           }

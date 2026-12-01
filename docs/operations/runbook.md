@@ -61,7 +61,7 @@ Denying a tool or changing an approval rule applies at the next tool call of a r
 
 While the essential-only cron order is in force the nightly copy does not run. Two copies are still taken:
 
-- **Before every deploy** `deploy.yml` puts the site in maintenance mode and writes `~/dot-agents-db-snapshots/pre-<mode>-<stamp>.sqlite` with SQLite's online backup API, then runs `PRAGMA integrity_check` on it. If either fails the release stops and the site comes back up on the old code. The newest five are kept, outside every web root, mode 600. The rollback tar beside it holds the code and files but no longer the live database file, which a plain copy could tear.
+- **Before every deploy** `deploy.yml` puts the site in maintenance mode and writes `~/dot-agents-db-snapshots/pre-<mode>-<stamp>.sqlite` with SQLite's online backup API, then runs `PRAGMA integrity_check` on it. If either fails, or the snapshot comes out empty, the release stops and the site comes back up on the old code (every step of the snapshot returns its own failure, so a failed check can no longer be reported as "integrity ok"). Older snapshots are pruned only after a good one is written, and the newest five are kept, outside every web root, mode 600. The rollback tar beside it holds the code and files but no longer the live database file, which a plain copy could tear.
 - **On demand** InfoDot's `backups.yml` (mode=run, then mode=verify) before every EA deploy.
 
 A deploy also refuses to run from any branch but `main`, and stops with nothing changed if `origin/main` moved after the CI gate tested it.
