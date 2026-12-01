@@ -103,18 +103,6 @@ parameters:
 			path: app/Http/Controllers/SocialOAuthController.php
 
 		-
-			message: '#^Parameter \#1 \$deployment of class App\\Events\\AgentDriftDetected constructor expects App\\Models\\AgentDeployment, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/DetectAgentDelusion.php
-
-		-
-			message: '#^Parameter \#1 \$deployment of method App\\Services\\Governance\\AuditService\:\:logAgentAction\(\) expects App\\Models\\AgentDeployment, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/DetectAgentDelusion.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$agent_deployment_id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -577,12 +565,6 @@ parameters:
 			path: app/Services/Governance/Audit/Phase13Scorecard.php
 
 		-
-			message: '#^Relation ''approval'' is not found in App\\Models\\AgentTask model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/Governance/DigitalImmuneSystem.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\AgentScorecard\:\:\$cost\.$#'
 			identifier: property.notFound
 			count: 1
@@ -719,12 +701,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Social/SocialPublishingService.php
-
-		-
-			message: '#^Relation ''approval'' is not found in App\\Models\\AgentTask model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Skills/Meta/AgentAuditorSkill.php
 
 		-
 			message: '#^Offset ''reasoning'' on non\-empty\-array on left side of \?\? always exists and is not nullable\.$#'

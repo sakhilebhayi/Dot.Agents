@@ -45,7 +45,8 @@ class SkillExecutionController extends Controller
 
         $statusCode = $execution->status === 'pending' ? 202 : 201;
 
-        return response()->json(['data' => $execution], $statusCode);
+        // The legacy skills layer answers from templates and heuristics, never a model: say so on every response.
+        return response()->json(['data' => $execution, 'engine' => 'heuristic'], $statusCode);
     }
 
     public function scores(AgentDeployment $deployment, Request $request, SkillQueryService $query): JsonResponse

@@ -100,6 +100,7 @@ abstract class SeoScoringHelper extends BaseSkill
         $overlap = count(array_intersect(explode(' ', strtolower($keyword)), $topicWords));
         $lengthBonus = str_word_count($keyword) >= 3 ? 15 : 0;
 
-        return $this->clamp($overlap * 20 + $lengthBonus + rand(0, 20));
+        // Deterministic: the same keyword and topic always score the same (a fixed 10 replaces a former rand(0, 20)).
+        return $this->clamp($overlap * 20 + $lengthBonus + 10);
     }
 }

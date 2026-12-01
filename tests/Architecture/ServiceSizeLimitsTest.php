@@ -26,9 +26,7 @@ class ServiceSizeLimitsTest extends TestCase
      */
     private const OVERSIZED_ALLOWLIST = [
         // Services (limit 200)
-        'app/Services/AI/AgentCertificationService.php' => 292,
         'app/Services/Infrastructure/ObservabilityService.php' => 283,
-        'app/Services/AI/AgentPluginService.php' => 283,
         'app/Services/Governance/PredictionAccuracyTrackingService.php' => 281,
         'app/Services/Governance/DelusionDetectionService.php' => 264,
         'app/Services/Governance/AgentReliabilityAuditorService.php' => 249,

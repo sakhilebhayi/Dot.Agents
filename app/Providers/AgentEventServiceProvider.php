@@ -7,7 +7,6 @@ use App\Events\AgentCharterDriftDetected;
 use App\Events\AgentChatStarted;
 use App\Events\AgentDecommissioned;
 use App\Events\AgentDeployed;
-use App\Events\AgentDriftDetected;
 use App\Events\AgentPaused;
 use App\Events\AgentResumed;
 use App\Events\AgentRunContractBreach;
@@ -44,7 +43,6 @@ use App\Listeners\LogSkillScoreRecorded;
 use App\Listeners\LogWorkflowCreated;
 use App\Listeners\LogWorkflowDeleted;
 use App\Listeners\LogWorkflowLifecycleEvents;
-use App\Listeners\NotifyOnAgentDrift;
 use App\Listeners\NotifyOnAgentRunContractBreach;
 use App\Listeners\NotifyOnApprovalProcessed;
 use App\Listeners\ProvisionSCCSSkillsAndScorecard;
@@ -105,10 +103,6 @@ class AgentEventServiceProvider extends ServiceProvider
         AgentTaskFailed::class => [
             HandleAgentTaskFailed::class,
             UpdateReputationOnTaskFailed::class,
-        ],
-
-        AgentDriftDetected::class => [
-            NotifyOnAgentDrift::class,
         ],
 
         AgentRunContractBreach::class => [
