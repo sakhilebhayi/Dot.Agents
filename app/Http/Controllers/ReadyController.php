@@ -12,11 +12,15 @@ use Throwable;
 
 /**
  * Readiness for uptime monitors. /up only says PHP answers; /ready says Dot.Agents can do its job: the database answers
- * with no migrations pending, the cache reads back what it wrote, storage is writable and the scheduler beat recently.
+ * with no migrations pending, the cache reads back what it wrote, storage is writable, the scheduler beat recently and,
+ * in production, mail is set to really send.
  * It names checks and ages, never a host, a credential, an error message or anyone's data.
  */
 class ReadyController extends Controller
 {
+    /** Mail transports that never deliver. */
+    public const DISCARDING_MAILERS = ['log', 'array'];
+
     public function __invoke(Migrator $migrator): JsonResponse
     {
         $checks = [
@@ -35,6 +39,7 @@ class ReadyController extends Controller
             }),
             'storage' => ['ok' => is_writable(storage_path('framework/cache')) && is_writable(storage_path('logs'))],
             'scheduler' => $this->attempt(fn () => $this->scheduler()),
+            'mail' => $this->mail(),
         ];
 
         $ok = collect($checks)->every(fn (array $check) => $check['ok']);
@@ -42,6 +47,19 @@ class ReadyController extends Controller
         return response()
             ->json(['status' => $ok ? 'ok' : 'fail', 'checks' => $checks, 'checked_at' => now()->toIso8601String()], $ok ? 200 : 503)
             ->header('Cache-Control', 'no-store');
+    }
+
+    /**
+     * Production must really send mail: a `log` or `array` mailer silently drops every invitation, approval request and
+     * security notice, so it fails readiness there (and with it the deploy's post-deploy check). Names the transport only.
+     *
+     * @return array{ok: bool, transport: string}
+     */
+    private function mail(): array
+    {
+        $transport = (string) config('mail.mailers.'.config('mail.default').'.transport', config('mail.default'));
+
+        return ['ok' => ! (app()->environment('production') && in_array($transport, self::DISCARDING_MAILERS, true)), 'transport' => $transport];
     }
 
     /** @return array{ok: bool, last_beat_seconds_ago: int|null} */
