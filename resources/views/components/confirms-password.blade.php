@@ -25,7 +25,7 @@
 
         <div class="field acct-gap" x-data="{}" x-on:confirming-password.window="setTimeout(() => $refs.confirmable_password.focus(), 250)">
             <x-label for="confirmable_password" value="{{ __('Password') }}" />
-            <x-input id="confirmable_password" type="password" autocomplete="current-password"
+            <x-input error="confirmable_password" id="confirmable_password" type="password" autocomplete="current-password"
                         x-ref="confirmable_password"
                         wire:model="confirmablePassword"
                         wire:keydown.enter="confirmPassword" />

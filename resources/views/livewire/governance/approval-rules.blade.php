@@ -30,12 +30,12 @@
                 <div class="rule-form">
                     <label class="field">
                         <span>Name</span>
-                        <input class="input" wire:model="name" maxlength="120">
-                        @error('name')<p class="error">{{ $message }}</p>@enderror
+                        <input class="input" wire:model="name" maxlength="120" @invalid('name')>
+                        <x-input-error for="name" />
                     </label>
                     <label class="field">
                         <span>Always ask a person about</span>
-                        <select class="select" wire:model="covers">
+                        <select class="select" wire:model="covers" @invalid('covers')>
                             <option value="">Choose</option>
                             @foreach($this->choices as $group => $options)
                                 <optgroup label="{{ $group }}">
@@ -45,7 +45,7 @@
                                 </optgroup>
                             @endforeach
                         </select>
-                        @error('covers')<p class="error">{{ $message }}</p>@enderror
+                        <x-input-error for="covers" />
                     </label>
                     <label class="field">
                         <span>Send to</span>
@@ -58,8 +58,8 @@
                     </label>
                     <label class="field">
                         <span>Answer within (hours)</span>
-                        <input class="input num" type="number" min="1" max="720" wire:model="expiresHours" placeholder="72">
-                        @error('expiresHours')<p class="error">{{ $message }}</p>@enderror
+                        <input class="input num" type="number" min="1" max="720" wire:model="expiresHours" placeholder="72" @invalid('expiresHours')>
+                        <x-input-error for="expiresHours" />
                     </label>
                     <button class="btn primary" type="submit">Add rule</button>
                 </div>

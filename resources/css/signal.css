@@ -3,6 +3,7 @@
 @import './signal/governance.css';
 @import './signal/account.css';
 @import './signal/dashboard.css';
+@import './signal/social.css';
 
 /* The Signal Box. Tokens and components for every signed-in page. See DESIGN.md. */
 :root {
@@ -13,6 +14,8 @@
     --border: #2a2733;
     --rule: #1f1c27;
     --control: #433f50;
+    /* Boundary of a field, select, button or builder step: 3:1 or more on ground, surface, raised and active (WCAG 1.4.11). --control stays for quiet lines. */
+    --control-edge: #75718a;
     --text: #f5f4f7;
     --muted: #a3a1af;
     --accent: #f0c23a;
@@ -47,6 +50,7 @@
     --border: #dedde4;
     --rule: #ececf0;
     --control: #bdbbc7;
+    --control-edge: #807d8c;
     --text: #17151e;
     --muted: #5d5a69;
     --accent: #8a6500;
@@ -72,6 +76,7 @@
         --border: #dedde4;
         --rule: #ececf0;
         --control: #bdbbc7;
+    --control-edge: #807d8c;
         --text: #17151e;
         --muted: #5d5a69;
         --accent: #8a6500;
@@ -124,7 +129,7 @@ body.signal { margin: 0; background: var(--ground); color: var(--text); font: 40
 .page-actions { display: flex; flex-wrap: wrap; gap: 8px; flex: none; }
 
 /* Controls */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--control-h); padding: 0 12px; border: 1px solid var(--control); border-radius: var(--radius); background: transparent; color: var(--text); font: 500 14px/1 var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap; transition: background 120ms var(--ease), border-color 120ms var(--ease), translate 120ms var(--ease); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--control-h); padding: 0 12px; border: 1px solid var(--control-edge); border-radius: var(--radius); background: transparent; color: var(--text); font: 500 14px/1 var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap; transition: background 120ms var(--ease), border-color 120ms var(--ease), translate 120ms var(--ease); }
 .btn:hover { background: var(--raised); }
 .btn:active { translate: 0 1px; }
 .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; }
@@ -141,9 +146,10 @@ body.signal { margin: 0; background: var(--ground); color: var(--text); font: 40
 .field { display: block; margin-bottom: var(--gap); }
 .field > span, .label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 500; }
 .field small, .hint { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 16px; }
-.input, .select, .textarea { width: 100%; min-height: var(--control-h); padding: 6px 10px; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); color: var(--text); font: 400 14px/20px var(--sans); }
+.input, .select, .textarea { width: 100%; min-height: var(--control-h); padding: 6px 10px; border: 1px solid var(--control-edge); border-radius: var(--radius); background: var(--surface); color: var(--text); font: 400 14px/20px var(--sans); }
 .input::placeholder, .textarea::placeholder { color: var(--muted); opacity: 1; }
 .textarea { min-height: 96px; resize: vertical; }
+.input[aria-invalid='true'], .select[aria-invalid='true'], .textarea[aria-invalid='true'] { border-color: var(--stop); }
 .error { margin-top: 4px; color: var(--stop); font-size: 13px; }
 .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--border); margin-bottom: var(--gap); overflow-x: auto; }
 .tab { position: relative; padding: 8px 0; border: 0; background: none; color: var(--muted); font: 500 14px/20px var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap; }
@@ -373,14 +379,14 @@ a.row:hover, button.row:hover { background: var(--raised); }
 .flow-line.is-failure { color: var(--stop); stroke: var(--stop); stroke-dasharray: 6 4; }
 .flow-hit { fill: none; stroke: transparent; stroke-width: 16; cursor: pointer; pointer-events: stroke; }
 .flow-word { position: absolute; z-index: 2; min-height: 24px; padding: 2px 6px; border: 1px solid var(--border); border-radius: var(--radius-chip); background: var(--raised); color: var(--text); font: 500 12px/18px var(--sans); translate: -50% -50%; cursor: pointer; }
-.flow-step { position: absolute; z-index: 3; display: flex; flex-direction: column; justify-content: center; width: 196px; height: 68px; padding: 8px 20px 8px 12px; border: 1px solid var(--control); border-radius: var(--radius); background: var(--raised); cursor: grab; user-select: none; touch-action: none; }
+.flow-step { position: absolute; z-index: 3; display: flex; flex-direction: column; justify-content: center; width: 196px; height: 68px; padding: 8px 20px 8px 12px; border: 1px solid var(--control-edge); border-radius: var(--radius); background: var(--raised); cursor: grab; user-select: none; touch-action: none; }
 .flow-step:active { cursor: grabbing; }
 .flow-step.is-selected { border-color: var(--accent); }
 .flow-step.is-person { border-style: dashed; border-color: var(--hold); }
 .flow-step.is-person.is-selected { border-style: solid; }
 .flow-step b { font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .flow-step span { color: var(--muted); font-size: 12px; line-height: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.flow-port { position: absolute; top: 50%; right: -8px; width: 16px; height: 16px; padding: 0; border: 2px solid var(--control); border-radius: 50%; background: var(--surface); translate: 0 -50%; cursor: crosshair; }
+.flow-port { position: absolute; top: 50%; right: -8px; width: 16px; height: 16px; padding: 0; border: 2px solid var(--control-edge); border-radius: 50%; background: var(--surface); translate: 0 -50%; cursor: crosshair; }
 .flow-port:hover { border-color: var(--accent); background: var(--accent); }
 .flow-empty { position: absolute; top: 96px; left: 48px; color: var(--muted); }
 .flow-list { display: none; margin: 0; padding: 0; list-style: none; }
@@ -454,7 +460,7 @@ a.row:hover, button.row:hover { background: var(--raised); }
 .star:hover { background: var(--raised); }
 .star svg { width: 15px; height: 15px; fill: none; stroke: var(--muted); stroke-width: 1.3; }
 .star[aria-pressed='true'] svg { fill: var(--accent); stroke: var(--accent); }
-.table-scroll { overflow-x: auto; }
+.table-scroll { position: relative; overflow-x: auto; } /* relative: a visually hidden label inside a scrolled table must not widen the page */
 .budget-spent { margin-bottom: 12px; }
 .defs { display: grid; gap: 2px; margin: 0; font-size: 13px; }
 .defs dt { font-weight: 500; }
@@ -483,7 +489,7 @@ a.row:hover, button.row:hover { background: var(--raised); }
     --dsr-filter-bg: var(--surface);
     --dsr-filter-ink: var(--text);
     --dsr-filter-placeholder: var(--muted);
-    --dsr-filter-border: var(--control);
+    --dsr-filter-border: var(--control-edge);
     --dsr-filter-border-hover: var(--muted);
     --dsr-filter-border-focus: var(--accent);
     --dsr-focus-ring: var(--accent);
@@ -528,13 +534,14 @@ a.row:hover, button.row:hover { background: var(--raised); }
 
 /* Touch and tablet: every control is at least 44px, text fields are 16px (iOS zooms the page into anything smaller). Desktop keeps the dense 34px. */
 @media (max-width: 1024px), (pointer: coarse) {
+    .card-head:has(.select, .btn) { padding-block: 6px; } /* a 44px control never touches the head's rules */
     :root { --control-h: 44px; }
     .btn, .btn.small, .icon-btn { min-height: 44px; }
     .btn.small { height: 44px; padding: 0 12px; font-size: 14px; }
     .icon-btn { min-width: 44px; }
     .input, .select, .textarea, .desk-filter { min-height: 44px; font-size: 16px; line-height: 24px; }
     .desk-filter { padding: 4px 10px; }
-    .tab { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding-block: 0; }
+    .tab { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding-block: 0; }
     a.row-main { min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
     nav[role='navigation'] a, nav[role='navigation'] button { min-height: 44px; min-width: 44px; justify-content: center; }
     .side-item { height: 44px; }
@@ -552,3 +559,7 @@ a.row:hover, button.row:hover { background: var(--raised); }
     .roster td.name a { min-height: 52px; }
     .row.roster-row { min-height: 52px; }
 }
+
+/* EA-6: the avatar's initials come from --dh-initials (the platform layout sets it), so the account button's text is its name alone. */
+.dh-avatar { position: relative; }
+.dh-avatar::before { content: var(--dh-initials, ''); position: absolute; inset: 0; display: grid; place-items: center; }

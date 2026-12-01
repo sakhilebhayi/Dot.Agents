@@ -17,8 +17,8 @@
                         <div class="pair-fields">
                             <label class="field">
                                 <span>Business name</span>
-                                <input class="input" type="text" wire:model="name" placeholder="Acme Corp" aria-required="true">
-                                @error('name')<p class="error">{{ $message }}</p>@enderror
+                                <input class="input" type="text" wire:model="name" placeholder="Acme Corp" aria-required="true" @invalid('name')>
+                                <x-input-error for="name" />
                             </label>
                             <label class="field">
                                 <span>Domain</span>

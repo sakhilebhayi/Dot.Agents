@@ -71,6 +71,11 @@ class AppServiceProvider extends ServiceProvider
             return "<?php echo e({$text}); ?>";
         });
 
+        // A field with a validation error says so and points at its message (EA-6, A-01): <input @invalid('name')>.
+        Blade::directive('invalid', function ($expression) {
+            return "<?php echo \\App\\Support\\FieldError::render(\$errors ?? null, {$expression}); ?>";
+        });
+
         // Invalidate marketplace caches when departments or categories change
         AgentDepartment::saved(fn () => Cache::forget('marketplace_departments'));
         AgentDepartment::deleted(fn () => Cache::forget('marketplace_departments'));

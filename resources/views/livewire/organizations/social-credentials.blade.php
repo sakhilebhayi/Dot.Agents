@@ -38,13 +38,13 @@
                         <div class="pair-fields">
                             <label class="field">
                                 <span>App or client ID</span>
-                                <input class="input" wire:model="clientId" type="text" autocomplete="off" spellcheck="false">
-                                @error('clientId')<p class="error">{{ $message }}</p>@enderror
+                                <input class="input" wire:model="clientId" type="text" autocomplete="off" spellcheck="false" @invalid('clientId')>
+                                <x-input-error for="clientId" />
                             </label>
                             <label class="field">
                                 <span>App or client secret</span>
-                                <input class="input" wire:model="clientSecret" type="password" autocomplete="new-password">
-                                @error('clientSecret')<p class="error">{{ $message }}</p>@enderror
+                                <input class="input" wire:model="clientSecret" type="password" autocomplete="new-password" @invalid('clientSecret')>
+                                <x-input-error for="clientSecret" />
                             </label>
                         </div>
                         <button type="submit" class="btn primary small" wire:loading.attr="disabled" wire:target="savePlatform">Save</button>

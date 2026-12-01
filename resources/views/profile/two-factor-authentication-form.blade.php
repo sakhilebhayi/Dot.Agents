@@ -42,7 +42,7 @@
                     <div class="field acct-gap">
                         <x-label for="code" value="{{ __('Code') }}" />
 
-                        <x-input id="code" type="text" name="code" inputmode="numeric" autofocus autocomplete="one-time-code"
+                        <x-input error="code" id="code" type="text" name="code" inputmode="numeric" autofocus autocomplete="one-time-code"
                             wire:model="code"
                             wire:keydown.enter="confirmTwoFactorAuthentication" />
 

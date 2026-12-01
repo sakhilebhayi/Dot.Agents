@@ -38,9 +38,9 @@
                         <div class="card-body">
                             <label class="field">
                                 <span>Email address</span>
-                                <input class="input" type="email" wire:model="inviteEmail" placeholder="colleague@company.com" autocomplete="off">
+                                <input class="input" type="email" wire:model="inviteEmail" placeholder="colleague@company.com" autocomplete="off" @invalid('inviteEmail')>
                                 <small>We email them a link. They join when they accept it, with the account that uses this address.</small>
-                                @error('inviteEmail')<p class="error">{{ $message }}</p>@enderror
+                                <x-input-error for="inviteEmail" />
                             </label>
 
                             <fieldset class="flow-after">

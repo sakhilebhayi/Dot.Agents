@@ -26,7 +26,7 @@
         </div>
 
         <div class="flow-body">
-            <div class="flow-scroll">
+            <div class="flow-scroll" tabindex="0" role="region" aria-label="Workflow diagram, scrolls in both directions">
                 <div class="flow-board" x-ref="board" aria-label="Workflow diagram">
                     <svg class="flow-lines" aria-hidden="true">
                         <defs><marker id="flow-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="currentColor"/></marker></defs>

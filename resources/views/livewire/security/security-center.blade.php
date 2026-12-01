@@ -57,13 +57,13 @@
                 @writable
                 <div>
                     <div class="halt-form">
-                        <input class="input" type="text" aria-label="Type: HALT WORKFLOWS" wire:model="killSwitchConfirmation" placeholder="Type: HALT WORKFLOWS" autocomplete="off">
+                        <input class="input" type="text" aria-label="Type: HALT WORKFLOWS" wire:model="killSwitchConfirmation" placeholder="Type: HALT WORKFLOWS" autocomplete="off" @invalid('killSwitchConfirmation')>
                         <button type="button" class="btn danger" wire:click="killAllWorkflows" wire:loading.attr="disabled" wire:confirm="This will immediately halt all running workflows. Confirm?">
                             <span wire:loading.remove wire:target="killAllWorkflows">Halt all workflows</span>
                             <span wire:loading wire:target="killAllWorkflows">Halting</span>
                         </button>
                     </div>
-                    @error('killSwitchConfirmation')<p class="error">{{ $message }}</p>@enderror
+                    <x-input-error for="killSwitchConfirmation" />
                 </div>
                 @endwritable
             </div>
@@ -97,7 +97,7 @@
                 <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
                     <table class="table wide">
                         <thead>
-                            <tr><th>Time</th><th>Event</th><th>Severity</th><th>Status</th><th>Action</th></tr>
+                            <tr><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Action</th></tr>
                         </thead>
                         <tbody>
                             @foreach($this->events as $event)

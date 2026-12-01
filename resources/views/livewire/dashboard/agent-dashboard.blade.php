@@ -181,7 +181,7 @@
                 </div>
                 <p class="chart-axis" aria-hidden="true"><span>{{ $daily->first()['day'] ?? '' }}</span><span>Today</span></p>
                 <details class="tech"><summary>See the figures</summary>
-                    <table class="table"><thead><tr><th>Day</th><th class="right">Completed</th><th class="right">Failed</th></tr></thead><tbody>
+                    <table class="table"><thead><tr><th scope="col">Day</th><th scope="col" class="right">Completed</th><th scope="col" class="right">Failed</th></tr></thead><tbody>
                         @foreach($this->daily as $day)<tr><td>{{ $day['day'] }}</td><td class="right num">{{ $day['completed'] }}</td><td class="right num">{{ $day['failed'] }}</td></tr>@endforeach
                     </tbody></table>
                 </details>

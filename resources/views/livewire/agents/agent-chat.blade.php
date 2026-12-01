@@ -55,7 +55,7 @@
                     <div class="notice stop chat-alert" role="alert" x-show="alert" x-text="alert" x-cloak></div>
                     <form wire:submit="sendMessage" class="chat-form" @submit="alert = ''">
                         <textarea class="textarea" aria-label="Message"
-                            wire:model="message"
+                            wire:model="message" @invalid('message')
                             rows="1"
                             placeholder="Message {{ $agent->display_name }}"
                             x-on:keydown.enter.prevent.exact="alert = ''; $wire.sendMessage(); $el.style.height = 'auto'"
@@ -63,7 +63,7 @@
                         ></textarea>
                         <button type="submit" class="btn primary" wire:loading.attr="disabled" wire:target="sendMessage">Send</button>
                     </form>
-                    @error('message')<p class="error">{{ $message }}</p>@enderror
+                    <x-input-error for="message" />
                     <p class="hint">Enter sends. Shift and Enter starts a new line.</p>
                 </div>
             </section>

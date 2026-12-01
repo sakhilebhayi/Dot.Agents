@@ -66,7 +66,7 @@
             <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
                 <table class="table wide">
                     <thead>
-                        <tr><th>Time</th><th>Event</th><th>Actor</th><th>Category</th><th>Risk</th><th>Status</th></tr>
+                        <tr><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Actor</th><th scope="col">Category</th><th scope="col">Risk</th><th scope="col">Status</th></tr>
                     </thead>
                     <tbody>
                         @foreach($this->logs as $log)

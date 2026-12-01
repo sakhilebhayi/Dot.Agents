@@ -10,8 +10,8 @@
             <div class="card-body">
                 <label class="field">
                     <span>What should this agent do?</span>
-                    <textarea class="textarea" rows="5" wire:model="description" placeholder="Check supplier invoices against our payment terms, add up the totals and tell accounts when something does not match."></textarea>
-                    @error('description')<p class="error">{{ $message }}</p>@enderror
+                    <textarea class="textarea" rows="5" wire:model="description" placeholder="Check supplier invoices against our payment terms, add up the totals and tell accounts when something does not match." @invalid('description')></textarea>
+                    <x-input-error for="description" />
                 </label>
                 <button type="submit" class="btn primary" wire:loading.attr="disabled">Draft a setup</button>
             </div>
@@ -68,13 +68,13 @@
             <div class="card-body">
                 <label class="field">
                     <span>Name</span>
-                    <input class="input" wire:model="name" maxlength="100">
-                    @error('name')<p class="error">{{ $message }}</p>@enderror
+                    <input class="input" wire:model="name" maxlength="100" @invalid('name')>
+                    <x-input-error for="name" />
                 </label>
                 <label class="field">
                     <span>Role</span>
-                    <input class="input" wire:model="role" maxlength="120" placeholder="Accounts assistant">
-                    @error('role')<p class="error">{{ $message }}</p>@enderror
+                    <input class="input" wire:model="role" maxlength="120" placeholder="Accounts assistant" @invalid('role')>
+                    <x-input-error for="role" />
                 </label>
                 <label class="field">
                     <span>Responsible for</span>
@@ -88,9 +88,9 @@
             <div class="card-body">
                 <label class="field">
                     <span>Exported agent file</span>
-                    <input class="input" type="file" wire:model="package" accept=".json">
+                    <input class="input" type="file" wire:model="package" accept=".json" @invalid('package')>
                     <small>Tools come across by name. Knowledge does not, so choose it again.</small>
-                    @error('package')<p class="error">{{ $message }}</p>@enderror
+                    <x-input-error for="package" />
                 </label>
                 <button type="submit" class="btn primary">Import</button>
             </div>

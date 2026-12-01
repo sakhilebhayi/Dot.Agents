@@ -1,6 +1,6 @@
 /* The public page. The same world as the product: a signal box at night, gold for what is held. */
 :root {
-    --ground: #17151e; --surface: #121018; --raised: #211e2a; --line: #2a2733; --control: #433f50;
+    --ground: #17151e; --surface: #121018; --raised: #211e2a; --line: #2a2733; --control: #433f50; --control-edge: #75718a;
     --ink: #f5f4f7; --muted: #a9a7b4; --gold: #f0c23a; --on-gold: #1a1400; --clear: #4fbf94; --stop: #ef6a7e;
     --sans: var(--dot-font-sans); --mono: var(--dot-font-mono);
     --gutter: clamp(16px, 5vw, 72px); --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -25,7 +25,7 @@ img { display: block; }
 .bar nav a:not(.button):hover { color: var(--ink); }
 .bar nav a { white-space: nowrap; }
 
-.button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--control); border-radius: 6px; background: none; color: var(--ink); font: 500 15px var(--sans); text-decoration: none; cursor: pointer; transition: translate 160ms var(--ease), background 160ms; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--control-edge); border-radius: 6px; background: none; color: var(--ink); font: 500 15px var(--sans); text-decoration: none; cursor: pointer; transition: translate 160ms var(--ease), background 160ms; }
 .button:hover { background: var(--raised); translate: 0 -1px; }
 .button:active { translate: 0 1px; }
 .button.solid { border-color: var(--gold); background: var(--gold); color: var(--on-gold); font-weight: 600; }
@@ -202,7 +202,7 @@ h1 span { color: var(--gold); }
 .auth form { display: grid; gap: 16px; margin-top: 24px; }
 .field { display: grid; gap: 6px; }
 .field label { font-size: 15px; font-weight: 500; }
-.field input { min-height: 44px; padding: 0 12px; border: 1px solid var(--control); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.field input { min-height: 44px; padding: 0 12px; border: 1px solid var(--control-edge); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
 .field input:focus { outline: 2px solid var(--gold); outline-offset: 0; border-color: transparent; }
 .check { display: flex; align-items: flex-start; gap: 8px; font-size: 15px; }
 .check input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--gold); }

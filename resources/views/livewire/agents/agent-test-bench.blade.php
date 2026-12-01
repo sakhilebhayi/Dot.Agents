@@ -11,7 +11,7 @@
         <form class="card" wire:submit="start">
             <div class="card-head"><h2>Try it</h2><x-sig.lamp :state="$this->agent->status" /></div>
             <div class="card-body">
-                <label class="field"><span>Ask it something</span><textarea class="textarea" rows="3" wire:model="input"></textarea>@error('input')<p class="error">{{ $message }}</p>@enderror</label>
+                <label class="field"><span>Ask it something</span><textarea class="textarea" rows="3" wire:model="input" @invalid('input')></textarea><x-input-error for="input" /></label>
                 <div class="limit-grid bench-grid">
                     <label class="field">
                         <span>Version</span>
@@ -87,8 +87,8 @@
             <details class="card-body add-case">
                 <summary>Add a test</summary>
                 <form wire:submit="saveCase" class="add-case-form">
-                    <label class="field"><span>Name</span><input class="input" wire:model="caseName" maxlength="160">@error('caseName')<p class="error">{{ $message }}</p>@enderror</label>
-                    <label class="field"><span>What it is asked</span><textarea class="textarea" rows="2" wire:model="caseInput"></textarea>@error('caseInput')<p class="error">{{ $message }}</p>@enderror</label>
+                    <label class="field"><span>Name</span><input class="input" wire:model="caseName" maxlength="160" @invalid('caseName')><x-input-error for="caseName" /></label>
+                    <label class="field"><span>What it is asked</span><textarea class="textarea" rows="2" wire:model="caseInput" @invalid('caseInput')></textarea><x-input-error for="caseInput" /></label>
                     <div class="pair-fields">
                         <label class="field"><span>Must say</span><input class="input" wire:model="mustSay"><small>Separate with commas.</small></label>
                         <label class="field"><span>Must not say</span><input class="input" wire:model="mustNotSay"></label>

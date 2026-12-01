@@ -195,6 +195,60 @@ jobs:
           QUEUE_CONNECTION: sync
           MAIL_MAILER: array
 
+  accessibility:
+    name: Accessibility (axe)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: dom, curl, libxml, mbstring, zip, pdo, sqlite, pdo_sqlite
+          tools: composer:v2
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist --optimize-autoloader
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Build frontend assets and install Chromium
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+
+      # EA-6 (A-03): axe-core, WCAG 2.2 A and AA, public and signed-in pages at 1440 and 390 px in both themes. The script
+      # seeds a throwaway SQLite app (A11ySweepSeeder) and signs in through /_a11y/sign-in, which exists only with
+      # APP_ENV=local and A11Y_SIGN_IN=true, both set by the script for its own server. Fails on serious or critical.
+      - name: Run the axe sweep
+        run: |
+          cp .env.example .env
+          npm run a11y
+
+      - name: Upload the axe report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axe-report
+          path: storage/a11y/report.json
+          retention-days: 14
+
   pint:
     name: Laravel Pint (Code Style)
     runs-on: ubuntu-latest

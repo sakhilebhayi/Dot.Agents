@@ -13,8 +13,8 @@
             <div class="card-body rule-form">
                 <label class="field">
                     <span>Name</span>
-                    <input class="input" wire:model="baseName">
-                    @error('baseName')<p class="error">{{ $message }}</p>@enderror
+                    <input class="input" wire:model="baseName" @invalid('baseName')>
+                    <x-input-error for="baseName" />
                 </label>
                 <label class="field">
                     <span>What it holds</span>
@@ -74,13 +74,13 @@
                         <div class="card-body">
                             <label class="field">
                                 <span>Title</span>
-                                <input class="input" wire:model="articleTitle">
-                                @error('articleTitle')<p class="error">{{ $message }}</p>@enderror
+                                <input class="input" wire:model="articleTitle" @invalid('articleTitle')>
+                                <x-input-error for="articleTitle" />
                             </label>
                             <label class="field">
                                 <span>Text</span>
-                                <textarea class="textarea" rows="8" wire:model="articleContent"></textarea>
-                                @error('articleContent')<p class="error">{{ $message }}</p>@enderror
+                                <textarea class="textarea" rows="8" wire:model="articleContent" @invalid('articleContent')></textarea>
+                                <x-input-error for="articleContent" />
                             </label>
                             <button type="submit" class="btn primary">Save</button>
                         </div>

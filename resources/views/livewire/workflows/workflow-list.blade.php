@@ -11,7 +11,7 @@
         <form class="card" wire:submit="createWorkflow" style="margin-bottom: var(--gap)">
             <div class="card-head"><h2>New workflow</h2></div>
             <div class="card-body rule-form">
-                <label class="field"><span>Name</span><input class="input" wire:model="newName" maxlength="100">@error('newName')<p class="error">{{ $message }}</p>@enderror</label>
+                <label class="field"><span>Name</span><input class="input" wire:model="newName" maxlength="100" @invalid('newName')><x-input-error for="newName" /></label>
                 <label class="field"><span>What it is for</span><input class="input" wire:model="newDescription" maxlength="300"></label>
                 <button type="submit" class="btn primary">Create</button>
             </div>

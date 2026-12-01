@@ -15,7 +15,7 @@
                 <div class="card-head"><h2>The job</h2></div>
                 <div class="card-body">
                     <div class="pair-fields">
-                        <label class="field"><span>Name</span><input class="input" wire:model="name" maxlength="100">@error('name')<p class="error">{{ $message }}</p>@enderror</label>
+                        <label class="field"><span>Name</span><input class="input" wire:model="name" maxlength="100" @invalid('name')><x-input-error for="name" /></label>
                         <label class="field"><span>Role</span><input class="input" wire:model="role" maxlength="120"></label>
                     </div>
                     <label class="field"><span>Responsible for</span><input class="input" wire:model.blur="responsibility" maxlength="500"></label>

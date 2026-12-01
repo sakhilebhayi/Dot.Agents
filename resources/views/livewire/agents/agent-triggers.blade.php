@@ -30,7 +30,7 @@ X-Dot-Signature: sha256= + HMAC-SHA256 of "timestamp.body"
                         <option value="event">Something happens here</option>
                     </select>
                 </label>
-                <label class="field"><span>Name</span><input class="input" wire:model="name" maxlength="120">@error('name')<p class="error">{{ $message }}</p>@enderror</label>
+                <label class="field"><span>Name</span><input class="input" wire:model="name" maxlength="120" @invalid('name')><x-input-error for="name" /></label>
             </div>
             <label class="field"><span>What it should do</span><textarea class="textarea" rows="2" wire:model="instruction"></textarea></label>
 
@@ -45,7 +45,7 @@ X-Dot-Signature: sha256= + HMAC-SHA256 of "timestamp.body"
                             @foreach(\App\Services\Triggers\ScheduleClock::FREQUENCIES as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
                         </select>
                     </label>
-                    <label class="field"><span>At</span><input class="input" type="time" wire:model="settings.time">@error('time')<p class="error">{{ $message }}</p>@enderror</label>
+                    <label class="field"><span>At</span><input class="input" type="time" wire:model="settings.time" @invalid('time')><x-input-error for="time" /></label>
                     @if($settings['frequency'] === 'weekly')
                         <label class="field">
                             <span>On</span>
@@ -56,7 +56,7 @@ X-Dot-Signature: sha256= + HMAC-SHA256 of "timestamp.body"
                     @elseif($settings['frequency'] === 'monthly')
                         <label class="field"><span>Day of the month</span><input class="input num" type="number" min="1" max="31" wire:model="settings.monthday"></label>
                     @endif
-                    <label class="field"><span>{{ $settings['frequency'] === 'once' ? 'Date' : 'Start on' }}</span><input class="input" type="date" wire:model="settings.start_date">@error('start_date')<p class="error">{{ $message }}</p>@enderror</label>
+                    <label class="field"><span>{{ $settings['frequency'] === 'once' ? 'Date' : 'Start on' }}</span><input class="input" type="date" wire:model="settings.start_date" @invalid('start_date')><x-input-error for="start_date" /></label>
                     @if($settings['frequency'] !== 'once')
                         <label class="field"><span>End on</span><input class="input" type="date" wire:model="settings.end_date"></label>
                         <label class="field"><span>Stop after (runs)</span><input class="input num" type="number" min="1" wire:model="settings.max_runs"></label>
@@ -79,7 +79,7 @@ X-Dot-Signature: sha256= + HMAC-SHA256 of "timestamp.body"
                 <p class="muted">You get an address and a secret. Whatever arrives is treated as outside content, so the agent can never be instructed by it.</p>
             @endif
 
-            @error('target')<p class="error">{{ $message }}</p>@enderror
+            <x-input-error for="target" />
             <button type="submit" class="btn primary">Add trigger</button>
         </form>
     @endif

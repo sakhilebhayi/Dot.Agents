@@ -1,7 +1,11 @@
 @props(['run'])
 
+@php $steps = $run->steps()->orderBy('sequence')->get(); @endphp
+@if($steps->isEmpty())
+    <p class="muted">No step has been written down for this run yet.</p>
+@endif
 <ol class="timeline" aria-label="What happened">
-    @foreach($run->steps()->orderBy('sequence')->get() as $step)
+    @foreach($steps as $step)
         @php
             $message = $step->payload['message'] ?? null;
             $words = $message['text'] ?? null;

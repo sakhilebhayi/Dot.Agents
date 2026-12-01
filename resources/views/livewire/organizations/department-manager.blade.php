@@ -24,8 +24,8 @@
                     <div class="pair-fields">
                         <label class="field">
                             <span>Name</span>
-                            <input class="input" type="text" wire:model="formName" placeholder="Marketing" aria-required="true">
-                            @error('formName')<p class="error">{{ $message }}</p>@enderror
+                            <input class="input" type="text" wire:model="formName" placeholder="Marketing" aria-required="true" @invalid('formName')>
+                            <x-input-error for="formName" />
                         </label>
                         <label class="field">
                             <span>Type</span>

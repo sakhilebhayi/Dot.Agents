@@ -37,7 +37,7 @@
                         <div><dd class="muted">No values.</dd></div>
                     @endforelse
                 </dl>
-                @error('values')<p class="error">{{ $message }}</p>@enderror
+                <x-input-error for="values" />
             </section>
 
             <section aria-label="What this means">
@@ -70,9 +70,9 @@
                 @error('approval')<p class="notice stop" role="alert">{{ $message }}</p>@enderror
                 <label class="field">
                     <span>Note</span>
-                    <textarea class="textarea" rows="2" wire:model="responseForm.notes" placeholder="The agent reads this if you say no or ask for changes."></textarea>
-                    @error('responseForm.rejection_reason')<p class="error">Say why, so the agent knows what to do next.</p>@enderror
-                    @error('notes')<p class="error">{{ $message }}</p>@enderror
+                    <textarea class="textarea" rows="2" wire:model="responseForm.notes" placeholder="The agent reads this if you say no or ask for changes." @invalid(['responseForm.rejection_reason', 'notes'])></textarea>
+                    <x-input-error for="responseForm.rejection_reason">Say why, so the agent knows what to do next.</x-input-error>
+                    <x-input-error for="notes" />
                 </label>
 
                 <div class="answer-main">

@@ -55,7 +55,7 @@
 
                 <div class="field acct-gap" x-data="{}" x-on:confirming-logout-other-browser-sessions.window="setTimeout(() => $refs.password.focus(), 250)">
                     <x-label for="logout_other_password" value="{{ __('Password') }}" />
-                    <x-input id="logout_other_password" type="password"
+                    <x-input error="password" id="logout_other_password" type="password"
                                 autocomplete="current-password"
                                 x-ref="password"
                                 wire:model="password"
