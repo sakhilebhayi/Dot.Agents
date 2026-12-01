@@ -15,7 +15,8 @@
     @vite(['resources/css/app.css', 'resources/css/signal.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="signal">
+@php $initials = collect(preg_split('/\s+/', trim((string) auth()->user()?->name)) ?: [])->filter()->take(2)->map(fn ($w) => mb_substr($w, 0, 1))->implode(''); @endphp
+<body class="signal" data-initials="{{ $initials }}">
 
 @php
     $viewer = auth()->user();
@@ -57,6 +58,10 @@
 @php
     $account = $viewer ? [
         'name' => $viewer->name,
+        // EA-6 (A-03): the avatar's letters are drawn by CSS from --dh-initials (resources/js/initials.js reads <body data-initials>),
+        // so the account button's only text is its name and its visible label matches it (WCAG 2.5.3). U+2060 keeps dot-ui from
+        // printing its own letters into the button.
+        'initials' => "\u{2060}",
         'email' => $viewer->email,
         'team' => trim(($organization?->name ?? 'No business selected').' · '.(\App\Support\OrgRoles::LABELS[$viewer->roleInOrganization($organization?->id)] ?? 'Member')),
         'links' => array_values(array_filter([

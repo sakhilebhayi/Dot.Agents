@@ -140,7 +140,10 @@ async function sweep(browser, pages, signedIn) {
                     if (click) { await page.locator(click).first().click(); await page.waitForTimeout(250); }
                     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
                     const violations = axe.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.map((n) => ({ target: n.target.join(' '), summary: n.failureSummary })) }));
-                    results.push({ label, url, violations });
+                    // Not an axe rule, but the rendered pass needs it: a page wider than the viewport scrolls sideways.
+                    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+                    if (overflow > 1) console.log(`WIDE ${label}  ${overflow}px wider than the viewport`);
+                    results.push({ label, url, violations, overflow });
                     if (shots) {
                         mkdirSync(shots, { recursive: true });
                         await page.screenshot({ path: join(shots, `${name.replaceAll(' ', '-')}-${width}-${theme}.png`), fullPage: true });

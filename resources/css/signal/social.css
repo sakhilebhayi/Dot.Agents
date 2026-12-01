@@ -15,7 +15,7 @@
 /* The inbox: a list of conversations beside the open one. */
 .inbox { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); min-height: min(640px, calc(100dvh - 220px)); }
 .inbox-list { min-width: 0; border-right: 1px solid var(--border); overflow-y: auto; }
-.inbox-list .segmented { flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+.inbox-list .segmented { display: flex; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
 .inbox-row { width: 100%; border-inline: 0; border-bottom: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .inbox-row[aria-current='true'] { background: var(--raised); box-shadow: inset 1px 0 0 var(--accent); }
 .inbox-thread { display: flex; flex-direction: column; min-width: 0; }
@@ -44,7 +44,7 @@
 .steps button:not([disabled]) { cursor: pointer; }
 .steps .done button { border-bottom-color: var(--clear); color: var(--text); }
 .steps [aria-current='step'] button { border-bottom-color: var(--accent); color: var(--text); }
-.steps .num { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid currentColor; border-radius: 50%; font-size: 11px; }
+.steps .num { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid currentColor; border-radius: 50%; font-size: 12px; }
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
 .choice { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
 .choice:hover { border-color: var(--control-edge); }
@@ -61,7 +61,8 @@
 .post-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 
 @media (max-width: 860px) {
-    .inbox { grid-template-columns: minmax(0, 1fr); }
+    .inbox { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .inbox-thread { min-height: 240px; }
     .inbox-list { max-height: 320px; border-right: 0; border-bottom: 1px solid var(--border); }
     .message { max-width: 88%; }
     .share { grid-template-columns: minmax(72px, 96px) minmax(0, 1fr) 44px 40px; gap: 8px; }
@@ -82,3 +83,4 @@
 fieldset.choice-group { min-width: 0; margin: 0; padding: 0; border: 0; }
 .choice-group legend { padding: 0; margin-bottom: 4px; }
 .choice-group + .choice-group, .choice-group + .field { margin-top: 4px; }
+.posts > .empty { grid-column: 1 / -1; }
