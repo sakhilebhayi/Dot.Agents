@@ -182,6 +182,22 @@ class KnowledgeAndMemoryTest extends TestCase
         $this->assertCount(0, $found);
     }
 
+    public function test_a_relevant_passage_beyond_the_first_three_hundred_is_still_found(): void
+    {
+        $base = $this->base();
+        $common = $this->article($base, 'Common', 'Leave.');
+        $rows = [];
+        for ($i = 0; $i < 320; $i++) {
+            $rows[] = ['organization_id' => $base->organization_id, 'knowledge_base_id' => $base->id, 'knowledge_article_id' => $common->id, 'position' => $i + 1, 'content' => "Leave note {$i}.", 'search_text' => "common\nleave note {$i}.", 'created_at' => now(), 'updated_at' => now()];
+        }
+        KnowledgeChunk::insert($rows);
+        $this->article($base, 'Parental', 'Parental leave is four months.');
+
+        $found = app(KnowledgeRetriever::class)->search($this->deployment->organization_id, [$base->id], 'parental leave');
+
+        $this->assertStringContainsString('Parental leave is four months', $found->first()->content);
+    }
+
     public function test_an_honest_nothing_when_no_document_matches(): void
     {
         $base = $this->base();
