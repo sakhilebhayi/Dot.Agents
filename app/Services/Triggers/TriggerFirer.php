@@ -35,7 +35,7 @@ class TriggerFirer
                 ));
         } catch (RunRefused|ValidationException|HttpException $e) {
             $trigger->update(['last_error' => mb_substr($e->getMessage(), 0, 500)]);
-            $this->alerts->triggerFailed($trigger, mb_substr($e->getMessage(), 0, 500));
+            rescue(fn () => $this->alerts->triggerFailed($trigger, mb_substr($e->getMessage(), 0, 500)));
 
             return null;
         }

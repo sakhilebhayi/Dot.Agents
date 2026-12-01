@@ -9,6 +9,7 @@ use App\Models\PlatformNotification;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Symfony\Component\Mime\Email;
 use Tests\TestCase;
 
 /** E-09: key and membership changes are always told, by email and in the bell. */
@@ -29,7 +30,7 @@ class SecurityNoticesTest extends TestCase
         session(['current_organization_id' => $this->organization->id]);
     }
 
-    /** @return list<\Symfony\Component\Mime\Email> */
+    /** @return list<Email> */
     private function mails(): array
     {
         return app('mailer')->getSymfonyTransport()->messages()->map(fn ($sent) => $sent->getOriginalMessage())->values()->all();

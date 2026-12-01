@@ -21,6 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\File;
+use Laravel\Jetstream\Mail\TeamInvitation;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
@@ -130,6 +131,19 @@ class MailablesTest extends TestCase
             }
             $this->assertGreaterThanOrEqual(4.5, $this->contrast($colour, '#F4F3F6'), "{$colour} on the ground");
         }
+    }
+
+    public function test_the_jetstream_team_invitation_uses_the_same_frame(): void
+    {
+        $user = User::factory()->withPersonalTeam()->create();
+        $invitation = $user->currentTeam->teamInvitations()->create(['email' => 'new@example.test', 'role' => 'editor']);
+
+        $html = (new TeamInvitation($invitation))->render();
+
+        $this->assertStringContainsString('Dot.Agents by', $html);
+        $this->assertStringContainsString('Accept the invitation', $html);
+        $this->assertStringNotContainsString('#3d2ea0', strtolower($html));
+        $this->assertDoesNotMatchRegularExpression('/[\x{1F000}-\x{1FFFF}\x{2600}-\x{27BF}\x{2190}-\x{21FF}]/u', $html);
     }
 
     private function text(Mailable $mailable): string

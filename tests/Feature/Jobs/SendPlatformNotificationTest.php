@@ -6,6 +6,7 @@ use App\Jobs\SendPlatformNotification;
 use App\Models\Organization;
 use App\Models\PlatformNotification;
 use App\Models\User;
+use App\Services\Notifications\PlatformInbox;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -29,7 +30,7 @@ class SendPlatformNotificationTest extends TestCase
             severity: 'critical',
             data: ['foo' => 'bar'],
             actionUrl: '/agents/1',
-        ))->handle(app(\App\Services\Notifications\PlatformInbox::class));
+        ))->handle(app(PlatformInbox::class));
 
         $notification = PlatformNotification::where('user_id', $user->id)->firstOrFail();
 
@@ -66,7 +67,7 @@ class SendPlatformNotificationTest extends TestCase
                 title: "Title {$severity}",
                 message: 'Body',
                 severity: $severity,
-            ))->handle(app(\App\Services\Notifications\PlatformInbox::class));
+            ))->handle(app(PlatformInbox::class));
 
             $this->assertDatabaseHas('platform_notifications', [
                 'user_id' => $user->id,
@@ -90,8 +91,8 @@ class SendPlatformNotificationTest extends TestCase
             message: 'Body',
         );
 
-        $job()->handle(app(\App\Services\Notifications\PlatformInbox::class));
-        $job()->handle(app(\App\Services\Notifications\PlatformInbox::class));
+        $job()->handle(app(PlatformInbox::class));
+        $job()->handle(app(PlatformInbox::class));
 
         $this->assertSame(1, PlatformNotification::where('user_id', $user->id)->count());
     }

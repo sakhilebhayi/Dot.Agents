@@ -72,7 +72,7 @@ class RunFinisher
         $this->ledger->markWasted($run);
         $this->reply($run, "I could not finish this. {$message}");
         $this->settleTask($run, $status === AgentRun::CANCELLED ? 'cancelled' : 'failed', $message);
-        $this->alerts->runStopped($run, $status, $code, $message);
+        rescue(fn () => $this->alerts->runStopped($run, $status, $code, $message)); // telling people never breaks finishing a run
     }
 
     /** @param  array<string, mixed>  $attributes */

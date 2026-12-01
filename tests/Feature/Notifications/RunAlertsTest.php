@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Services\Runs\RunFinisher;
 use App\Services\Triggers\TriggerFirer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Symfony\Component\Mime\Email;
 use Tests\TestCase;
 
 /** E-02: the people who look after an agent hear when its work fails, without a flood. */
@@ -48,7 +49,7 @@ class RunAlertsTest extends TestCase
         return AgentRun::create(['organization_id' => $this->organization->id, 'agent_deployment_id' => $this->agent->id, 'config_version_id' => $this->agent->published_version_id, 'trigger_type' => 'manual', 'status' => AgentRun::RUNNING, 'summary' => 'Count the stock', 'input' => 'x', 'limits' => [], 'started_at' => now(), ...$attributes])->fresh();
     }
 
-    /** @return list<\Symfony\Component\Mime\Email> what the array mailer actually sent */
+    /** @return list<Email> what the array mailer actually sent */
     private function mails(): array
     {
         return app('mailer')->getSymfonyTransport()->messages()->map(fn ($sent) => $sent->getOriginalMessage())->values()->all();

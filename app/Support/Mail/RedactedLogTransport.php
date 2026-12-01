@@ -7,6 +7,7 @@ use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Message;
 use Symfony\Component\Mime\MessageConverter;
 
 /**
@@ -23,7 +24,8 @@ class RedactedLogTransport extends AbstractTransport
 
     protected function doSend(SentMessage $message): void
     {
-        $email = MessageConverter::toEmail($message->getOriginalMessage());
+        $original = $message->getOriginalMessage();
+        $email = $original instanceof Message ? MessageConverter::toEmail($original) : new Email;
         $addresses = fn (array $list) => array_map(fn (Address $address) => $address->getAddress(), $list);
 
         $this->logger->info('Mail not delivered (log mailer): recipients and subject only.', [

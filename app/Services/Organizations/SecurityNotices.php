@@ -18,7 +18,7 @@ class SecurityNotices
     /** @param  list<string>  $abilities */
     public function apiKeyCreated(User $person, int $organizationId, string $name, array $abilities): void
     {
-        $business = Organization::find($organizationId)?->name ?? 'your business';
+        $business = (string) (Organization::whereKey($organizationId)->value('name') ?? 'your business');
 
         Notification::send($person, new SecurityNoticeNotification(
             new PlatformMessage($organizationId, 'security_api_key_created', 'A new API key was made', "An API key named \"{$name}\" was made on your account for {$business}. Anything holding it can act as you through the API until it expires or is revoked.", 'high', route('org.api-keys', absolute: false), 'Review API keys'),
@@ -29,7 +29,7 @@ class SecurityNotices
 
     public function apiKeyRevoked(User $person, int $organizationId, string $name): void
     {
-        $business = Organization::find($organizationId)?->name ?? 'your business';
+        $business = (string) (Organization::whereKey($organizationId)->value('name') ?? 'your business');
 
         Notification::send($person, new SecurityNoticeNotification(
             new PlatformMessage($organizationId, 'security_api_key_revoked', 'An API key was revoked', "The API key named \"{$name}\" on your account for {$business} was revoked. Anything still using it is now refused.", 'warning', route('org.api-keys', absolute: false), 'Review API keys'),

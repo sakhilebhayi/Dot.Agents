@@ -28,13 +28,13 @@ use App\Notifications\ApprovalRequiredNotification;
 use App\Services\Approvals\ApprovalDecision;
 use App\Services\Models\ScriptedGateway;
 use App\Services\Runs\RunStepper;
+use App\Services\Runs\RunSweeper;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
-use App\Services\Runs\RunSweeper;
 use Tests\TestCase;
 
 class ApprovalFlowTest extends TestCase

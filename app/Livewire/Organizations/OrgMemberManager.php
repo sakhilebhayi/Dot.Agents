@@ -2,10 +2,10 @@
 
 namespace App\Livewire\Organizations;
 
-use App\Services\Organizations\SecurityNotices;
 use App\Models\Organization;
 use App\Services\Governance\AuditService;
 use App\Services\Organizations\PersonInvitations;
+use App\Services\Organizations\SecurityNotices;
 use App\Support\OrgRoles;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Validate;

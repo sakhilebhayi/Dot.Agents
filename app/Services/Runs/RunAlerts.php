@@ -11,6 +11,7 @@ use App\Notifications\PlatformMessage;
 use App\Services\Insights\BudgetWatch;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
@@ -111,7 +112,7 @@ class RunAlerts
     /** @param  list<int|string>  $ids @return Collection<int, User> */
     private function members(int $organizationId, array $ids): Collection
     {
-        return $ids === [] ? collect() : User::whereKey($ids)->whereHas('organizations', fn ($query) => $query->where('organizations.id', $organizationId))->get();
+        return $ids === [] ? collect() : User::whereKey($ids)->whereIn('id', DB::table('organization_user')->where('organization_id', $organizationId)->select('user_id'))->get();
     }
 
     /** @param  Collection<int, User>  $people @param  array<string, mixed>|null  $email */

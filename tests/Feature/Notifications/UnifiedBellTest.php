@@ -15,6 +15,7 @@ use App\Notifications\PlatformMessage;
 use App\Services\Notifications\PlatformInbox;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -39,7 +40,7 @@ class UnifiedBellTest extends TestCase
         $this->other->users()->attach($this->person->id, ['role' => 'owner', 'is_primary' => false, 'joined_at' => now()]);
     }
 
-    private function bellFor(Organization $organization): \Livewire\Features\SupportTesting\Testable
+    private function bellFor(Organization $organization): Testable
     {
         session(['current_organization_id' => $organization->id]);
 
