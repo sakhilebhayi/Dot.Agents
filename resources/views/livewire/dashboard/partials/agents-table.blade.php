@@ -4,7 +4,7 @@
         <div class="empty-line">No agent has finished any work in this period.</div>
     @else
         <table class="roster">
-            <thead><tr><th class="star-col"><span class="sr">Starred</span></th><th>Agent</th><th class="right hide-s">Runs</th><th class="right">Completed</th><th class="right">State</th></tr></thead>
+            <thead><tr><th scope="col" class="star-col"><span class="sr">Starred</span></th><th scope="col">Agent</th><th scope="col" class="right hide-s">Runs</th><th scope="col" class="right">Completed</th><th scope="col" class="right">State</th></tr></thead>
             <tbody>
                 @foreach($this->roster as $row)
                     <tr wire:key="agent-{{ $row['agent']->id }}">

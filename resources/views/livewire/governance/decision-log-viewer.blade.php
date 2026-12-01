@@ -43,7 +43,7 @@
             <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
                 <table class="table wide">
                     <thead>
-                        <tr><th>Decision</th><th>Agent</th><th class="right">Risk</th><th class="right">Delusion risk</th><th>Date</th><th aria-label="Open"></th></tr>
+                        <tr><th scope="col">Decision</th><th scope="col">Agent</th><th scope="col" class="right">Risk</th><th scope="col" class="right">Delusion risk</th><th scope="col">Date</th><th scope="col" aria-label="Open"></th></tr>
                     </thead>
                     <tbody>
                         @foreach($this->decisions as $decision)
@@ -84,11 +84,16 @@
             $d = $this->viewingDecision;
             $dRisk = (float) ($d->risk_score ?? 0);
         @endphp
-        <div class="sheet-wrap" wire:key="decision-detail" x-on:keydown.escape.window="$wire.closeDetail()">
+        {{-- A modal sheet (EA-6, A-04): focus is held inside while it is open (x-trap.inert, as the Jetstream modal), Escape closes,
+             and focus goes back to the View button that opened it. --}}
+        <div class="sheet-wrap" wire:key="decision-detail"
+             x-data="{ opener: document.activeElement, openerCall: document.activeElement?.getAttribute('wire:click'),
+                       destroy() { const back = this.opener?.isConnected ? this.opener : document.querySelector(`[wire\\:click='${this.openerCall}']`); back?.focus(); } }"
+             x-on:keydown.escape.window="$wire.closeDetail()">
             <div class="veil" wire:click.self="closeDetail"></div>
-            <aside class="sheet" role="dialog" aria-modal="true" aria-label="Decision detail">
+            <aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="decision-detail-title" tabindex="-1" x-trap.inert.noscroll="true" x-init="$nextTick(() => $el.focus())">
                 <div class="sheet-head">
-                    <b>Decision detail</b>
+                    <b id="decision-detail-title">Decision detail</b>
                     <span class="top-space"></span>
                     <button type="button" class="icon-btn" aria-label="Close detail" wire:click="closeDetail"><x-sig.icon name="close" /></button>
                 </div>

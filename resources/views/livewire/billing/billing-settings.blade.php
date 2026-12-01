@@ -54,7 +54,7 @@
                 <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
                     <table class="table wide">
                         <thead>
-                            <tr><th>Date</th><th>Invoice</th><th class="right">Amount</th><th>Status</th><th>PDF</th></tr>
+                            <tr><th scope="col">Date</th><th scope="col">Invoice</th><th scope="col" class="right">Amount</th><th scope="col">Status</th><th scope="col">PDF</th></tr>
                         </thead>
                         <tbody>
                             @foreach($this->invoices as $invoice)

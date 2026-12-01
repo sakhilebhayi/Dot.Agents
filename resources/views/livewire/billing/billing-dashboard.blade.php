@@ -43,7 +43,7 @@
                 <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
                     <table class="table wide">
                         <thead>
-                            <tr><th>Plan</th><th class="right">A month</th><th class="right">Agents</th><th class="right">Users</th><th class="right">Tokens a month</th><th class="right">Workflows</th><th aria-label="Change plan"></th></tr>
+                            <tr><th scope="col">Plan</th><th scope="col" class="right">A month</th><th scope="col" class="right">Agents</th><th scope="col" class="right">Users</th><th scope="col" class="right">Tokens a month</th><th scope="col" class="right">Workflows</th><th scope="col" aria-label="Change plan"></th></tr>
                         </thead>
                         <tbody>
                             @foreach($this->plans as $plan)
@@ -75,7 +75,7 @@
                 <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
                     <table class="table wide">
                         <thead>
-                            <tr><th>Invoice</th><th>Date</th><th class="right">Amount</th><th>Status</th><th>Action</th></tr>
+                            <tr><th scope="col">Invoice</th><th scope="col">Date</th><th scope="col" class="right">Amount</th><th scope="col">Status</th><th scope="col">Action</th></tr>
                         </thead>
                         <tbody>
                             @foreach($this->invoices as $invoice)

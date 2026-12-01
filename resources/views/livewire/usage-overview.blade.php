@@ -29,7 +29,7 @@
                 @else
                     <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
                         <table class="table">
-                            <thead><tr><th>Agent</th><th class="right">Runs</th><th class="right">Completed</th><th class="right">Tokens</th><th class="right">Cost</th></tr></thead>
+                            <thead><tr><th scope="col">Agent</th><th scope="col" class="right">Runs</th><th scope="col" class="right">Completed</th><th scope="col" class="right">Tokens</th><th scope="col" class="right">Cost</th></tr></thead>
                             <tbody>
                                 @foreach($this->agents as $row)
                                     <tr><td>{{ $row['agent']?->name }}</td><td class="right num">{{ $row['runs'] }}</td><td class="right num">{{ $row['rate'] === null ? '–' : $row['rate'].'%' }}</td><td class="right num">{{ number_format($row['tokens']) }}</td><td class="right num">{{ number_format($row['cost'], 2) }}</td></tr>
@@ -47,7 +47,7 @@
                 @else
                     <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
                         <table class="table">
-                            <thead><tr><th>Model</th><th class="right">Calls</th><th class="right">Tokens in</th><th class="right">Tokens out</th><th class="right">Cost</th></tr></thead>
+                            <thead><tr><th scope="col">Model</th><th scope="col" class="right">Calls</th><th scope="col" class="right">Tokens in</th><th scope="col" class="right">Tokens out</th><th scope="col" class="right">Cost</th></tr></thead>
                             <tbody>
                                 @foreach($this->models as $row)
                                     <tr><td>{{ $row->model }}</td><td class="right num">{{ $row->calls }}</td><td class="right num">{{ number_format($row->input_tokens) }}</td><td class="right num">{{ number_format($row->output_tokens) }}</td><td class="right num">{{ $row->unpriced == $row->calls ? 'No price' : number_format((float) $row->cost, 2) }}</td></tr>

@@ -84,10 +84,10 @@
                     <table class="table score-table">
                         <thead>
                             <tr>
-                                <th>Period</th>
-                                <th class="right">Accuracy</th>
-                                <th class="right">Compliance</th>
-                                <th class="right">Tasks</th>
+                                <th scope="col">Period</th>
+                                <th scope="col" class="right">Accuracy</th>
+                                <th scope="col" class="right">Compliance</th>
+                                <th scope="col" class="right">Tasks</th>
                             </tr>
                         </thead>
                         <tbody>

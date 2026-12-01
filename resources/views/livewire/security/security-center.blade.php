@@ -97,7 +97,7 @@
                 <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
                     <table class="table wide">
                         <thead>
-                            <tr><th>Time</th><th>Event</th><th>Severity</th><th>Status</th><th>Action</th></tr>
+                            <tr><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Action</th></tr>
                         </thead>
                         <tbody>
                             @foreach($this->events as $event)
