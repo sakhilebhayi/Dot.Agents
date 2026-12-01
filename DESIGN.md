@@ -12,6 +12,7 @@ colors:
   border: "#2A2733"
   rule: "#1F1C27"
   control: "#433F50"
+  control-edge: "#75718A"
   text: "#F5F4F7"
   clear: "#4FBF94"
   stop: "#EF6A7E"
@@ -84,6 +85,7 @@ Colour goes on state, not on chrome. Under 3% of a screen.
 - **Gold:** selection lines, the primary button, and anything held for a person. Never a decoration.
 - **Clear, stop, running:** status only, always with a shape and a word.
 - **Light theme:** same roles, same rules. Dark is the default.
+- **Control edge:** the border of every field, select, button and builder step is `--control-edge` (#75718A dark, #807D8C light), 3:1 or more against ground, surface, raised and active in both themes (WCAG 1.4.11). `--control` stays for quiet lines and rails. An invalid field takes the stop colour on its edge.
 
 ## Typography
 
