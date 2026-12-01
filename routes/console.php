@@ -43,6 +43,9 @@ Schedule::command('agents:sweep-runs')->everyFiveMinutes()->withoutOverlapping(5
 Schedule::command('agents:fire-schedules')->everyMinute()->withoutOverlapping(5)->name('agents-fire-schedules');
 Schedule::command('agents:seal-audit')->everyFiveMinutes()->withoutOverlapping(5)->name('agents-seal-audit');
 Schedule::command('agents:forget-expired')->dailyAt('02:30')->name('agents-forget-expired');
+// Retention for the record of work (config('agents.retention')). Not essential: skipped while the host runs essential
+// cron only, until the owner allows it.
+Schedule::command('agents:prune-history')->dailyAt('02:45')->withoutOverlapping(60)->name('agents-prune-history');
 
 Schedule::command('approvals:expire-overdue')
     ->everyThirtyMinutes()

@@ -21,6 +21,10 @@ class UpdateUserPassword implements UpdatesUserPasswords
      */
     public function update(User $user, array $input): void
     {
+        if ($user->signsInThroughInfoDot()) {
+            throw ValidationException::withMessages(['password' => __('You sign in through InfoDot. Change your password there.')])->errorBag('updatePassword');
+        }
+
         Validator::make($input, [
             'current_password' => ['required', 'string', 'current_password:web'],
             'password' => $this->passwordRules(),

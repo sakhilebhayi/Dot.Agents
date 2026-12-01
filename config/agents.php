@@ -52,4 +52,18 @@ return [
         BuiltIn\DelegateTask::class,
         BuiltIn\SaveToFiles::class,
     ],
+
+    // How long the record of work is kept, in days (see `php artisan agents:prune-history` and the privacy policy). A
+    // run's words (what was asked and said, journal payloads, tool arguments and results) are erased once the run has
+    // been finished for `runs_days`; the run itself, with its journal lines, effects and cost lines, is deleted once it
+    // is also past `usage_events_days`, because the cost ledger hangs off the run. Runs still under way are never
+    // touched, nor runs that are evidence for an agent test. Workflow executions that have finished go after
+    // `workflow_executions_days`, failed queue jobs after `failed_jobs_days`.
+    'retention' => [
+        'runs_days' => (int) env('AGENTS_RETENTION_RUNS_DAYS', 365),
+        'usage_events_days' => (int) env('AGENTS_RETENTION_USAGE_DAYS', 400),
+        'workflow_executions_days' => (int) env('AGENTS_RETENTION_WORKFLOWS_DAYS', 365),
+        'failed_jobs_days' => (int) env('AGENTS_RETENTION_FAILED_JOBS_DAYS', 30),
+        'chunk' => (int) env('AGENTS_RETENTION_CHUNK', 200),
+    ],
 ];

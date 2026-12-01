@@ -32,6 +32,9 @@ class OrganizationSettings extends Component
     #[Validate('nullable|string|max:10')]
     public ?string $currency = null;
 
+    /** Take common personal details out of what agents send to the model provider (PiiRedactor). Off by default. */
+    public bool $redactPii = false;
+
     public bool $saved = false;
 
     public string $tab = 'general';
@@ -46,6 +49,7 @@ class OrganizationSettings extends Component
         $this->country = $org->country;
         $this->timezone = $org->timezone;
         $this->currency = $org->currency ?? 'USD';
+        $this->redactPii = ($org->settings['redact_pii'] ?? false) === true;
     }
 
     #[Computed]
@@ -71,6 +75,7 @@ class OrganizationSettings extends Component
             'country' => $this->country,
             'timezone' => $this->timezone,
             'currency' => $this->currency,
+            'settings' => ['redact_pii' => $this->redactPii],
         ]));
 
         $this->saved = true;

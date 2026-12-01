@@ -11,8 +11,10 @@ use RuntimeException;
  * One line of a run's journal. Written once.
  *
  * The one later change allowed is the step's cost, which ModelTurn fills in from the usage ledger right after the
- * model turn is written. Nothing else may change, and no line may be deleted through the model (erasure and retention
- * never touch the journal; a run's lines go with it through the database's own cascade).
+ * model turn is written. Nothing else may change, and no line may be deleted through the model. The two exceptions are
+ * deliberate and narrow: erasure of a person's data (POPIA s24) blanks the payloads of named runs, and retention removes
+ * the lines of named finished runs. Both go through the two methods below, which write with the query builder so the
+ * guards on ordinary edits stay in force.
  *
  * @property array<string, mixed>|null $payload
  */
@@ -40,6 +42,27 @@ class AgentRunStep extends Model
             }
         });
         static::deleting(fn () => throw new RuntimeException('A run journal line is immutable and cannot be deleted.'));
+    }
+
+    /**
+     * Blank what was said in the given runs' journals. The line itself (kind, title, tokens, cost) stays, so the
+     * timeline and the money still add up. Only RunContentEraser calls this.
+     *
+     * @param  list<int>  $runIds
+     */
+    public static function erasePayloadsOf(array $runIds): int
+    {
+        return $runIds === [] ? 0 : static::withoutGlobalScopes()->whereIn('agent_run_id', $runIds)->toBase()->update(['payload' => null]);
+    }
+
+    /**
+     * Remove the journals of the given runs, which retention is about to delete. Only PruneAgentHistory calls this.
+     *
+     * @param  list<int>  $runIds
+     */
+    public static function purgeOf(array $runIds): int
+    {
+        return $runIds === [] ? 0 : static::withoutGlobalScopes()->whereIn('agent_run_id', $runIds)->toBase()->delete();
     }
 
     protected function casts(): array

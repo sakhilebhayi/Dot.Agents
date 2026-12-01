@@ -81,7 +81,7 @@
   </div>
   <div class="footer">
     <p>Dot.Agents AI Workforce Platform</p>
-    <p>Questions? Contact billing@dotagents.com</p>
+    <p>Questions? Contact {{ config('legal.emails.billing') }}</p>
   </div>
 </div>
 </body>

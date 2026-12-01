@@ -77,12 +77,12 @@
     </div>
 
     <p style="font-size:13px; color:#9ca3af; text-align:center;">
-      Questions about pricing? <a href="mailto:sales@dotagents.com" style="color:#3d2ea0;">Talk to our team</a>
+      Questions about pricing? <a href="mailto:{{ config('legal.emails.sales') }}" style="color:#3d2ea0;">Talk to our team</a>
     </p>
   </div>
   <div class="footer">
     <p>Dot.Agents AI Workforce Platform</p>
-    <p>Questions? <a href="mailto:support@dotagents.com" style="color:#6b7280;">support@dotagents.com</a></p>
+    <p>Questions? <a href="mailto:{{ config('legal.emails.support') }}" style="color:#6b7280;">{{ config('legal.emails.support') }}</a></p>
   </div>
 </div>
 </body>

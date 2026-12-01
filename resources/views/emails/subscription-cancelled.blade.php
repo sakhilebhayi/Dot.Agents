@@ -52,12 +52,12 @@
 
     <p style="font-size:13px; color:#9ca3af; text-align:center;">
       We'd love to hear why you cancelled — your feedback helps us improve.
-      <a href="mailto:feedback@dotagents.com" style="color:#3d2ea0;">Share feedback</a>
+      <a href="mailto:{{ config('legal.emails.feedback') }}" style="color:#3d2ea0;">Share feedback</a>
     </p>
   </div>
   <div class="footer">
     <p>Dot.Agents AI Workforce Platform</p>
-    <p>Questions? <a href="mailto:support@dotagents.com" style="color:#6b7280;">support@dotagents.com</a></p>
+    <p>Questions? <a href="mailto:{{ config('legal.emails.support') }}" style="color:#6b7280;">{{ config('legal.emails.support') }}</a></p>
   </div>
 </div>
 </body>

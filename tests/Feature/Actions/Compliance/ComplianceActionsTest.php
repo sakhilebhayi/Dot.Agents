@@ -138,7 +138,7 @@ class ComplianceActionsTest extends TestCase
 
         $this->user->refresh();
         $this->assertStringContainsString('erased-', $this->user->email);
-        $this->assertStringContainsString('@deleted.dotagents.com', $this->user->email);
+        $this->assertStringContainsString('@erased.invalid', $this->user->email);
     }
 
     public function test_erase_sets_erased_at_timestamp(): void

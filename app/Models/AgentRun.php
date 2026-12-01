@@ -19,6 +19,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $finished_at
  * @property Carbon|null $leased_until
  * @property Carbon|null $cancel_requested_at
+ * @property Carbon|null $content_erased_at
  */
 class AgentRun extends Model
 {
@@ -44,6 +45,9 @@ class AgentRun extends Model
 
     public const OPEN = [self::QUEUED, self::RUNNING, self::WAITING_APPROVAL, self::WAITING_AGENT];
 
+    /** What stands in for a run's words once they are erased. */
+    public const ERASED = '[erased]';
+
     protected $guarded = ['id'];
 
     protected function casts(): array
@@ -57,6 +61,7 @@ class AgentRun extends Model
             'is_test' => 'boolean',
             'leased_until' => 'datetime',
             'cancel_requested_at' => 'datetime',
+            'content_erased_at' => 'datetime',
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
         ];

@@ -78,14 +78,14 @@
     </div>
 
     <p style="font-size:13px; color:#9ca3af; text-align:center;">
-      Questions? Reply to this email or contact <a href="mailto:support@dotagents.com" style="color:#3d2ea0;">support@dotagents.com</a>
+      Questions? Reply to this email or contact <a href="mailto:{{ config('legal.emails.support') }}" style="color:#3d2ea0;">{{ config('legal.emails.support') }}</a>
     </p>
   </div>
 
   <div class="footer">
     <p><strong style="color:#374151;">Dot.Agents</strong> — Enterprise AI Workforce Platform</p>
     <p>You're receiving this because you created an account on Dot.Agents.</p>
-    <p style="margin-top:8px;"><a href="{{ $loginUrl }}">Login</a> · <a href="{{ $docsUrl }}">Docs</a> · <a href="mailto:support@dotagents.com">Support</a></p>
+    <p style="margin-top:8px;"><a href="{{ $loginUrl }}">Login</a> · <a href="{{ $docsUrl }}">Docs</a> · <a href="mailto:{{ config('legal.emails.support') }}">Support</a></p>
   </div>
 </div>
 </body>

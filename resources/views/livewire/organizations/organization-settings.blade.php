@@ -75,6 +75,14 @@
                     </div>
                 </section>
 
+                <section class="card" aria-labelledby="privacy-heading">
+                    <div class="card-head"><h2 id="privacy-heading">What agents send to the model</h2></div>
+                    <div class="card-body">
+                        <label class="check-line"><input type="checkbox" wire:model="redactPii"><span>Remove email addresses, phone numbers, ID numbers and card numbers before a conversation goes to the AI provider</span></label>
+                        <p class="muted">Matched by pattern, so names and addresses still pass through. An agent that needs those details to do its work will not see them.</p>
+                    </div>
+                </section>
+
                 @can('update', $this->currentOrganization)
                     @writable
                         <div class="answer-main">
