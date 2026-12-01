@@ -45,6 +45,7 @@ use App\Listeners\LogWorkflowCreated;
 use App\Listeners\LogWorkflowDeleted;
 use App\Listeners\LogWorkflowLifecycleEvents;
 use App\Listeners\NotifyOnAgentDrift;
+use App\Listeners\NotifyOnAgentRunContractBreach;
 use App\Listeners\NotifyOnApprovalProcessed;
 use App\Listeners\ProvisionSCCSSkillsAndScorecard;
 use App\Listeners\RecordSkillScoreOnExecution;
@@ -112,6 +113,7 @@ class AgentEventServiceProvider extends ServiceProvider
 
         AgentRunContractBreach::class => [
             LogAgentRunContractBreachAudit::class,
+            NotifyOnAgentRunContractBreach::class,
         ],
 
         AgentCharterDriftDetected::class => [

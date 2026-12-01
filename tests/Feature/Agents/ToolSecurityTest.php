@@ -102,7 +102,7 @@ class ToolSecurityTest extends TestCase
         $this->assertSame('not_granted', AgentEffect::first()->error_code);
         $this->assertSame(AgentEffect::DENIED, AgentEffect::first()->status);
         $this->assertStringContainsString('Refused', $this->model->requests[1]->messages[2]['results'][0]['content']);
-        $this->assertSame(0, DB::table('notifications')->count());
+        $this->assertSame(0, DB::table('platform_notifications')->where('type', 'agent_message')->count());
         $this->assertSame(AgentRun::COMPLETED, $run->status);
     }
 
@@ -180,7 +180,7 @@ class ToolSecurityTest extends TestCase
         $run = $this->start();
 
         $this->assertSame(AgentRun::WAITING_APPROVAL, $run->status);
-        $this->assertSame(0, DB::table('notifications')->count());
+        $this->assertSame(0, DB::table('platform_notifications')->where('type', 'agent_message')->count());
     }
 
     public function test_an_assist_agent_is_not_even_offered_a_write(): void
@@ -204,7 +204,7 @@ class ToolSecurityTest extends TestCase
         $run = $this->start();
 
         $this->assertSame(AgentRun::COMPLETED, $run->status);
-        $this->assertSame(1, DB::table('notifications')->where('notifiable_id', $member->id)->count());
+        $this->assertSame(1, DB::table('platform_notifications')->where('user_id', $member->id)->where('type', 'agent_message')->count());
         $this->assertTrue(AuditLog::where('event', 'tool_used')->exists());
     }
 
@@ -225,7 +225,7 @@ class ToolSecurityTest extends TestCase
         $this->start();
 
         $this->assertSame('tool_failed', AgentEffect::first()->error_code);
-        $this->assertSame(0, DB::table('notifications')->count());
+        $this->assertSame(0, DB::table('platform_notifications')->where('type', 'agent_message')->count());
     }
 
     public function test_the_directory_gives_this_business_only_without_email_addresses(): void
@@ -256,7 +256,7 @@ class ToolSecurityTest extends TestCase
         $this->assertTrue(RunTaint::has($run, RunTaint::UNTRUSTED));
         $this->assertSame(AgentRun::WAITING_APPROVAL, $run->status);
         $this->assertSame('tainted', $run->steps()->where('kind', AgentRunStep::APPROVAL)->first()->payload['code']);
-        $this->assertSame(0, DB::table('notifications')->count());
+        $this->assertSame(0, DB::table('platform_notifications')->where('type', 'agent_message')->count());
     }
 
     public function test_a_run_started_by_outside_words_begins_tainted(): void
@@ -306,7 +306,7 @@ class ToolSecurityTest extends TestCase
         $run = $this->start();
 
         $this->assertSame(AgentRun::WAITING_APPROVAL, $run->status);
-        $this->assertSame(0, DB::table('notifications')->count());
+        $this->assertSame(0, DB::table('platform_notifications')->where('type', 'agent_message')->count());
     }
 
     public function test_outside_content_only_ever_arrives_as_marked_data_it_cannot_escape(): void
@@ -540,7 +540,7 @@ class ToolSecurityTest extends TestCase
         app(RunStepper::class)->advance($run->id);
         // Planned by the journal; the worker dies as the tool starts.
         AgentEffect::query()->update(['status' => AgentEffect::EXECUTING, 'updated_at' => now()->subHour()]);
-        DB::table('notifications')->delete();
+        DB::table('platform_notifications')->where('type', 'agent_message')->delete();
 
         app(RunSweeper::class)->sweep();
         $this->assertSame(AgentEffect::UNKNOWN, AgentEffect::first()->status);
@@ -548,7 +548,7 @@ class ToolSecurityTest extends TestCase
         app(RunStepper::class)->advance($run->id);
 
         $this->assertSame(AgentEffect::UNRESOLVED, AgentEffect::first()->status);
-        $this->assertSame(0, DB::table('notifications')->count());
+        $this->assertSame(0, DB::table('platform_notifications')->where('type', 'agent_message')->count());
     }
 
     public function test_a_tool_call_limit_stops_a_loop(): void

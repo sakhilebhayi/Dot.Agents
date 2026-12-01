@@ -31,6 +31,7 @@ class RunFinisher
         private readonly BusinessEvents $events,
         private readonly TestMarker $tests,
         private readonly BudgetWatch $budget,
+        private readonly RunAlerts $alerts,
     ) {}
 
     public function complete(AgentRun $run, string $text, bool $cutOff = false): void
@@ -71,6 +72,7 @@ class RunFinisher
         $this->ledger->markWasted($run);
         $this->reply($run, "I could not finish this. {$message}");
         $this->settleTask($run, $status === AgentRun::CANCELLED ? 'cancelled' : 'failed', $message);
+        $this->alerts->runStopped($run, $status, $code, $message);
     }
 
     /** @param  array<string, mixed>  $attributes */
