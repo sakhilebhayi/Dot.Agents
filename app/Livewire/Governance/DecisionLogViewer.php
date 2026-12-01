@@ -5,6 +5,7 @@ namespace App\Livewire\Governance;
 use App\Models\AgentDeployment;
 use App\Models\DecisionLog;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -23,6 +24,7 @@ class DecisionLogViewer extends Component
 
     public string $timeframe = '30d';
 
+    #[Locked]
     public ?int $viewingId = null;
 
     #[Computed]

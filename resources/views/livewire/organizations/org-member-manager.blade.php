@@ -128,7 +128,7 @@
                                 <p>Remove {{ $member->name }} from this business?</p>
                                 <div class="answer-main">
                                     <button type="button" class="btn danger small" wire:click="removeMember" wire:loading.attr="disabled">Remove</button>
-                                    <button type="button" class="btn quiet small" wire:click="$set('removingUserId', null)">Cancel</button>
+                                    <button type="button" class="btn quiet small" wire:click="cancelRemove">Cancel</button>
                                 </div>
                             </div>
                         @endif

@@ -8,6 +8,7 @@ use App\Services\Organizations\PersonInvitations;
 use App\Services\Organizations\SecurityNotices;
 use App\Support\OrgRoles;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -20,6 +21,7 @@ class OrgMemberManager extends Component
 
     public bool $showInviteForm = false;
 
+    #[Locked]
     public ?int $removingUserId = null;
 
     #[Computed]
@@ -84,6 +86,11 @@ class OrgMemberManager extends Component
     public function confirmRemove(int $userId): void
     {
         $this->removingUserId = $userId;
+    }
+
+    public function cancelRemove(): void
+    {
+        $this->removingUserId = null;
     }
 
     public function removeMember(): void

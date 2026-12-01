@@ -186,7 +186,8 @@ class ViewerReadOnlyLivewireTest extends TestCase
 
         $this->as($this->viewer, OrgMemberManager::class)->set('inviteEmail', $newcomer->email)->call('invite')->assertForbidden();
         $this->as($this->viewer, OrgMemberManager::class)->call('updateRole', $this->editor->id, 'viewer')->assertForbidden();
-        $this->as($this->viewer, OrgMemberManager::class)->set('removingUserId', $this->editor->id)->call('removeMember')->assertForbidden();
+        $this->as($this->viewer, OrgMemberManager::class)->call('confirmRemove', $this->editor->id)->assertForbidden();
+        $this->as($this->viewer, OrgMemberManager::class)->call('removeMember')->assertForbidden();
 
         $this->assertFalse($this->organization->users()->where('users.id', $newcomer->id)->exists());
         $this->assertSame('owner', $this->organization->users()->where('users.id', $this->editor->id)->first()->pivot->role);
@@ -299,7 +300,7 @@ class ViewerReadOnlyLivewireTest extends TestCase
         $conversation = SocialConversation::factory()->create(['organization_id' => $this->organization->id, 'social_account_id' => $account->id]);
 
         $this->as($this->viewer, SocialInbox::class)->call('openConversation', $conversation->id)->assertSet('activeConversationId', $conversation->id);
-        $this->as($this->viewer, SocialInbox::class)->set('activeConversationId', $conversation->id)->set('replyContent', 'hello')->call('sendReply')->assertForbidden();
+        $this->as($this->viewer, SocialInbox::class)->call('openConversation', $conversation->id)->set('replyContent', 'hello')->call('sendReply')->assertForbidden();
         $this->as($this->viewer, SocialInbox::class)->call('escalate', $conversation->id)->assertForbidden();
         $this->assertDatabaseCount('social_messages', 0);
 

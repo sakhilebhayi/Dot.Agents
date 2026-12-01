@@ -38,6 +38,7 @@ class AgentChat extends Component
      * waiting, pollForReply() watches for any assistant message created
      * after this row.
      */
+    #[Locked]
     public ?int $pendingMessageId = null;
 
     public bool $waitingForPerson = false;

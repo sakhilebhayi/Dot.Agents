@@ -11,6 +11,7 @@ use App\Models\KnowledgeArticle;
 use App\Models\KnowledgeBase;
 use App\Models\Organization;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -20,12 +21,14 @@ class KnowledgeManager extends Component
     /** Actions a read-only (viewer) role may still call; every other action is refused for it. */
     public const READ_ONLY_ACTIONS = ['selectBase', 'refreshArticles'];
 
+    #[Locked]
     public ?int $activeBaseId = null;
 
     public bool $showBaseForm = false;
 
     public bool $showArticleForm = false;
 
+    #[Locked]
     public ?int $editingArticleId = null;
 
     // Knowledge base form
@@ -63,8 +66,7 @@ class KnowledgeManager extends Component
     #[Computed]
     public function knowledgeBases()
     {
-        // No explicit organization_id filter needed: KnowledgeBase's
-        // HasOrganizationScope trait applies it automatically from the session.
+        // KnowledgeBase's HasOrganizationScope applies the business filter.
         return KnowledgeBase::withCount('articles')
             ->orderBy('name')
             ->get();
@@ -77,8 +79,7 @@ class KnowledgeManager extends Component
             return null;
         }
 
-        // SECURITY: activeBaseId can be set via selectBase(), a method argument
-        // that is not checksum-protected, so it must be scoped to the current org.
+        // selectBase() takes the id as a browser argument, so scope it to the current business.
         return KnowledgeBase::where('organization_id', $this->organization->id)
             ->find($this->activeBaseId);
     }
@@ -86,8 +87,7 @@ class KnowledgeManager extends Component
     #[Computed]
     public function articles()
     {
-        // Route through the org-scoped activeBase() computed rather than the raw
-        // activeBaseId, so a tampered/foreign base id yields no results.
+        // Through the business-scoped activeBase(), so a foreign base id yields no results.
         if (! $this->activeBase) {
             return collect();
         }
