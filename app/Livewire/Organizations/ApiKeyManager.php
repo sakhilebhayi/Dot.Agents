@@ -5,6 +5,7 @@ namespace App\Livewire\Organizations;
 use App\Actions\Organizations\RevokeApiTokenAction;
 use App\Models\PersonalAccessToken;
 use App\Services\Governance\AuditService;
+use App\Services\Organizations\SecurityNotices;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -75,6 +76,8 @@ class ApiKeyManager extends Component
             description: "API key created: {$tokenName}",
         );
 
+        app(SecurityNotices::class)->apiKeyCreated(Auth::user(), (int) $orgId, $this->displayName($tokenName), $newToken->accessToken->abilities);
+
         $this->dispatch('token-created');
     }
 
@@ -87,12 +90,19 @@ class ApiKeyManager extends Component
         }
 
         app(RevokeApiTokenAction::class)->execute($token);
+        app(SecurityNotices::class)->apiKeyRevoked(Auth::user(), (int) $token->organization_id, $this->displayName($token->name));
 
         if ($this->plainTextToken !== null) {
             $this->plainTextToken = null;
         }
 
         unset($this->tokens);
+    }
+
+    /** "org-12:Zapier" is stored; people know the key as "Zapier". */
+    private function displayName(string $tokenName): string
+    {
+        return (string) preg_replace('/^org-\d+:/', '', $tokenName);
     }
 
     public function dismissToken(): void

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Organizations;
 
+use App\Services\Organizations\SecurityNotices;
 use App\Models\Organization;
 use App\Services\Governance\AuditService;
 use App\Services\Organizations\PersonInvitations;
@@ -104,8 +105,13 @@ class OrgMemberManager extends Component
             return;
         }
 
+        $removed = $org->users()->whereKey($this->removingUserId)->first();
         $org->users()->detach($this->removingUserId);
         $this->removingUserId = null;
+
+        if ($removed !== null) {
+            app(SecurityNotices::class)->memberRemoved($org, $removed, auth()->user());
+        }
         unset($this->members);
         session()->flash('member_success', 'Member removed.');
     }
