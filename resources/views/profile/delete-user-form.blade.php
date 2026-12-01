@@ -29,7 +29,7 @@
 
                 <div class="field acct-gap" x-data="{}" x-on:confirming-delete-user.window="setTimeout(() => $refs.password.focus(), 250)">
                     <x-label for="delete_user_password" value="{{ __('Password') }}" />
-                    <x-input id="delete_user_password" type="password"
+                    <x-input error="password" id="delete_user_password" type="password"
                                 autocomplete="current-password"
                                 x-ref="password"
                                 wire:model="password"

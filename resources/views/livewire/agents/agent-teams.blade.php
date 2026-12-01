@@ -18,14 +18,14 @@
         <div class="card-head"><h2>New team</h2></div>
         <div class="card-body">
             <div class="pair-fields">
-                <label class="field"><span>Name</span><input class="input" wire:model="name" maxlength="120">@error('name')<p class="error">{{ $message }}</p>@enderror</label>
+                <label class="field"><span>Name</span><input class="input" wire:model="name" maxlength="120" @invalid('name')><x-input-error for="name" /></label>
                 <label class="field">
                     <span>Supervisor</span>
-                    <select class="select" wire:model="supervisorId">
+                    <select class="select" wire:model="supervisorId" @invalid('supervisorId')>
                         <option value="">Choose an agent</option>
                         @foreach($this->agents as $agent)<option value="{{ $agent->id }}">{{ $agent->name }}</option>@endforeach
                     </select>
-                    @error('supervisorId')<p class="error">Choose who leads this team.</p>@enderror
+                    <x-input-error for="supervisorId">Choose who leads this team.</x-input-error>
                 </label>
             </div>
             <label class="field"><span>What the team is for</span><input class="input" wire:model="purpose" maxlength="500"></label>
@@ -40,7 +40,7 @@
                         @endif
                     </div>
                 @endforeach
-                @error('members')<p class="error">{{ $message }}</p>@enderror
+                <x-input-error for="members" />
             </fieldset>
 
             <button type="submit" class="btn primary">Create team</button>

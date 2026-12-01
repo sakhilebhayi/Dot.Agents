@@ -40,8 +40,8 @@
                         <form method="POST" action="{{ route('privacy.erase') }}">
                             @csrf
                             <p class="muted">Your name, email and personal memories are removed, with your chats with agents and what your own runs were asked and answered. You are signed out. The audit trail and cost records stay, without your name. Your InfoDot account is not affected. This cannot be undone.</p>
-                            <label class="field acct-gap"><span>Type your email address to confirm</span><input class="input" type="email" name="confirm_email" required autocomplete="off"></label>
-                            @error('confirm_email')<p class="error" role="alert">{{ $message }}</p>@enderror
+                            <label class="field acct-gap"><span>Type your email address to confirm</span><input class="input" type="email" name="confirm_email" required autocomplete="off" @invalid('confirm_email')></label>
+                            <x-input-error for="confirm_email" />
                             <button class="btn danger" type="submit">Erase my account</button>
                         </form>
                     </details>

@@ -10,19 +10,19 @@
     <x-slot name="form">
         <div class="field">
             <x-label for="current_password" value="{{ __('Current password') }}" />
-            <x-input id="current_password" type="password" wire:model="state.current_password" autocomplete="current-password" />
+            <x-input error="current_password" id="current_password" type="password" wire:model="state.current_password" autocomplete="current-password" />
             <x-input-error for="current_password" />
         </div>
 
         <div class="field">
             <x-label for="password" value="{{ __('New password') }}" />
-            <x-input id="password" type="password" wire:model="state.password" autocomplete="new-password" />
+            <x-input error="password" id="password" type="password" wire:model="state.password" autocomplete="new-password" />
             <x-input-error for="password" />
         </div>
 
         <div class="field">
             <x-label for="password_confirmation" value="{{ __('Confirm new password') }}" />
-            <x-input id="password_confirmation" type="password" wire:model="state.password_confirmation" autocomplete="new-password" />
+            <x-input error="password_confirmation" id="password_confirmation" type="password" wire:model="state.password_confirmation" autocomplete="new-password" />
             <x-input-error for="password_confirmation" />
         </div>
     </x-slot>

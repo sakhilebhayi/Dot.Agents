@@ -57,7 +57,7 @@
         <!-- Name -->
         <div class="field">
             <x-label for="name" value="{{ __('Name') }}" />
-            <x-input id="name" type="text" wire:model="state.name" required autocomplete="name" />
+            <x-input error="name" id="name" type="text" wire:model="state.name" required autocomplete="name" />
             <x-input-error for="name" />
         </div>
 
@@ -68,7 +68,7 @@
                 <x-input id="email" type="email" wire:model="state.email" readonly aria-describedby="email-from-infodot" autocomplete="username" />
                 <p class="hint" id="email-from-infodot">{{ __('You sign in through InfoDot, so your email address is managed there.') }}</p>
             @else
-                <x-input id="email" type="email" wire:model="state.email" required autocomplete="username" />
+                <x-input error="email" id="email" type="email" wire:model="state.email" required autocomplete="username" />
             @endif
             <x-input-error for="email" />
 

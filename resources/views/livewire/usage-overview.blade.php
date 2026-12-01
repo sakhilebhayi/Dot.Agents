@@ -66,7 +66,7 @@
                     @if(session('saved'))<p class="muted" role="status">{{ session('saved') }}</p>@endif
                     <p class="muted budget-spent">Spent this month: <span class="num">{{ number_format($this->spent, 2) }}</span>@if($this->budget) of <span class="num">{{ number_format((float) $this->budget->monthly_limit, 2) }}</span>@endif</p>
                     @if(auth()->user()->canInOrganization('billing.manage', \App\Support\TenantContext::id()))
-                        <label class="field"><span>Limit</span><input class="input num" type="number" step="0.01" min="1" wire:model="limit">@error('limit')<p class="error">{{ $message }}</p>@enderror</label>
+                        <label class="field"><span>Limit</span><input class="input num" type="number" step="0.01" min="1" wire:model="limit" @invalid('limit')><x-input-error for="limit" /></label>
                         <label class="field"><span>Warn at (percent)</span><input class="input num" type="number" min="1" max="100" wire:model="warnAt"></label>
                         <label class="check-line"><input type="checkbox" wire:model="stopAtLimit"><span>Stop new work at the limit</span></label>
                         <button type="submit" class="btn" style="margin-top: 12px">Save budget</button>

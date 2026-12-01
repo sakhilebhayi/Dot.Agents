@@ -32,7 +32,7 @@
         @csrf
 
         <label for="accept" class="check">
-            <input id="accept" type="checkbox" name="accept" required>
+            <input id="accept" type="checkbox" name="accept" required @invalid('accept')>
             <span>
                 I have read and agree to the
                 <a href="{{ route('terms.show') }}" target="_blank" rel="noopener">Terms of Service</a>
@@ -43,7 +43,7 @@
         </label>
 
         @error('accept')
-            <p class="auth-problem" role="alert">{{ $message }}</p>
+            <p class="auth-problem" id="{{ \App\Support\FieldError::id('accept') }}" role="alert">{{ $message }}</p>
         @enderror
 
         <div class="consent-actions">

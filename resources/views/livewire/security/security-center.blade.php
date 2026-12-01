@@ -57,13 +57,13 @@
                 @writable
                 <div>
                     <div class="halt-form">
-                        <input class="input" type="text" aria-label="Type: HALT WORKFLOWS" wire:model="killSwitchConfirmation" placeholder="Type: HALT WORKFLOWS" autocomplete="off">
+                        <input class="input" type="text" aria-label="Type: HALT WORKFLOWS" wire:model="killSwitchConfirmation" placeholder="Type: HALT WORKFLOWS" autocomplete="off" @invalid('killSwitchConfirmation')>
                         <button type="button" class="btn danger" wire:click="killAllWorkflows" wire:loading.attr="disabled" wire:confirm="This will immediately halt all running workflows. Confirm?">
                             <span wire:loading.remove wire:target="killAllWorkflows">Halt all workflows</span>
                             <span wire:loading wire:target="killAllWorkflows">Halting</span>
                         </button>
                     </div>
-                    @error('killSwitchConfirmation')<p class="error">{{ $message }}</p>@enderror
+                    <x-input-error for="killSwitchConfirmation" />
                 </div>
                 @endwritable
             </div>

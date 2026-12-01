@@ -14,8 +14,8 @@
 
                 @if($editing === $memory->id)
                     <form wire:submit="saveCorrection">
-                        <textarea class="textarea" rows="3" aria-label="Correct this memory" wire:model="correction"></textarea>
-                        @error('correction')<p class="error">{{ $message }}</p>@enderror
+                        <textarea class="textarea" rows="3" aria-label="Correct this memory" wire:model="correction" @invalid('correction')></textarea>
+                        <x-input-error for="correction" />
                         <div class="answer-main memory-actions">
                             <button type="submit" class="btn primary small">Save</button>
                             <button type="button" class="btn quiet small" wire:click="cancel">Cancel</button>

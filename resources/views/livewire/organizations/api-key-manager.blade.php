@@ -18,8 +18,8 @@
                     <div class="card-body">
                         <label class="field">
                             <span>Name</span>
-                            <input class="input" type="text" wire:model="newKeyName" placeholder="CI pipeline, n8n">
-                            @error('newKeyName')<p class="error">{{ $message }}</p>@enderror
+                            <input class="input" type="text" wire:model="newKeyName" placeholder="CI pipeline, n8n" @invalid('newKeyName')>
+                            <x-input-error for="newKeyName" />
                         </label>
 
                         <fieldset class="flow-after">

@@ -9,23 +9,23 @@
     <div class="card-body rule-form">
         <label class="field">
             <span>Name</span>
-            <input class="input" wire:model="title" maxlength="255">
-            @error('title')<p class="error">{{ $message }}</p>@enderror
+            <input class="input" wire:model="title" maxlength="255" @invalid('title')>
+            <x-input-error for="title" />
         </label>
 
         @if($kind === 'upload')
             <label class="field">
                 <span>File</span>
-                <input class="input" type="file" wire:model="file" accept=".pdf,.docx,.xlsx,.csv,.txt,.md">
+                <input class="input" type="file" wire:model="file" accept=".pdf,.docx,.xlsx,.csv,.txt,.md" @invalid('file')>
                 <small>PDF, Word, Excel, CSV or text, up to 20 MB. A scanned PDF has no text to read.</small>
-                @error('file')<p class="error">{{ $message }}</p>@enderror
+                <x-input-error for="file" />
             </label>
         @else
             <label class="field">
                 <span>Address</span>
-                <input class="input" type="url" wire:model="url" placeholder="https://">
+                <input class="input" type="url" wire:model="url" placeholder="https://" @invalid('url')>
                 <small>Read once now. Read it again from its row when the page changes.</small>
-                @error('url')<p class="error">{{ $message }}</p>@enderror
+                <x-input-error for="url" />
             </label>
         @endif
 

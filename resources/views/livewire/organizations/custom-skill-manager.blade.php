@@ -16,19 +16,19 @@
                         <div class="pair-fields">
                             <label class="field">
                                 <span>Name</span>
-                                <input class="input" type="text" wire:model="name" placeholder="Inventory lookup" aria-required="true">
-                                @error('name')<p class="error">{{ $message }}</p>@enderror
+                                <input class="input" type="text" wire:model="name" placeholder="Inventory lookup" aria-required="true" @invalid('name')>
+                                <x-input-error for="name" />
                             </label>
                             <label class="field">
                                 <span>Timeout (seconds)</span>
-                                <input class="input num" type="number" min="1" max="120" wire:model="webhookTimeoutSeconds">
-                                @error('webhookTimeoutSeconds')<p class="error">{{ $message }}</p>@enderror
+                                <input class="input num" type="number" min="1" max="120" wire:model="webhookTimeoutSeconds" @invalid('webhookTimeoutSeconds')>
+                                <x-input-error for="webhookTimeoutSeconds" />
                             </label>
                         </div>
                         <label class="field">
                             <span>Webhook URL</span>
-                            <input class="input" type="url" wire:model="webhookUrl" placeholder="https://your-api.example.com/skills/inventory-lookup" aria-required="true">
-                            @error('webhookUrl')<p class="error">{{ $message }}</p>@enderror
+                            <input class="input" type="url" wire:model="webhookUrl" placeholder="https://your-api.example.com/skills/inventory-lookup" aria-required="true" @invalid('webhookUrl')>
+                            <x-input-error for="webhookUrl" />
                             <small>Called with <code class="mono">{ skill_key, input, context }</code> as JSON. Expects <code class="mono">{ status, output, confidence, findings, recommendations }</code> back.</small>
                         </label>
                         <label class="field">
