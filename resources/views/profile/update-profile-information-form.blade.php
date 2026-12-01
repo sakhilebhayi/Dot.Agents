@@ -64,7 +64,12 @@
         <!-- Email -->
         <div class="field">
             <x-label for="email" value="{{ __('Email') }}" />
-            <x-input id="email" type="email" wire:model="state.email" required autocomplete="username" />
+            @if ($this->user->signsInThroughInfoDot())
+                <x-input id="email" type="email" wire:model="state.email" readonly aria-describedby="email-from-infodot" autocomplete="username" />
+                <p class="hint" id="email-from-infodot">{{ __('You sign in through InfoDot, so your email address is managed there.') }}</p>
+            @else
+                <x-input id="email" type="email" wire:model="state.email" required autocomplete="username" />
+            @endif
             <x-input-error for="email" />
 
             @if (Laravel\Fortify\Features::enabled(Laravel\Fortify\Features::emailVerification()) && ! $this->user->hasVerifiedEmail())

@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
 
 class UpdateUserProfileInformation implements UpdatesUserProfileInformation
@@ -22,6 +23,13 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'photo' => ['nullable', 'mimes:jpg,jpeg,png', 'max:1024'],
         ])->validateWithBag('updateProfileInformation');
+
+        // An InfoDot identity keeps the email InfoDot gave it: the change belongs there, and a local one would break the
+        // match between the two accounts.
+        if ($user->signsInThroughInfoDot() && mb_strtolower(trim((string) $input['email'])) !== mb_strtolower((string) $user->email)) {
+            throw ValidationException::withMessages(['email' => 'Your email address comes from InfoDot. Change it in your InfoDot account.'])
+                ->errorBag('updateProfileInformation');
+        }
 
         if (isset($input['photo'])) {
             $user->updateProfilePhoto($input['photo']);

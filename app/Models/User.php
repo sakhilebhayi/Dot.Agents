@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\CentralSignIn;
 use App\Support\OrgRoles;
 use App\Support\TenantContext;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -68,6 +69,17 @@ class User extends Authenticatable implements PasskeyUser
         'consent_records' => 'array',
         'erased_at' => 'datetime',
     ];
+
+    /**
+     * Whether this person's identity belongs to InfoDot: linked to an InfoDot account, or on a host where InfoDot is the
+     * only way in (ECOSYSTEM_SSO_ONLY or the central sign-in), which is every person in production. Their email,
+     * password and second factor are InfoDot's to manage, so this app neither offers nor accepts changes to them: a local
+     * email change would also stop the sign-in package matching them to InfoDot by email.
+     */
+    public function signsInThroughInfoDot(): bool
+    {
+        return filled($this->infodot_user_uuid) || (bool) config('ecosystem.sso_only') || CentralSignIn::active();
+    }
 
     /** @return BelongsToMany<AgentDeployment, $this> */
     public function favouriteAgents(): BelongsToMany

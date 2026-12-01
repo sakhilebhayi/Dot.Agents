@@ -18,7 +18,7 @@
     <dl class="consent-points">
         @foreach([
             ['title' => 'Data security', 'body' => 'Data is encrypted in transit, and credentials and agent instructions are encrypted in storage. We never sell your data.'],
-            ['title' => 'AI governance', 'body' => 'All AI agent actions are logged, auditable, and subject to human-in-the-loop approval workflows.'],
+            ['title' => 'AI governance', 'body' => 'Every agent action is logged. Actions that change something outside the platform wait for a person unless your business has given that agent a higher level of autonomy.'],
             ['title' => 'GDPR and POPIA compliance', 'body' => 'You retain rights to access, correct, and delete your personal data at any time via organization settings.'],
         ] as $point)
             <div>

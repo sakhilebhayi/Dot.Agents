@@ -7,12 +7,22 @@
                 @livewire('profile.update-profile-information-form')
             @endif
 
-            @if (Laravel\Fortify\Features::enabled(Laravel\Fortify\Features::updatePasswords()))
-                @livewire('profile.update-password-form')
-            @endif
+            {{-- An InfoDot identity has no password or second factor here to manage: InfoDot holds them. --}}
+            @if (auth()->user()->signsInThroughInfoDot())
+                <section class="card" aria-labelledby="sign-in-heading">
+                    <div class="card-head"><h2 id="sign-in-heading">Signing in</h2></div>
+                    <div class="card-body">
+                        <p class="muted">You sign in through InfoDot. Change your password, email address or two-step sign-in in your InfoDot account.</p>
+                    </div>
+                </section>
+            @else
+                @if (Laravel\Fortify\Features::enabled(Laravel\Fortify\Features::updatePasswords()))
+                    @livewire('profile.update-password-form')
+                @endif
 
-            @if (Laravel\Fortify\Features::canManageTwoFactorAuthentication())
-                @livewire('profile.two-factor-authentication-form')
+                @if (Laravel\Fortify\Features::canManageTwoFactorAuthentication())
+                    @livewire('profile.two-factor-authentication-form')
+                @endif
             @endif
 
             @livewire('profile.logout-other-browser-sessions-form')
@@ -29,7 +39,7 @@
                         <summary>Erase my account</summary>
                         <form method="POST" action="{{ route('privacy.erase') }}">
                             @csrf
-                            <p class="muted">Your name, email and personal memories are removed and you are signed out. Records the law requires are kept without your name. This cannot be undone.</p>
+                            <p class="muted">Your name, email and personal memories are removed, with your chats with agents and what your own runs were asked and answered. You are signed out. The audit trail and cost records stay, without your name. Your InfoDot account is not affected. This cannot be undone.</p>
                             <label class="field acct-gap"><span>Type your email address to confirm</span><input class="input" type="email" name="confirm_email" required autocomplete="off"></label>
                             @error('confirm_email')<p class="error" role="alert">{{ $message }}</p>@enderror
                             <button class="btn danger" type="submit">Erase my account</button>

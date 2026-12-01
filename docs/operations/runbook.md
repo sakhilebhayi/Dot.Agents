@@ -14,7 +14,7 @@ Three commands run every minute. On this host the deploy writes them to `~/.dot-
 
 A web request also runs the first steps of a new run after its response has gone (`RunKick`). The lease on each run keeps that apart from the queue worker.
 
-Scheduled every minute: `agents:fire-schedules` and the scheduler heartbeat. Every five minutes (shared-host CPU, 2026-11-27): `agents:sweep-runs` (finds stuck steps and resumes runs) and `agents:seal-audit`. Daily: `agents:forget-expired` at 02:30 and `agents:backup-database` at 03:00.
+Scheduled every minute: `agents:fire-schedules` and the scheduler heartbeat. Every five minutes (shared-host CPU, 2026-11-27): `agents:sweep-runs` (finds stuck steps and resumes runs) and `agents:seal-audit`. Daily: `agents:forget-expired` at 02:30, `agents:prune-history` at 02:45 and `agents:backup-database` at 03:00.
 
 ## Is it healthy
 
@@ -58,6 +58,12 @@ The restore has been tested locally only. Run it once on a copy on the host and 
 ## Audit log
 
 Every audit row is sealed into a hash chain within a minute. `php artisan agents:verify-audit` walks the chain and names the first row that does not match. The chain shows that a row was changed or removed. It does not stop someone with write access to the database from doing so, and it does not prove who did. Retention takes the oldest entries once a person approves the purge, so after an approved purge a business's chain may start part way along. Before any purge is approved, a missing first entry is reported.
+
+## Retention
+
+`agents:prune-history` (schedule name `agents-prune-history`) applies `config('agents.retention')`: a finished run's words are erased after `AGENTS_RETENTION_RUNS_DAYS` (365), and the run with its journal, effects and cost lines is deleted once it is also past `AGENTS_RETENTION_USAGE_DAYS` (400). Finished workflow executions go after `AGENTS_RETENTION_WORKFLOWS_DAYS` (365) and failed jobs after `AGENTS_RETENTION_FAILED_JOBS_DAYS` (30). Runs still under way and runs an agent test points at are never touched. It works in chunks of `AGENTS_RETENTION_CHUNK` (200), each its own short transaction.
+
+Status (2026-12-01): it is not in `dot_cron.essential`, so while `DOT_CRON_ESSENTIAL_ONLY` is on (owner order 2026-11-27) it is skipped, as are `agents:forget-expired` and `retention:detect-purge-candidates`. Records are kept past these periods until the owner lifts that order; the privacy policy says so. `php artisan dot:cron-status` shows it as paused. It can be run by hand: `php artisan agents:prune-history`.
 
 ## Rotating keys
 

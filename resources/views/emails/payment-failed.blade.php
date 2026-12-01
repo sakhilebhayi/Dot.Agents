@@ -47,11 +47,11 @@
       <a href="{{ $billingUrl }}" class="btn-primary">Update Payment Method →</a>
     </div>
 
-    <p style="font-size:13px; color:#9ca3af;">If you believe this is an error or need assistance, contact us at <a href="mailto:billing@dotagents.com" style="color:#3d2ea0;">billing@dotagents.com</a>.</p>
+    <p style="font-size:13px; color:#9ca3af;">If you believe this is an error or need assistance, contact us at <a href="mailto:{{ config('legal.emails.billing') }}" style="color:#3d2ea0;">{{ config('legal.emails.billing') }}</a>.</p>
   </div>
   <div class="footer">
     <p>Dot.Agents AI Workforce Platform</p>
-    <p>Questions? <a href="mailto:billing@dotagents.com" style="color:#6b7280;">billing@dotagents.com</a></p>
+    <p>Questions? <a href="mailto:{{ config('legal.emails.billing') }}" style="color:#6b7280;">{{ config('legal.emails.billing') }}</a></p>
   </div>
 </div>
 </body>

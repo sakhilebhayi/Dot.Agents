@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Terms of Service · Dot.Agents</title>
-    <meta name="description" content="Terms of Service for Dot.Agents — the Adaptive Enterprise Operating System.">
+    <meta name="description" content="Terms of Service for Dot.Agents, the AI agent platform in the Dot ecosystem.">
     <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png">
     <link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -32,9 +32,13 @@
 </header>
 
 <main id="main" class="legal">
+    @php
+        $legal = config('legal');
+        $mail = $legal['emails'];
+    @endphp
     <header class="legal-head">
         <h1>Terms of Service</h1>
-        <p class="legal-date">Last updated: September 19, 2026</p>
+        <p class="legal-date">Last updated: December 1, 2026</p>
     </header>
 
     <nav class="legal-toc" aria-labelledby="in-this-document">
@@ -65,26 +69,24 @@
     <div class="legal-body">
         <section id="acceptance">
             <h2><span class="legal-num">1</span> Acceptance of Terms</h2>
-            <p>By accessing or using the Dot.Agents platform (the <strong>"Service"</strong>), you (<strong>"Customer"</strong> or <strong>"User"</strong>) agree to be bound by these Terms of Service (<strong>"Terms"</strong>). If you are entering into these Terms on behalf of an organization, you represent and warrant that you have the authority to bind that organization.</p>
+            <p>Dot.Agents, at {{ parse_url($legal['platform_url'], PHP_URL_HOST) }}, is part of the Dot ecosystem operated by {{ $legal['operator'] }} (<strong>"we"</strong>, <strong>"us"</strong>). By accessing or using the Dot.Agents platform (the <strong>"Service"</strong>), you (<strong>"Customer"</strong> or <strong>"User"</strong>) agree to be bound by these Terms of Service (<strong>"Terms"</strong>). If you are entering into these Terms on behalf of an organization, you represent and warrant that you have the authority to bind that organization.</p>
             <p>If you do not agree to these Terms, you must not access or use the Service.</p>
             <p>These Terms incorporate our <a href="{{ route('policy.show') }}">Privacy Policy</a> by reference.</p>
         </section>
 
         <section id="description">
             <h2><span class="legal-num">2</span> Description of Service</h2>
-            <p>Dot.Agents is an <strong>Adaptive Enterprise Operating System</strong> that enables organizations to deploy, manage, govern, and scale AI-powered digital workforces. The Service includes:</p>
+            <p>Dot.Agents lets a business set up AI agents, give them tools and knowledge, and run them under its own rules. The Service includes:</p>
             <ul>
                 @foreach([
-                    'Enterprise Brain — centralized organizational intelligence layer',
-                    'Executive Council — AI leadership agents (CEO, CFO, COO, CTO, CIO, CISO, CHRO, CMO)',
-                    'Organizational Digital Twin — real-time model of your organization',
-                    'Digital Workforce — department-level AI agents across all business functions',
-                    'Enterprise Memory Cortex — persistent organizational knowledge management',
-                    'Governance Framework — audit trails, approval workflows, compliance controls',
-                    'Social Commerce Intelligence — AI-powered social media engagement',
-                    'Enterprise Simulation Engine — outcome prediction and scenario modelling',
-                    'Workflow Builder — visual multi-agent workflow orchestration',
-                    'API access, webhooks, and third-party integrations',
+                    'Agents with versioned set-ups, tests a version must pass, and the tools each version is allowed to use',
+                    'Runs recorded step by step, with what each step cost',
+                    'Approvals: actions that wait for a person, and rules for which actions need one',
+                    'Workflows, schedules and triggers that start agent work',
+                    'Knowledge sources and agent memory',
+                    'Teams of agents that hand work to each other',
+                    'Usage limits, an audit trail and role-based access',
+                    'Social account integrations, API access and webhooks',
                 ] as $item)
                     <li>{{ $item }}</li>
                 @endforeach
@@ -94,9 +96,9 @@
 
         <section id="accounts">
             <h2><span class="legal-num">3</span> Accounts & Access</h2>
-            <p><strong>Registration.</strong> You must provide accurate, complete, and current information when creating an account. You are responsible for maintaining the confidentiality of your credentials.</p>
+            <p><strong>Signing in.</strong> You sign in with your InfoDot account, and your name and email address come from it. You are responsible for keeping your InfoDot credentials confidential.</p>
             <p><strong>Organizations.</strong> The Service supports multi-tenant organizations. The account owner (<strong>"Organization Admin"</strong>) is responsible for all activity that occurs under their organization, including the actions of all members they invite.</p>
-            <p><strong>Security.</strong> You must notify us immediately at <a href="mailto:security@dotagents.com">security@dotagents.com</a> upon becoming aware of any unauthorized access to your account.</p>
+            <p><strong>Security.</strong> You must notify us immediately at <a href="mailto:{{ $mail['security'] }}">{{ $mail['security'] }}</a> upon becoming aware of any unauthorized access to your account.</p>
             <p><strong>Age.</strong> You must be at least 18 years old and have the legal capacity to enter into a binding contract to use the Service.</p>
         </section>
 
@@ -126,8 +128,8 @@
             <h2><span class="legal-num">5</span> AI Governance & Responsibility</h2>
             <p><strong>AI Outputs.</strong> AI-generated outputs from agents deployed on the platform are provided for informational and operational assistance purposes. You are responsible for reviewing, validating, and making final decisions on any agent output, particularly in regulated industries (finance, healthcare, legal, etc.).</p>
             <p><strong>Autonomous Agents.</strong> When deploying agents in autonomous or semi-autonomous modes, you accept that agent actions are executed on your behalf. You remain fully responsible for the consequences of those actions within your organization and externally.</p>
-            <p><strong>Confidence Thresholds.</strong> The platform provides configurable confidence thresholds and approval workflows. You are responsible for setting appropriate thresholds for your use case and risk tolerance.</p>
-            <p><strong>Delusion Detection.</strong> The platform includes automated hallucination and delusion risk scoring. While we make reasonable efforts to flag high-risk outputs, we do not guarantee that all inaccurate AI outputs will be detected.</p>
+            <p><strong>Approvals.</strong> The platform lets you choose which agent actions wait for a person. You are responsible for setting approval rules and limits that suit your use and your risk.</p>
+            <p><strong>Accuracy.</strong> Agents can be wrong. Tests, approvals and the run record help you catch mistakes; they do not guarantee that every inaccurate output is caught.</p>
             <p><strong>Human Oversight.</strong> Dot.Agents is designed to augment human decision-making, not replace it entirely. For critical business, legal, financial, or safety decisions, human review is required before acting on agent recommendations.</p>
         </section>
 
@@ -135,15 +137,16 @@
             <h2><span class="legal-num">6</span> Data & Privacy</h2>
             <p><strong>Your Data.</strong> You retain ownership of all data you submit to the Service (<strong>"Customer Data"</strong>). You grant us a limited, non-exclusive licence to process Customer Data solely to provide the Service.</p>
             <p><strong>Data Isolation.</strong> The platform enforces strict multi-tenant data isolation. Customer Data is scoped to your organization and is not accessible by other organizations.</p>
-            <p><strong>AI Training.</strong> We do not use your Customer Data to train our base AI models without your explicit written consent.</p>
-            <p><strong>Retention.</strong> We retain Customer Data for the duration of your subscription and for a period of 90 days following termination, after which it is permanently deleted unless legal obligations require otherwise.</p>
+            <p><strong>AI Providers.</strong> To run your agents, Customer Data is sent to the AI model providers named in the Privacy Policy, outside South Africa. You instruct this when you set an agent to use a provider's model.</p>
+            <p><strong>AI Training.</strong> We do not train AI models on Customer Data, and we use provider settings that exclude it from model training where the provider offers them.</p>
+            <p><strong>Retention.</strong> Records of agent work are kept for the periods in section 7 of the Privacy Policy. Other Customer Data is kept while your account exists; when it ends, ask <a href="mailto:{{ $mail['privacy'] }}">{{ $mail['privacy'] }}</a> to delete it.</p>
             <p>Our full data handling practices are described in our <a href="{{ route('policy.show') }}">Privacy Policy</a>.</p>
         </section>
 
         <section id="ip">
             <h2><span class="legal-num">7</span> Intellectual Property</h2>
-            <p><strong>Platform IP.</strong> The Dot.Agents platform, including its Enterprise Brain, Executive Council, Organizational Digital Twin, and all underlying technology, algorithms, interfaces, and documentation are the exclusive intellectual property of Dot.Agents and its licensors. Nothing in these Terms transfers ownership of platform IP to you.</p>
-            <p><strong>Trademarks.</strong> "Dot.Agents™", "Enterprise Brain™", "Executive Council™", "Organizational Digital Twin™", "Enterprise Memory Cortex™", "Digital Workforce™", "Social Commerce & Customer Success Intelligence™", "Organizational DNA™", "Adaptive Enterprise Consciousness™" and all associated logos are trademarks of Dot.Agents. You may not use these marks without prior written permission.</p>
+            <p><strong>Platform IP.</strong> The Dot.Agents platform and its technology, interfaces and documentation belong to {{ $legal['operator'] }} and its licensors. Nothing in these Terms transfers ownership of platform IP to you.</p>
+            <p><strong>Names and logos.</strong> The Dot.Agents and Dot names and logos belong to {{ $legal['operator'] }}. You may not use them without prior written permission.</p>
             <p><strong>Your Content.</strong> You retain all rights to content, data, and configurations you create within the platform. You grant us the rights necessary to operate and improve the Service.</p>
             <p><strong>Feedback.</strong> If you provide feedback or suggestions about the Service, we may use that feedback without restriction or compensation to you.</p>
         </section>
@@ -161,7 +164,7 @@
             <h2><span class="legal-num">9</span> Suspension & Termination</h2>
             <p><strong>By You.</strong> You may cancel your subscription at any time through the billing settings. Cancellation takes effect at the end of the current billing period.</p>
             <p><strong>By Us.</strong> We may suspend or terminate your access immediately and without notice if: (a) you breach these Terms; (b) we determine your use poses a security risk; (c) required by law; or (d) we reasonably believe termination is necessary to protect the platform or other users.</p>
-            <p><strong>Effect of Termination.</strong> Upon termination, your right to access the Service ceases immediately. You may request an export of your Customer Data within 30 days of termination. After 90 days, Customer Data is permanently deleted.</p>
+            <p><strong>Effect of Termination.</strong> Upon termination, your right to access the Service ceases immediately. You may ask for a copy of your Customer Data, or for its deletion, at <a href="mailto:{{ $mail['privacy'] }}">{{ $mail['privacy'] }}</a>.</p>
             <p><strong>Survival.</strong> Sections 6, 7, 10, 11, 12, and 13 survive termination of these Terms.</p>
         </section>
 
@@ -218,9 +221,9 @@
             <p>If you have any questions about these Terms, please contact us:</p>
             <dl class="legal-list">
                 @foreach([
-                    ['label' => 'Legal',    'value' => 'legal@dotagents.com'],
-                    ['label' => 'Security', 'value' => 'security@dotagents.com'],
-                    ['label' => 'Support',  'value' => 'support@dotagents.com'],
+                    ['label' => 'Legal and privacy', 'value' => $mail['privacy']],
+                    ['label' => 'Security',          'value' => $mail['security']],
+                    ['label' => 'Support',           'value' => $mail['support']],
                 ] as $contact)
                     <div>
                         <dt>{{ $contact['label'] }}</dt>

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Privacy Policy · Dot.Agents</title>
-    <meta name="description" content="Privacy Policy for Dot.Agents — the Adaptive Enterprise Operating System.">
+    <meta name="description" content="Privacy Policy for Dot.Agents: what it collects, where it goes, how long it is kept and how to have it removed.">
     <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png">
     <link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -32,12 +32,17 @@
 </header>
 
 <main id="main" class="legal">
+    @php
+        $legal = config('legal');
+        $mail = $legal['emails'];
+        $keep = config('agents.retention');
+    @endphp
     <header class="legal-head">
         <h1>Privacy Policy</h1>
-        <p class="legal-date">Last updated: September 19, 2026</p>
+        <p class="legal-date">Last updated: December 1, 2026</p>
         <p class="legal-lede">
-            Dot.Agents is built on a foundation of trust. We handle your data with the same governance standards
-            we build into our platform — transparent, controlled, and accountable.
+            What Dot.Agents collects, where it goes, how long it is kept and how to have it removed. Every statement
+            here describes what the platform does today.
         </p>
     </header>
 
@@ -48,17 +53,17 @@
                 ['#who-we-are',        '1. Who We Are'],
                 ['#what-we-collect',   '2. Information We Collect'],
                 ['#how-we-use',        '3. How We Use Your Information'],
-                ['#ai-data',           '4. AI Processing & Agent Data'],
+                ['#ai-data',           '4. AI Model Providers & Agent Data'],
                 ['#sharing',           '5. Sharing & Disclosure'],
-                ['#international',     '6. International Transfers'],
+                ['#international',     '6. Cross-Border Transfers'],
                 ['#retention',         '7. Data Retention'],
                 ['#security',          '8. Security'],
                 ['#your-rights',       '9. Your Rights'],
-                ['#cookies',           '10. Cookies & Tracking'],
+                ['#cookies',           '10. Cookies'],
                 ['#children',          '11. Children\'s Privacy'],
-                ['#third-party',       '12. Third-Party Services'],
+                ['#third-party',       '12. Other Services We Use'],
                 ['#changes',           '13. Changes to This Policy'],
-                ['#contact',           '14. Contact & DPO'],
+                ['#contact',           '14. Contact & Information Officer'],
             ] as [$href, $label])
                 <li><a href="{{ $href }}">{{ $label }}</a></li>
             @endforeach
@@ -68,8 +73,8 @@
     <div class="legal-body">
         <section id="who-we-are">
             <h2><span class="legal-num">1</span> Who We Are</h2>
-            <p>Dot.Agents (<strong>"we"</strong>, <strong>"us"</strong>, <strong>"our"</strong>) is the operator of the Dot.Agents Adaptive Enterprise Operating System. We are the data controller for personal information processed in connection with the Service.</p>
-            <p>This Privacy Policy explains how we collect, use, store, protect, and share information when you access or use our platform at <strong>dotagents.com</strong> and all associated subdomains, APIs, and applications.</p>
+            <p>Dot.Agents (<strong>"we"</strong>, <strong>"us"</strong>, <strong>"our"</strong>) is part of the Dot ecosystem operated by <strong>{{ $legal['operator'] }}</strong> (<a href="{{ $legal['operator_url'] }}" target="_blank" rel="noopener noreferrer">{{ parse_url($legal['operator_url'], PHP_URL_HOST) }}</a>). The platform runs at <strong>{{ parse_url($legal['platform_url'], PHP_URL_HOST) }}</strong>.</p>
+            <p>For your account details we are the <strong>responsible party</strong> under the Protection of Personal Information Act, 2013 (<strong>POPIA</strong>). For the content a business puts into the platform (its agents' instructions, conversations, documents and the people they mention) the business is the responsible party and we process that content as its <strong>operator</strong>, on its instructions.</p>
         </section>
 
         <section id="what-we-collect">
@@ -78,13 +83,12 @@
             <h3>2.1 Information You Provide</h3>
             <ul>
                 @foreach([
-                    'Account registration data (name, email address, password)',
-                    'Organization profile (company name, domain, industry, size)',
-                    'Billing information (processed and stored securely by our payment provider)',
-                    'Organizational DNA configuration (mission, vision, values, risk appetite)',
-                    'Agent configurations, workflows, and deployment settings',
-                    'Content submitted to agents (prompts, documents, messages)',
-                    'Support communications and feedback',
+                    'Your name and email address, which come from your InfoDot account when you sign in',
+                    'Business details (name, domain, industry, size, country, time zone, currency)',
+                    'Agent set-up: instructions, tools granted, approval rules, workflows and triggers',
+                    'What you and your team send to agents (questions, messages, documents and knowledge sources), and what agents answer and do',
+                    'Notes written when approving or rejecting an agent\'s action',
+                    'Billing details when a paid plan is bought here (card details are taken by the payment provider, not stored by us)',
                 ] as $item)
                     <li>{{ $item }}</li>
                 @endforeach
@@ -93,22 +97,21 @@
             <h3>2.2 Information We Collect Automatically</h3>
             <ul>
                 @foreach([
-                    'Log data (IP address, browser type, operating system, pages visited, timestamps)',
-                    'Usage data (features accessed, agent interactions, workflow executions)',
-                    'Session data (authentication tokens, session identifiers)',
-                    'Device information (device type, screen resolution, timezone)',
-                    'Performance data (API response times, error rates)',
+                    'Sign-in sessions (session identifier, IP address, browser and device as reported by the browser, last activity)',
+                    'An audit trail of actions taken in the platform (who did what, when, from which IP address)',
+                    'A record of agent work: each run, its steps, the tools it used, the tokens it consumed and what it cost',
+                    'Server and error logs',
                 ] as $item)
                     <li>{{ $item }}</li>
                 @endforeach
             </ul>
 
-            <h3>2.3 Information from Third Parties</h3>
+            <h3>2.3 Information from Other Services</h3>
             <ul>
                 @foreach([
-                    'Social account data when you connect platforms (Facebook, Instagram, LinkedIn, WhatsApp Business, TikTok, X) — limited to what is necessary for agent operations',
-                    'Identity data from SSO or OAuth providers if used for login',
-                    'Payment verification data from our billing processor',
+                    'From InfoDot: your InfoDot account identifier, name and email address at sign-in, which companies you belong to, and whether your company holds a licence for Dot.Agents',
+                    'From social platforms a business connects (for example Facebook, Instagram, LinkedIn, TikTok or X): only what the permissions it grants allow',
+                    'From the payment provider: whether a payment succeeded',
                 ] as $item)
                     <li>{{ $item }}</li>
                 @endforeach
@@ -123,19 +126,17 @@
                     <tr>
                         <th scope="col">Purpose</th>
                         <th scope="col">Data Used</th>
-                        <th scope="col">Legal Basis</th>
+                        <th scope="col">Legal Basis (POPIA s11)</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach([
-                        ['Providing the Service',              'Account, usage, org config',         'Contract performance'],
-                        ['Billing & payment processing',       'Billing contact, usage metrics',     'Contract performance'],
-                        ['Security & fraud prevention',        'Log data, IP address, session data', 'Legitimate interests'],
-                        ['Platform improvement',               'Aggregated, anonymized usage data',  'Legitimate interests'],
-                        ['Customer support',                   'Account, communications',            'Contract performance'],
-                        ['Legal compliance',                   'Any required data',                  'Legal obligation'],
-                        ['Marketing communications',           'Email address',                      'Consent (opt-in)'],
-                        ['AI governance & audit logging',      'Agent inputs, outputs, decisions',   'Contract performance'],
+                        ['Running agents for a business',      'Agent set-up, conversations, documents, tool results', 'Contract with the business; its instructions as responsible party'],
+                        ['Signing you in and checking access',  'InfoDot identity, company membership, licence',      'Contract'],
+                        ['Billing',                             'Business and billing contact, usage and cost',       'Contract'],
+                        ['Security, abuse prevention and audit','Sessions, IP address, audit trail',                  'Legitimate interests; legal obligation'],
+                        ['Support',                             'Account details, what you tell us',                  'Contract'],
+                        ['Legal compliance',                    'What the law requires',                              'Legal obligation'],
                     ] as $row)
                         <tr>
                             <th scope="row">{{ $row[0] }}</th>
@@ -145,27 +146,29 @@
                     @endforeach
                 </tbody>
             </table>
+            <p>We do not sell personal information.</p>
         </section>
 
         <section id="ai-data">
-            <h2><span class="legal-num">4</span> AI Processing & Agent Data</h2>
-            <p><strong>Agent Inputs.</strong> Content you submit to agents (prompts, documents, instructions) is processed by AI models to generate responses. This data is logged as part of the governance audit trail and may be subject to our delusion detection and moderation systems.</p>
-            <p><strong>Decision Logs.</strong> Every agent decision is stored in a decision log linked to your organization. These logs contain: the input hash, the agent's output, confidence score, delusion risk score, and any approval or escalation events. Decision logs are retained as part of your governance record.</p>
-            <p><strong>Enterprise Memory.</strong> Content stored in the Enterprise Memory Cortex is owned by your organization. Memory entries are scoped exclusively to your tenant and are not shared with other organizations or used to train shared AI models.</p>
-            <p><strong>AI Model Providers.</strong> We use third-party AI model providers (including OpenAI) to power agent inference. Data sent to these providers is governed by their respective terms and privacy policies. We have data processing agreements in place with all AI model providers. We do not enable model training on your data by default.</p>
-            <p><strong>Social Account Data.</strong> When you connect social platforms, we access only the permissions you explicitly grant. Social account tokens are encrypted at rest. We do not sell or share social account data with third parties outside of the connected platform's own API interactions.</p>
+            <h2><span class="legal-num">4</span> AI Model Providers & Agent Data</h2>
+            <p><strong>Which providers.</strong> An agent's answers are written by a third-party AI model. The platform can call <strong>Anthropic</strong> (Claude models, the default), <strong>OpenAI</strong> (GPT models) and <strong>Google</strong> (Gemini models). A provider is used only when it is set up on the platform and a business's agent is set to one of its models. If a model is unavailable, an agent only ever falls back to another model from the same provider; it never moves a business's data to a different provider on its own.</p>
+            <p><strong>What is sent.</strong> For each step of an agent's work the provider receives: the agent's instructions; the question or task; recent messages of the conversation; facts the agent remembered from earlier work; excerpts from the business's knowledge sources that match the question; and the results of tools the agent used (for example a web page it read or a team directory lookup). Anything in that content, including personal information about you or other people, reaches the provider.</p>
+            <p><strong>Removing personal details first.</strong> A business can switch on <em>Remove email addresses, phone numbers, ID numbers and card numbers</em> in its business settings. When it is on, those patterns are replaced before anything is sent to the provider. It works by pattern, so names, addresses and details written out in words still pass through. It is off by default.</p>
+            <p><strong>Training.</strong> We use provider settings that exclude your data from model training where the provider offers them. We do not train models of our own on your data.</p>
+            <p><strong>Where the record is kept.</strong> What was asked, answered and done in each run is stored in the platform, encrypted, as the run's journal. It belongs to the business and is visible only to its members with the right role.</p>
+            <p><strong>Social account data.</strong> When a business connects a social platform, we use only the permissions it grants. Access tokens are encrypted at rest.</p>
         </section>
 
         <section id="sharing">
             <h2><span class="legal-num">5</span> Sharing & Disclosure</h2>
-            <p>We do not sell your personal data. We may share data only in the following circumstances:</p>
+            <p>We share personal information only in these cases:</p>
             <dl class="legal-list">
                 @foreach([
-                    ['title' => 'Service Providers',       'desc' => 'Trusted vendors who process data on our behalf under contractual data processing agreements (e.g., payment processors, cloud hosting, AI model providers, email delivery, error monitoring).'],
-                    ['title' => 'Legal Requirements',      'desc' => 'When required by law, court order, or government authority, or to protect the rights, property, or safety of Dot.Agents, our users, or others.'],
-                    ['title' => 'Business Transfers',      'desc' => 'In connection with a merger, acquisition, or sale of assets, your data may be transferred. We will notify you before your data becomes subject to a different privacy policy.'],
-                    ['title' => 'With Your Consent',       'desc' => 'For any other purpose with your explicit prior consent.'],
-                    ['title' => 'Aggregated / Anonymized', 'desc' => 'We may share anonymized, aggregated usage statistics that cannot reasonably identify you.'],
+                    ['title' => 'AI model providers',  'desc' => 'As described in section 4.'],
+                    ['title' => 'Other Dot services',  'desc' => 'InfoDot, for sign-in, company membership and the licence check; Dot.Files, when a business gives an agent the tool to save files there; and Dot.Memory, which receives a short record that a run happened and how it ended (identifiers and outcome, not its content), when that link is set up.'],
+                    ['title' => 'Service providers',   'desc' => 'Providers that host and run the platform for us, deliver its email, and take card payments, under their own terms. See section 12.'],
+                    ['title' => 'Outside services an agent is told to use', 'desc' => 'When a business gives an agent a tool that reads a web page, calls an API it set up or sends a webhook, that request goes to the address the business or agent chose.'],
+                    ['title' => 'The law',             'desc' => 'When the law, a court order or a regulator requires it.'],
                 ] as $item)
                     <div>
                         <dt>{{ $item['title'] }}</dt>
@@ -176,10 +179,9 @@
         </section>
 
         <section id="international">
-            <h2><span class="legal-num">6</span> International Transfers</h2>
-            <p>Dot.Agents operates globally. Your data may be stored and processed in countries outside your country of residence, including South Africa, the United States, and the European Union.</p>
-            <p>For transfers involving personal data of individuals in the European Economic Area (EEA) or United Kingdom, we rely on Standard Contractual Clauses approved by the European Commission or equivalent mechanisms.</p>
-            <p>For South African residents, we comply with the <strong>Protection of Personal Information Act (POPIA)</strong> and the cross-border transfer provisions of POPIA Section 72.</p>
+            <h2><span class="legal-num">6</span> Cross-Border Transfers</h2>
+            <p>The AI model providers in section 4 process what they are sent outside South Africa, mainly in the United States and the European Union. Other services in section 12 may also process data outside South Africa.</p>
+            <p>We transfer that information under POPIA section 72: the business that uses the platform instructs the transfer when it sets an agent to use a provider's model, the transfer is needed to perform the service it asked for, and each provider processes it under the provider's data processing terms, which bind it to protect the information.</p>
         </section>
 
         <section id="retention">
@@ -187,30 +189,31 @@
             <table class="legal-table">
                 <thead>
                     <tr>
-                        <th scope="col">Data Type</th>
-                        <th scope="col">Retention Period</th>
-                        <th scope="col">Deletion</th>
+                        <th scope="col">Data</th>
+                        <th scope="col">Kept for</th>
+                        <th scope="col">Then</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach([
-                        ['Account data',         'Duration of subscription',    'Within 90 days of account closure'],
-                        ['Customer Data',        'Duration of subscription',    'Within 90 days of account closure'],
-                        ['Audit logs',           'Up to 7 years',               'Per compliance requirements'],
-                        ['Decision logs',        'Up to 3 years',               'Configurable per organization'],
-                        ['Billing records',      'Up to 7 years',               'Per financial regulations'],
-                        ['Security event logs',  'Up to 12 months',             'Automated purge'],
-                        ['Marketing consent',    'Until withdrawn',             'Immediately upon request'],
-                        ['Support tickets',      '2 years after resolution',    'On request or schedule'],
+                        ['Content of agent runs (what was asked, answered and done)', $keep['runs_days'].' days after the run finished', 'Erased; the run\'s figures stay until the row below'],
+                        ['Agent runs, their steps and cost records', max($keep['runs_days'], $keep['usage_events_days']).' days after the run finished', 'Deleted'],
+                        ['Workflow executions', $keep['workflow_executions_days'].' days after they finished', 'Deleted'],
+                        ['Failed background jobs', $keep['failed_jobs_days'].' days', 'Deleted'],
+                        ['Agent memory', 'As set for each agent (90 days unless changed)', 'No longer used once expired, then deleted'],
+                        ['Chat sessions and tasks', '60 days after a session ends; 90 days for tasks', 'Deleted after a platform administrator approves the purge'],
+                        ['Audit trail', config('audit.retention_days', 730).' days', 'Deleted after a platform administrator approves the purge'],
+                        ['Account, business, billing and decision records', 'While the account exists', 'On request, see section 9'],
                     ] as $row)
                         <tr>
                             <th scope="row">{{ $row[0] }}</th>
-                            <td data-label="Retention Period">{{ $row[1] }}</td>
-                            <td data-label="Deletion">{{ $row[2] }}</td>
+                            <td data-label="Kept for">{{ $row[1] }}</td>
+                            <td data-label="Then">{{ $row[2] }}</td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
+            <p>These periods are applied by scheduled jobs. Since November 2026 the shared host runs only the scheduled work that sends email and notifications, by an operational decision while the Dot ecosystem is being built. Until that is lifted, the jobs above do not run, so records are kept past these periods; expired agent memory is still never used. Anyone can ask for their own data to be erased at any time (section 9), and that does not wait for these jobs.</p>
         </section>
 
         <section id="security">
@@ -218,33 +221,29 @@
             <p>We use these controls to protect your data:</p>
             <ul>
                 @foreach([
-                    'Encryption in transit, and of credentials and agent instructions in storage',
-                    'Multi-factor authentication support',
+                    'Encryption in transit; encryption in storage of credentials, access tokens, agent instructions and the content of agent runs',
+                    'Sign-in through InfoDot, including its two-step sign-in',
                     'Each business\'s data kept apart by application controls, tested on every release',
                     'Role-based access with seven roles',
-                    'Scheduled security monitoring',
+                    'A tamper-evident (hash-chained) audit trail',
                     'Automated dependency scanning',
-                    'Encrypted storage of social API tokens and credentials',
                 ] as $item)
                     <li>{{ $item }}</li>
                 @endforeach
             </ul>
-            <p>In the event of a personal data breach, we will notify affected users and relevant supervisory authorities within the timeframes required by applicable law.</p>
+            <p>If a security compromise affects your personal information, we will notify you and the Information Regulator as POPIA section 22 requires. Report a security problem to <a href="mailto:{{ $mail['security'] }}">{{ $mail['security'] }}</a>.</p>
         </section>
 
         <section id="your-rights">
             <h2><span class="legal-num">9</span> Your Rights</h2>
-            <p>Depending on your jurisdiction, you may have the following rights regarding your personal data:</p>
+            <p>Under POPIA you may:</p>
             <dl class="legal-list">
                 @foreach([
-                    ['right' => 'Access',          'desc' => 'Request a copy of the personal data we hold about you.'],
-                    ['right' => 'Correction',      'desc' => 'Request correction of inaccurate or incomplete data.'],
-                    ['right' => 'Erasure',         'desc' => 'Request deletion of your personal data (subject to legal retention requirements).'],
-                    ['right' => 'Portability',     'desc' => 'Request your data in a structured, machine-readable format.'],
-                    ['right' => 'Restriction',     'desc' => 'Request restriction of processing in certain circumstances.'],
-                    ['right' => 'Objection',       'desc' => 'Object to processing based on legitimate interests.'],
-                    ['right' => 'Withdraw Consent','desc' => 'Withdraw consent at any time where processing is consent-based (e.g., marketing).'],
-                    ['right' => 'Complaint',       'desc' => 'Lodge a complaint with your local data protection authority.'],
+                    ['right' => 'Access',      'desc' => 'Ask what we hold about you. You can download it yourself from Your account, Your data.'],
+                    ['right' => 'Correction',  'desc' => 'Ask us to correct it. Your name and email address come from InfoDot and are corrected there.'],
+                    ['right' => 'Erasure',     'desc' => 'Erase your account from Your account, Your data. Your name and email are removed, with your personal agent memory, your chats with agents, what your own runs were asked and answered, and the notes you wrote on approvals. The audit trail and cost records stay without your name, because they prove what happened.'],
+                    ['right' => 'Objection',   'desc' => 'Object to processing based on legitimate interests.'],
+                    ['right' => 'Complaint',   'desc' => 'Complain to the Information Regulator (details below).'],
                 ] as $item)
                     <div>
                         <dt>{{ $item['right'] }}</dt>
@@ -252,46 +251,31 @@
                     </div>
                 @endforeach
             </dl>
-            <p>To exercise your rights, contact our Data Protection Officer at <a href="mailto:privacy@dotagents.com">privacy@dotagents.com</a>. We will respond within 30 days (or as required by applicable law).</p>
+            <p>If your information is in a business's agent content (for example, a business's agent read an email you sent it), that business is the responsible party: ask it first. We will help it respond. Otherwise write to our Information Officer at <a href="mailto:{{ $mail['privacy'] }}">{{ $mail['privacy'] }}</a>. We respond within 30 days.</p>
         </section>
 
         <section id="cookies">
-            <h2><span class="legal-num">10</span> Cookies & Tracking</h2>
-            <p>We use the following categories of cookies and similar technologies:</p>
-            <dl class="legal-list">
-                @foreach([
-                    ['type' => 'Strictly Necessary', 'desc' => 'Required for the platform to function — session management, authentication, CSRF protection. Cannot be disabled.'],
-                    ['type' => 'Functional',         'desc' => 'Remembers your preferences (language, theme, dashboard state). Can be disabled without loss of core functionality.'],
-                    ['type' => 'Analytics',          'desc' => 'Aggregated usage statistics to understand how the platform is used and where to improve it. You may opt out.'],
-                    ['type' => 'Security',           'desc' => 'Fraud detection and abuse prevention. Required for platform security.'],
-                ] as $cookie)
-                    <div>
-                        <dt>{{ $cookie['type'] }}</dt>
-                        <dd>{{ $cookie['desc'] }}</dd>
-                    </div>
-                @endforeach
-            </dl>
-            <p>You can manage cookie preferences through your browser settings. Note that disabling certain cookies may affect platform functionality.</p>
+            <h2><span class="legal-num">10</span> Cookies</h2>
+            <p>The platform sets only the cookies it needs to work: a session cookie that keeps you signed in and a security cookie that protects forms against cross-site requests. It uses no analytics, advertising or tracking cookies. Blocking these cookies stops sign-in from working.</p>
         </section>
 
         <section id="children">
             <h2><span class="legal-num">11</span> Children's Privacy</h2>
-            <p>The Service is not directed to individuals under the age of 18. We do not knowingly collect personal data from children. If you become aware that a child has provided us with personal data, please contact us at <a href="mailto:privacy@dotagents.com">privacy@dotagents.com</a> and we will take steps to delete such data.</p>
+            <p>The Service is not directed to anyone under 18. We do not knowingly collect personal information from children. If you believe a child has provided personal information, contact <a href="mailto:{{ $mail['privacy'] }}">{{ $mail['privacy'] }}</a> and we will delete it.</p>
         </section>
 
         <section id="third-party">
-            <h2><span class="legal-num">12</span> Third-Party Services</h2>
-            <p>The platform integrates with third-party services. When you connect or use these services, your data may be processed by those third parties under their own privacy policies:</p>
+            <h2><span class="legal-num">12</span> Other Services We Use</h2>
+            <p>These services process data for the platform, each under its own terms and privacy policy:</p>
             <dl class="legal-list">
                 @foreach([
-                    ['name' => 'OpenAI',      'purpose' => 'AI model inference for agent responses'],
-                    ['name' => 'Stripe',       'purpose' => 'Payment processing and billing management'],
-                    ['name' => 'Sentry',       'purpose' => 'Error monitoring and performance tracking'],
-                    ['name' => 'Redis',        'purpose' => 'Session and queue management'],
-                    ['name' => 'Facebook/Meta','purpose' => 'Social account integration (when connected)'],
-                    ['name' => 'LinkedIn',     'purpose' => 'Social account integration (when connected)'],
-                    ['name' => 'TikTok',       'purpose' => 'Social account integration (when connected)'],
-                    ['name' => 'X (Twitter)',  'purpose' => 'Social account integration (when connected)'],
+                    ['name' => 'Anthropic, OpenAI, Google', 'purpose' => 'AI models for agent work (section 4)'],
+                    ['name' => 'InfoDot',                   'purpose' => 'Sign-in, company membership and licences'],
+                    ['name' => 'Dot.Files, Dot.Memory',     'purpose' => 'Saving files an agent was told to save; a record that a run happened (when set up)'],
+                    ['name' => 'Stripe',                    'purpose' => 'Card payments, when a paid plan is bought here'],
+                    ['name' => 'Sentry',                    'purpose' => 'Error monitoring, if enabled'],
+                    ['name' => 'Our hosting provider',      'purpose' => 'Hosting the platform, its database and its email'],
+                    ['name' => 'Facebook/Meta, LinkedIn, TikTok, X', 'purpose' => 'Social account integration, when a business connects one'],
                 ] as $service)
                     <div>
                         <dt>{{ $service['name'] }}</dt>
@@ -303,18 +287,17 @@
 
         <section id="changes">
             <h2><span class="legal-num">13</span> Changes to This Policy</h2>
-            <p>We may update this Privacy Policy periodically. When we make material changes, we will notify you by email and post a notice within the platform at least 14 days before the changes take effect.</p>
-            <p>The "Last updated" date at the top of this page reflects when changes were last made. Continued use of the Service after the effective date constitutes acceptance of the updated Policy.</p>
+            <p>We will update this policy when what the platform does changes. For material changes we will post a notice in the platform before they take effect. The date at the top of this page shows the last change.</p>
         </section>
 
         <section id="contact">
-            <h2><span class="legal-num">14</span> Contact & Data Protection Officer</h2>
-            <p>For privacy enquiries, rights requests, or to reach our Data Protection Officer:</p>
+            <h2><span class="legal-num">14</span> Contact & Information Officer</h2>
+            <p>For privacy questions, requests about your information, or to reach our Information Officer (POPIA):</p>
             <dl class="legal-list">
                 @foreach([
-                    ['label' => 'Privacy / DPO', 'value' => 'privacy@dotagents.com',  'desc'  => 'Data rights requests, privacy concerns'],
-                    ['label' => 'Security',       'value' => 'security@dotagents.com', 'desc'  => 'Security incidents, breach reports'],
-                    ['label' => 'Legal',          'value' => 'legal@dotagents.com',    'desc'  => 'Regulatory, compliance enquiries'],
+                    ['label' => 'Information Officer (POPIA)', 'value' => $mail['privacy'],  'desc' => 'Privacy requests, legal and regulatory questions'],
+                    ['label' => 'Security',                    'value' => $mail['security'], 'desc' => 'Security incidents and vulnerability reports'],
+                    ['label' => 'Support',                     'value' => $mail['support'],  'desc' => 'Help with the platform and billing'],
                 ] as $contact)
                     <div>
                         <dt>{{ $contact['label'] }}</dt>
@@ -325,7 +308,7 @@
                     </div>
                 @endforeach
             </dl>
-            <p>South African residents may also lodge a complaint with the <strong>Information Regulator (South Africa)</strong> at <a href="https://inforegulator.org.za" target="_blank" rel="noopener noreferrer">inforegulator.org.za</a>.</p>
+            <p>You may also complain to the <strong>Information Regulator (South Africa)</strong> at <a href="https://inforegulator.org.za" target="_blank" rel="noopener noreferrer">inforegulator.org.za</a>.</p>
         </section>
     </div>
 </main>

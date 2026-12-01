@@ -11,6 +11,7 @@ use App\Services\Models\ModelReply;
 use App\Services\Models\ModelRequest;
 use App\Services\Models\ScriptedGateway;
 use App\Services\Tools\ToolRuntime;
+use App\Support\PiiRedactor;
 
 /** One conversation turn with the model, written to the journal and the ledger before anything acts on it. */
 class ModelTurn
@@ -34,7 +35,7 @@ class ModelTurn
         $reply = $this->gateway->turn(new ModelRequest(
             model: $model,
             system: $this->prompt->system($run),
-            messages: $this->prompt->messages($run),
+            messages: $this->messages($run),
             tools: $this->tools->definitions($run),
             maxTokens: (int) config('agents.model.max_output_tokens'),
         ));
@@ -54,6 +55,19 @@ class ModelTurn
         $run->increment('steps_used');
 
         return $reply;
+    }
+
+    /**
+     * What the model is shown. A business that asked for it has common personal details taken out first (D-02); the
+     * journal keeps the original, which never leaves the platform.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function messages(AgentRun $run): array
+    {
+        $messages = $this->prompt->messages($run);
+
+        return ($run->deployment->organization?->settings['redact_pii'] ?? false) === true ? PiiRedactor::messages($messages) : $messages;
     }
 
     /**

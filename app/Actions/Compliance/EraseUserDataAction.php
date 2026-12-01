@@ -6,6 +6,7 @@ use App\Events\UserDataErased;
 use App\Models\AgentMemory;
 use App\Models\User;
 use App\Services\Governance\AuditService;
+use App\Services\Privacy\RunContentEraser;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -15,15 +16,16 @@ class EraseUserDataAction
 {
     public function __construct(
         private readonly AuditService $auditService,
+        private readonly RunContentEraser $eraser,
     ) {}
 
     /**
-     * Erase personal data for a user (GDPR Article 17 — Right to Erasure).
+     * Erase personal data for a user (POPIA s24, GDPR Article 17).
      *
-     * This performs pseudonymisation rather than hard delete to preserve:
-     *  - Audit trail integrity (legal requirement)
-     *  - Referential integrity (foreign keys)
-     *  - Financial records (7-year retention requirement)
+     * The user record is pseudonymised rather than deleted, so the hash-chained audit trail, foreign keys and the cost
+     * ledger stay whole. What the person wrote, and what their own chats and runs produced, is erased first, in short
+     * chunks (RunContentEraser), so SQLite's writer is never held for long; a failure part-way leaves the account in
+     * place and the request can simply be made again.
      *
      * @param  User  $requester  Actor requesting the erasure (must be the subject or an admin).
      * @param  User  $subject  The user whose personal data will be erased.
@@ -34,12 +36,16 @@ class EraseUserDataAction
     {
         Gate::authorize('erase-own-data', [$requester, $subject]);
 
+        $erased = $this->eraser->forUser($subject);
+
         DB::transaction(function () use ($subject) {
-            $anonymisedEmail = 'erased-'.$subject->id.'@deleted.dotagents.com';
+            // .invalid is reserved (RFC 2606): mail to it can never be delivered to anyone.
+            $anonymisedEmail = 'erased-'.$subject->id.'@erased.invalid';
             $anonymisedName = 'Erased User #'.$subject->id;
 
             // Pseudonymise the user record
-            $subject->update([
+            // Unlinked from InfoDot too: signing in there again starts a new account here, never this erased one.
+            $subject->forceFill([
                 'name' => $anonymisedName,
                 'email' => $anonymisedEmail,
                 'password' => bcrypt(str()->random(64)), // invalidates password
@@ -47,8 +53,9 @@ class EraseUserDataAction
                 'two_factor_recovery_codes' => null,
                 'remember_token' => null,
                 'profile_photo_path' => null,
+                'infodot_user_uuid' => null,
                 'erased_at' => now(),
-            ]);
+            ])->save();
 
             // Delete active sessions
             DB::table('sessions')->where('user_id', $subject->id)->delete();
@@ -66,7 +73,7 @@ class EraseUserDataAction
 
         $this->auditService->logUserAction(
             event: 'compliance.data_erased',
-            description: "Erased the personal data of user {$subject->id}",
+            description: "Erased the personal data of user {$subject->id}: {$erased['runs']} run(s), {$erased['messages']} message(s), {$erased['notes']} note(s), {$erased['workflows']} workflow run(s)",
             subject: $subject,
         );
 
