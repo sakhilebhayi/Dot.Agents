@@ -96,7 +96,7 @@ class TestBenchTest extends TestCase
 
         $run = $this->test();
 
-        $this->assertSame(0, DB::table('notifications')->where('type', 'like', '%AgentMessage%')->count());
+        $this->assertSame(0, DB::table('platform_notifications')->where('type', 'agent_message')->count());
         Http::assertNothingSent();
         $this->assertSame(AgentRun::COMPLETED, $run->status);
         $this->assertStringContainsString('[Test run] Nothing was done', json_encode($this->model->requests[1]->messages));

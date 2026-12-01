@@ -8,9 +8,9 @@ use App\Mail\SubscriptionCancelledEmail;
 use App\Mail\TrialEndingEmail;
 use App\Models\Invoice;
 use App\Models\Organization;
+use App\Notifications\Channels\PlatformChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -30,9 +30,8 @@ class BillingNotification extends Notification implements ShouldQueue
     public function via(object $notifiable): array
     {
         return match ($this->billingEvent) {
-            'invoice_created', 'payment_failed' => ['mail', 'database', 'broadcast'],
-            'trial_ending', 'subscription_cancelled' => ['mail', 'database'],
-            default => ['database'],
+            'invoice_created', 'payment_failed', 'trial_ending', 'subscription_cancelled' => ['mail', PlatformChannel::class],
+            default => [PlatformChannel::class],
         };
     }
 
@@ -59,33 +58,30 @@ class BillingNotification extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject($this->resolveSubject())
             ->line($this->resolveBody())
-            ->action('Manage Billing', url('/billing'));
+            ->action('Open billing', route('billing.index'));
     }
 
-    public function toArray(object $notifiable): array
+    public function toPlatform(object $notifiable): PlatformMessage
     {
-        return [
-            'type' => 'billing',
-            'billing_event' => $this->billingEvent,
-            'organization_id' => $this->organization->id,
-            'invoice_id' => $this->invoice?->id,
-            'context' => $this->context,
-            'url' => url('/billing'),
-        ];
-    }
-
-    public function toBroadcast(object $notifiable): BroadcastMessage
-    {
-        return new BroadcastMessage($this->toArray($notifiable));
+        return new PlatformMessage(
+            organizationId: $this->organization->id,
+            type: 'billing',
+            title: $this->resolveSubject(),
+            body: $this->resolveBody(),
+            severity: $this->billingEvent === 'payment_failed' ? 'high' : 'info',
+            actionUrl: route('billing.index', absolute: false),
+            actionLabel: 'Open billing',
+            data: ['billing_event' => $this->billingEvent, 'invoice_id' => $this->invoice?->id],
+        );
     }
 
     private function resolveSubject(): string
     {
         return match ($this->billingEvent) {
-            'payment_failed' => '[Action Required] Payment Failed — Dot.Agents',
-            'trial_ending' => 'Your trial ends soon — upgrade to keep your AI Workforce',
-            'subscription_cancelled' => 'Subscription cancelled — Dot.Agents',
-            default => 'Billing Update — Dot.Agents',
+            'payment_failed' => 'Payment failed for Dot.Agents',
+            'trial_ending' => 'Your Dot.Agents trial ends soon',
+            'subscription_cancelled' => 'Your Dot.Agents subscription is cancelled',
+            default => 'Billing update for Dot.Agents',
         };
     }
 

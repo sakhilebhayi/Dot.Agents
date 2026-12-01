@@ -103,7 +103,7 @@ class R52ShellTest extends TestCase
         $this->assertStringContainsString('aria-label="Notifications, 2 unread"', $html);
         $this->assertStringContainsString('id="notifications-panel"', $html);
         $this->assertStringContainsString('Budget nearly used', $html);
-        $this->assertStringContainsString('Mark all read', $html);
+        $this->assertStringContainsString('Mark all as read', $html);
         $this->assertStringNotContainsString('>Notifications</button>', $html, 'no 110px text button in the bar');
     }
 

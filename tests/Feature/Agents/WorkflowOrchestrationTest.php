@@ -394,7 +394,7 @@ class WorkflowOrchestrationTest extends TestCase
 
         $this->assertSame('failed', $execution->status);
         $this->assertSame('not_granted', AgentEffect::firstOrFail()->error_code);
-        $this->assertSame(0, DB::table('notifications')->where('type', 'like', '%AgentMessage%')->count());
+        $this->assertSame(0, DB::table('platform_notifications')->where('type', 'agent_message')->count());
     }
 
     public function test_outside_content_stays_with_the_work_as_it_is_handed_on(): void

@@ -24,7 +24,6 @@ use App\Models\ApprovalRule;
 use App\Models\DecisionLog;
 use App\Models\Organization;
 use App\Models\User;
-use App\Notifications\ApprovalAnsweredNotification;
 use App\Notifications\ApprovalRequiredNotification;
 use App\Services\Approvals\ApprovalDecision;
 use App\Services\Models\ScriptedGateway;
@@ -96,12 +95,14 @@ class ApprovalFlowTest extends TestCase
 
     private function agentMessage(): string
     {
-        return (string) DB::table('notifications')->where('type', 'like', '%AgentMessageNotification')->value('data');
+        $row = DB::table('platform_notifications')->where('type', 'agent_message')->first();
+
+        return $row === null ? '' : $row->title."\n".$row->body."\n".$row->data;
     }
 
     private function sent(): int
     {
-        return DB::table('notifications')->where('type', 'like', '%AgentMessageNotification')->count();
+        return DB::table('platform_notifications')->where('type', 'agent_message')->count();
     }
 
     public function test_the_card_states_facts_from_the_system_and_keeps_the_agents_words_apart(): void
@@ -381,7 +382,8 @@ class ApprovalFlowTest extends TestCase
 
         $notification = new ApprovalRequiredNotification(AgentApproval::firstOrFail(), $this->deployment);
 
-        $this->assertSame(1, DB::table('notifications')->where('type', ApprovalRequiredNotification::class)->where('notifiable_id', $this->approver->id)->count());
+        $this->assertSame(1, DB::table('platform_notifications')->where('type', 'approval_required')->where('user_id', $this->approver->id)->count());
+        $this->assertSame(0, DB::table('notifications')->count());
         $this->assertTrue($notification->toMail($this->approver)->hasTo($this->approver->email));
         $this->assertStringContainsString('approval=', $notification->toArray($this->approver)['url']);
     }
@@ -418,7 +420,7 @@ class ApprovalFlowTest extends TestCase
 
         $this->answer('approved');
 
-        $this->assertSame(1, DB::table('notifications')->where('type', ApprovalAnsweredNotification::class)->count());
+        $this->assertSame(1, DB::table('platform_notifications')->where('type', 'approval_answered')->where('user_id', $this->deployment->deployed_by)->where('organization_id', $this->deployment->organization_id)->count());
     }
 
     public function test_history_records_everything_that_happened(): void

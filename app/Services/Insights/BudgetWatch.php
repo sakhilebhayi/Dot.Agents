@@ -42,6 +42,6 @@ class BudgetWatch
 
         $payers = Organization::findOrFail($organizationId)->users()->get()->filter(fn ($user) => $user->canInOrganization('billing.manage', $organizationId));
 
-        Notification::send($payers, new BudgetNotification($spent, (float) $budget->monthly_limit));
+        Notification::send($payers, new BudgetNotification($spent, (float) $budget->monthly_limit, $organizationId));
     }
 }

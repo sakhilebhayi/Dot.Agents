@@ -29,7 +29,7 @@ class SendPlatformNotificationTest extends TestCase
             severity: 'critical',
             data: ['foo' => 'bar'],
             actionUrl: '/agents/1',
-        ))->handle();
+        ))->handle(app(\App\Services\Notifications\PlatformInbox::class));
 
         $notification = PlatformNotification::where('user_id', $user->id)->firstOrFail();
 
@@ -66,7 +66,7 @@ class SendPlatformNotificationTest extends TestCase
                 title: "Title {$severity}",
                 message: 'Body',
                 severity: $severity,
-            ))->handle();
+            ))->handle(app(\App\Services\Notifications\PlatformInbox::class));
 
             $this->assertDatabaseHas('platform_notifications', [
                 'user_id' => $user->id,
@@ -90,8 +90,8 @@ class SendPlatformNotificationTest extends TestCase
             message: 'Body',
         );
 
-        $job()->handle();
-        $job()->handle();
+        $job()->handle(app(\App\Services\Notifications\PlatformInbox::class));
+        $job()->handle(app(\App\Services\Notifications\PlatformInbox::class));
 
         $this->assertSame(1, PlatformNotification::where('user_id', $user->id)->count());
     }

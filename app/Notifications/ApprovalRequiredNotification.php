@@ -22,7 +22,8 @@ class ApprovalRequiredNotification extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        return ['mail', 'database'];
+        // The bell item is written by SendApprovalNotification, which also de-duplicates it; this sends the email.
+        return ['mail'];
     }
 
     public function toMail(object $notifiable): ApprovalRequestedEmail

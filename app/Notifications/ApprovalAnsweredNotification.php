@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\AgentApproval;
+use App\Notifications\Channels\PlatformChannel;
 use Illuminate\Notifications\Notification;
 
 /** Tells the person who deployed an agent how an approval was answered. */
@@ -13,18 +14,21 @@ class ApprovalAnsweredNotification extends Notification
     /** @return list<string> */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return [PlatformChannel::class];
     }
 
-    /** @return array<string, mixed> */
-    public function toArray(object $notifiable): array
+    public function toPlatform(object $notifiable): PlatformMessage
     {
-        return [
-            'type' => 'approval_answered',
-            'approval_id' => $this->approval->id,
-            'title' => $this->approval->title,
-            'answer' => $this->approval->status,
-            'url' => route('governance.approvals', ['approval' => $this->approval->uuid]),
-        ];
+        $answer = str_replace('_', ' ', (string) $this->approval->status);
+
+        return new PlatformMessage(
+            organizationId: (int) $this->approval->organization_id,
+            type: 'approval_answered',
+            title: "Approval {$answer}: {$this->approval->title}",
+            body: "Someone answered an approval your agent asked for. The answer was: {$answer}.",
+            actionUrl: route('governance.approvals', ['approval' => $this->approval->uuid], false),
+            actionLabel: 'See the approval',
+            data: ['approval_id' => $this->approval->id, 'answer' => $this->approval->status],
+        );
     }
 }
