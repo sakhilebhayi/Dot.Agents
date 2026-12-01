@@ -1,10 +1,19 @@
 name: Server Logs
 
-# Read-only: tail the newest Laravel log so failures are diagnosable without
+# Read-only: summarise the Laravel logs so failures are diagnosable without
 # shell access. Fixed command on purpose -- this workflow must never become a
 # general remote shell.
+#
+# This repository is PUBLIC, and so are its Actions logs. Log lines can hold
+# personal data, agent prompts, tokens or links from mail written to the log,
+# so nothing here prints a log line. It prints file names, sizes and times,
+# counts by level for the last day, and the exception class names seen, which
+# is enough to know where to look; the lines themselves are read on the host.
 on:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   logs:
@@ -45,7 +54,7 @@ jobs:
           echo "APP_PATH=$APP" >> "$GITHUB_ENV"
           echo "App directory: ${APP#/home/}"
 
-      - name: Tail log
+      - name: Summarise logs (no log lines are printed)
         run: |
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
               "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" \
@@ -58,6 +67,15 @@ jobs:
             echo "No log files in storage/logs."
             exit 0
           fi
-          echo "== $latest (last 120 lines)"
-          tail -120 "$latest"
+          echo "== Log files (newest first)"
+          ls -1t storage/logs/*.log | head -8 | while IFS= read -r f; do
+            printf '   %-48s %10s bytes  modified %s\n' "$f" "$(wc -c < "$f" | tr -d ' ')" "$(date -u -r "$f" +%Y-%m-%dT%H:%MZ)"
+          done
+          TODAY="$(date -u +%Y-%m-%d)"; YESTERDAY="$(date -u -d yesterday +%Y-%m-%d 2>/dev/null || echo none)"
+          echo "== $latest: entries by level, today and yesterday (UTC)"
+          grep -hE "^\[($TODAY|$YESTERDAY)" "$latest" | grep -oE '\] [a-z]+\.(EMERGENCY|ALERT|CRITICAL|ERROR|WARNING|NOTICE|INFO|DEBUG)' | awk '{print $2}' | sort | uniq -c | sort -rn || echo "   none"
+          echo "== Exception classes in the last 2,000 lines (names only)"
+          tail -2000 "$latest" | grep -oE '[A-Z][A-Za-z0-9_]*(\\[A-Z][A-Za-z0-9_]*)*(Exception|Error)' | sort | uniq -c | sort -rn | head -15 || echo "   none"
+          echo "== Time of the newest ERROR or worse"
+          grep -hE '\] [a-z]+\.(EMERGENCY|ALERT|CRITICAL|ERROR)' "$latest" | tail -1 | grep -oE '^\[[^]]+\]' || echo "   none"
           LOGS

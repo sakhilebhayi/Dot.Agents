@@ -18,16 +18,20 @@ name: Deploy to Production
 #   deploy  Every release after that: needs the checkout on this pipeline.
 #
 # What a run does, in order:
-#   1. CI gate (ci.yml): tests, Pint, frontend build + Vite manifest check.
+#   0. Refuses any ref but main, and records the commit being released.
+#   1. CI gate (test.yml): PHPUnit on SQLite and Postgres, Pint, frontend build.
 #   2. Builds the frontend on the runner (the host has no Node) and syncs it to
 #      public/build.incoming on the host.
-#   3. On the host: rollback copy, maintenance mode, code to origin/main,
+#   3. On the host: checks origin/main is still the commit CI tested (else stops
+#      with nothing changed), rollback copy of code and files, maintenance mode,
+#      a consistent SQLite snapshot with an integrity check (else back up on the
+#      old release), code to origin/main,
 #      composer install, production invariants (APP_DEBUG forced false; a
 #      warning, not a change, for APP_ENV=local or an http APP_URL), swap in the
 #      new public/build, keep the docroot's build/ in step, migrations, caches,
 #      back up.
-#   4. Installs the cron lines (2: schedule:run, queue:work) through the shared crontab block, with its
-#      lock and verified read-back. First run: the account total grows by 2.
+#   4. Installs the cron lines (3: schedule:run, queue:work, and the agent-steps worker) through the shared
+#      crontab block, with its lock and verified read-back.
 #   5. Smoke check from the runner, like a browser: / and /login answer 200,
 #      the built CSS answers 200, /up and /ready answer 200, and a harmless POST /up (a
 #      405) does not return a debug page.
@@ -78,6 +82,13 @@ jobs:
             deploy|adopt) ;;
             *) echo '::error::Confirmation input must be exactly "deploy" or "adopt" -- aborting.'; exit 1 ;;
           esac
+          # Only main is released, and only the commit the CI gate below tests: the host later checks that origin/main
+          # is still this commit before it changes anything (a merge during the run stops the release, not ships it).
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Run this workflow from main (it was dispatched from $GITHUB_REF) -- aborting."; exit 1
+          fi
+          echo "== Release candidate: $GITHUB_SHA"
+
           echo "mode=$CONFIRM" >> "$GITHUB_OUTPUT"
           # A normal release always migrates; the takeover only on request.
           if [ "$CONFIRM" = "deploy" ] || [ "$MIGRATE_INPUT" = "migrate" ]; then
@@ -160,6 +171,7 @@ jobs:
               MODE="${{ needs.confirm.outputs.mode }}" \
               MIGRATE="${{ needs.confirm.outputs.migrate }}" \
               REPO_URL="$REPO_URL" \
+              EXPECTED_SHA="${{ github.sha }}" \
               'bash -s' <<'DEPLOY'
           set -euo pipefail
           cd "$DEPLOY_PATH"
@@ -173,10 +185,52 @@ jobs:
 
           # ---- rollback copy, outside every web root; the newest three are kept
           BACKUP="$HOME/dot-agents-$MODE-$STAMP.tgz"
-          tar czf "$BACKUP" --exclude=./vendor --exclude=./node_modules --exclude=./storage/logs --exclude=./public/build --exclude=./public/build.incoming .
+          # The live SQLite file is NOT in this tar: copying it while workers write can tear it. It gets its own
+          # consistent snapshot below, taken inside maintenance mode with SQLite's online backup API and checked.
+          tar czf "$BACKUP" --exclude=./vendor --exclude=./node_modules --exclude=./storage/logs --exclude=./storage/backups --exclude=./public/build --exclude=./public/build.incoming --exclude='./database/*.sqlite' --exclude='./database/*.sqlite-*' .
           chmod 600 "$BACKUP"
           ls -1t "$HOME"/dot-agents-*.tgz | tail -n +4 | xargs -r rm -f
-          echo "== Rollback copy: $BACKUP ($(du -h "$BACKUP" | cut -f1))  [restore: stop writes, tar xzf it over $DEPLOY_PATH]"
+          echo "== Rollback copy (code and files): $BACKUP ($(du -h "$BACKUP" | cut -f1))  [restore: stop writes, tar xzf it over $DEPLOY_PATH]"
+
+          # ---- consistent database snapshot, inside maintenance mode, before any code or schema change
+          # Works on the OLD release (plain PHP, no app code), so it runs before `git reset`. A snapshot that fails or
+          # does not pass `PRAGMA integrity_check` stops the release and brings the site back up on the old code.
+          DB_SNAPSHOT=""
+          snapshot_database() {
+            if ! grep -qE '^DB_CONNECTION=("?)sqlite' .env; then echo "== Database snapshot: skipped (not SQLite)"; return 0; fi
+            local f; f="$(grep -E '^DB_DATABASE=' .env | tail -1 | cut -d= -f2- | tr -d "\"' ")"
+            [ -n "$f" ] || f="database/database.sqlite"
+            case "$f" in /*) ;; *) f="$DEPLOY_PATH/$f" ;; esac
+            [ -f "$f" ] || { echo "::error::DB_CONNECTION=sqlite but $f does not exist"; return 1; }
+            mkdir -p "$HOME/dot-agents-db-snapshots" && chmod 700 "$HOME/dot-agents-db-snapshots"
+            DB_SNAPSHOT="$HOME/dot-agents-db-snapshots/pre-$MODE-$STAMP.sqlite"
+            SRC="$f" DST="$DB_SNAPSHOT" $PHP -r '
+              $from = new SQLite3(getenv("SRC"), SQLITE3_OPEN_READONLY); $from->busyTimeout(15000);
+              $to = new SQLite3(getenv("DST"));
+              if (! $from->backup($to)) { fwrite(STDERR, "backup API failed\n"); exit(1); }
+              $ok = $to->querySingle("PRAGMA integrity_check"); $to->close(); $from->close();
+              if ($ok !== "ok") { fwrite(STDERR, "integrity_check: $ok\n"); exit(1); }'
+            chmod 600 "$DB_SNAPSHOT"
+            ls -1t "$HOME"/dot-agents-db-snapshots/pre-*.sqlite | tail -n +6 | xargs -r rm -f
+            echo "== Database snapshot: $DB_SNAPSHOT ($(du -h "$DB_SNAPSHOT" | cut -f1), integrity ok)  [restore: artisan down, copy it over $f, artisan up]"
+          }
+          snapshot_or_abort() {
+            if ! snapshot_database; then
+              $PHP artisan up || true
+              echo "::error::The database snapshot failed; nothing was changed and the site is back up on the previous release."
+              exit 1
+            fi
+          }
+
+          # The release must be the commit CI tested. Checked after every fetch and before anything changes.
+          check_release_sha() {
+            local got; got="$(git rev-parse origin/main)"
+            if [ "$got" != "$EXPECTED_SHA" ]; then
+              $PHP artisan up >/dev/null 2>&1 || true
+              echo "::error::origin/main is $got but CI tested $EXPECTED_SHA (main moved during the run). Nothing was changed; run the workflow again."
+              exit 1
+            fi
+          }
 
           # ---- application-folder guard
           # The application folder (the one that holds artisan, .env, database/, storage/, vendor/) sits inside the docroot,
@@ -242,10 +296,12 @@ jobs:
             if [ "$MODE" != "adopt" ]; then
               echo "::error::$DEPLOY_PATH is not a git checkout yet. Run drift.yml, read it, then run this workflow once with confirm=adopt."; exit 1
             fi
-            $PHP artisan down --retry=30 || true
             git init -q
             git remote add origin "$REPO_URL"
             git fetch -q origin main
+            check_release_sha
+            $PHP artisan down --retry=30 || true
+            snapshot_or_abort
             git reset -q origin/main
             echo "== Tracked files that differ on the host (replaced by main; copies are in the rollback tar):"
             git status --short | grep -v '^??' || echo "   (none)"
@@ -267,7 +323,9 @@ jobs:
               git status --short | grep -v '^??' | head -40 || echo "   (none)"
             fi
             git fetch -q origin main
+            check_release_sha
             $PHP artisan down --retry=30 || true
+            snapshot_or_abort
             git reset --hard origin/main
             git checkout -q -B main origin/main
           fi

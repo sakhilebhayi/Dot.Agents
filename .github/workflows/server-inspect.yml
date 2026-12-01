@@ -8,18 +8,25 @@ name: Server Inspect
 #
 # Fixed commands only -- this workflow must never become a general remote
 # shell. It changes nothing on the host. It prints:
-#   - top-level home entries and any directory named like "agents";
+#   - any directory named like "agents";
 #   - for each Laravel app found there: git branch/commit/dirty state, the
-#     remote URL with any embedded credentials masked, and the NAMES of
-#     .env keys, with VALUES shown only for a short allow-list of driver
-#     settings (never keys, tokens or passwords);
+#     remote URL with any embedded credentials masked, and VALUES only for a
+#     short allow-list of driver settings (never keys, tokens or passwords);
 #   - PHP version and the extensions that decide the architecture;
-#   - running queue/horizon/reverb processes, and cron lines naming agents.
+#   - counts of running queue/horizon/reverb processes, and the schedule and
+#     command name of cron lines naming agents.
+#
+# This repository is PUBLIC, and so are its Actions logs: the output is kept to
+# facts about the layout. No home-folder listing, no .env key names, no process
+# arguments (a command line can carry a token), no key files.
 #
 # Secrets needed (repository secrets): DEPLOY_HOST, DEPLOY_USER,
 # DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS. No DEPLOY_PATH: finding it is the point.
 on:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   inspect:
@@ -41,9 +48,6 @@ jobs:
               "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" \
               'bash -s' <<'INSPECT'
           set -uo pipefail
-
-          echo "== home entries (top level)"
-          ls -1 "$HOME" | head -60
 
           echo "== directories named like agents"
           ls -1d "$HOME"/*agents* "$HOME"/public_html/*agents* 2>/dev/null || echo "none found"
@@ -72,9 +76,6 @@ jobs:
             if [ -f "$APP/.env" ]; then
               echo "-- .env driver settings (allow-listed values only):"
               grep -E '^(APP_ENV|APP_DEBUG|APP_URL|DB_CONNECTION|QUEUE_CONNECTION|CACHE_STORE|CACHE_DRIVER|SESSION_DRIVER|BROADCAST_CONNECTION|BROADCAST_DRIVER|MAIL_MAILER|FILESYSTEM_DISK|SCOUT_DRIVER|LOG_CHANNEL)=' "$APP/.env" || echo "(none of the allow-listed keys are set)"
-              echo "-- .env key NAMES only (no values):"
-              grep -E '^[A-Za-z_][A-Za-z0-9_]*=' "$APP/.env" | cut -d= -f1 | tr '\n' ' ' | fold -s -w 110
-              echo
             else
               echo "-- no .env file in $APP"
             fi
@@ -93,13 +94,13 @@ jobs:
           echo "== composer"
           command -v composer && composer --version 2>/dev/null | head -1 || ls "$HOME"/composer.phar 2>/dev/null || echo "no composer found"
 
-          echo "== running artisan/horizon/reverb/redis processes for this account (commands only)"
-          ps -u "$(id -un)" -o pid=,etime=,args= 2>/dev/null | grep -E 'artisan|horizon|reverb|redis-server|supervisord' | grep -v grep | cut -c1-140 | head -12 || true
+          echo "== running artisan/horizon/reverb/redis processes for this account (counts only)"
+          for P in 'artisan queue:work' 'artisan schedule' horizon reverb redis-server supervisord; do
+            printf '   %-22s %s\n' "$P" "$(ps -u "$(id -un)" -o args= 2>/dev/null | grep -F -- "$P" | grep -vc grep)"
+          done
           echo "(empty list = none running right now)"
 
-          echo "== cron lines that mention agents"
-          crontab -l 2>/dev/null | grep -i agents | cut -c1-200 || echo "none"
+          echo "== cron lines that mention agents (schedule and command name only)"
+          crontab -l 2>/dev/null | grep -i agents | grep -v '^#' | awk '{c=""; for(i=6;i<=NF;i++) if ($i ~ /artisan/) {c=$(i+1)" "$(i+2); break} print "   "$1" "$2" "$3" "$4" "$5"  artisan "c}' || echo "none"
 
-          echo "== server github access (public key fingerprints only)"
-          ls -1 "$HOME"/.ssh/*.pub 2>/dev/null || echo "no pub keys"
           INSPECT
