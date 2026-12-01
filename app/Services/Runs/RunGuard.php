@@ -4,6 +4,7 @@ namespace App\Services\Runs;
 
 use App\Models\AgentRun;
 use App\Models\AgentRunStep;
+use App\Services\Insights\BudgetWatch;
 
 /**
  * Checked before every step, against the database, not against what the run remembers. A paused agent, a suspended
@@ -13,6 +14,8 @@ use App\Models\AgentRunStep;
  */
 class RunGuard
 {
+    public function __construct(private readonly BudgetWatch $budget) {}
+
     /** @return array{status: string, code: string, message: string}|null */
     public function check(AgentRun $run): ?array
     {
@@ -32,6 +35,12 @@ class RunGuard
 
         if (! $run->is_test && $deployment->status !== 'active') {
             return $this->stop(AgentRun::STOPPED, 'agent_stopped', "{$deployment->name} was {$deployment->status} while this was running.");
+        }
+
+        // The business's own monthly budget, not only at the start: a long run, a delegate or a run resumed after an
+        // approval stops here once the month's spending reaches it.
+        if ($this->budget->hasRunOut($run->organization_id)) {
+            return $this->stop(AgentRun::STOPPED, 'business_budget', 'Stopped because this business has reached the monthly budget it set for agents.');
         }
 
         return $this->overBudget($run);

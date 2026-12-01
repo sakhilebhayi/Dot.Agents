@@ -373,12 +373,6 @@ parameters:
 			path: app/Livewire/Agents/AgentChat.php
 
 		-
-			message: '#^Access to an undefined property App\\Livewire\\Agents\\AgentChat\:\:\$session\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/Agents/AgentChat.php
-
-		-
 			message: '#^Access to an undefined property App\\Livewire\\Agents\\DeploymentManager\:\:\$deployments\.$#'
 			identifier: property.notFound
 			count: 1

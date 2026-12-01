@@ -17,8 +17,11 @@ class WorkflowExecution extends Model
         'uuid', 'workflow_id', 'organization_id', 'triggered_by', 'status',
         'input_data', 'output_data', 'step_results', 'error_message',
         'current_step', 'total_steps', 'total_cost', 'started_at', 'completed_at',
-        'graph', 'is_test', 'idempotency_key', 'advancing_until',
+        'graph', 'is_test', 'idempotency_key', 'advancing_until', 'taint', 'origin',
     ];
+
+    /** Started by a business event. Such work never raises another event: see BusinessEvents. */
+    public const ORIGIN_EVENT = 'event';
 
     public const OPEN = ['pending', 'running', 'waiting_approval'];
 
@@ -29,6 +32,7 @@ class WorkflowExecution extends Model
         'total_cost' => 'decimal:4',
         'started_at' => 'datetime',
         'completed_at' => 'datetime',
+        'taint' => 'integer',
     ];
 
     protected static function boot(): void

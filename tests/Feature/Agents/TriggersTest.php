@@ -210,6 +210,24 @@ class TriggersTest extends TestCase
         $this->assertSame(1, AgentRun::count());
     }
 
+    public function test_the_idempotency_key_is_covered_by_the_signature(): void
+    {
+        $this->model->say('Handled.');
+        $saved = $this->trigger('webhook', []);
+        $stamp = (string) now()->timestamp;
+        $signed = fn (string $key) => ['X-Dot-Timestamp' => $stamp, 'X-Dot-Signature' => 'sha256='.hash_hmac('sha256', "{$stamp}.{$key}.same", $saved['secret']), 'Idempotency-Key' => $key];
+        $send = fn (array $headers) => $this->call('POST', route('api.hooks', $saved['trigger']->uuid), [], [], [], $this->transformHeadersToServerVars($headers), 'same');
+
+        $send($signed('delivery-1'))->assertStatus(202);
+
+        // A replay under a fresh key, carrying the signature of the first delivery, is refused.
+        $send(['Idempotency-Key' => 'delivery-2'] + $signed('delivery-1'))->assertStatus(401);
+        // So is a key added to a delivery signed without one.
+        $this->hook($saved, 'same', headers: ['Idempotency-Key' => 'delivery-3'])->assertStatus(401);
+
+        $this->assertSame(1, AgentRun::count());
+    }
+
     public function test_a_paused_or_oversized_webhook_is_refused(): void
     {
         $saved = $this->trigger('webhook', []);

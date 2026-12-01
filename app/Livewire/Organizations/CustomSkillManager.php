@@ -7,6 +7,7 @@ use App\DTOs\Skills\CreateCustomSkillData;
 use App\Livewire\Concerns\ResolvesCurrentOrganization;
 use App\Models\AgentSkill;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -44,13 +45,19 @@ class CustomSkillManager extends Component
     {
         $this->validate();
 
-        app(CreateCustomSkillAction::class)->execute(new CreateCustomSkillData(
-            organizationId: $this->requireCurrentOrganizationId(),
-            name: $this->name,
-            description: $this->description,
-            webhookUrl: $this->webhookUrl,
-            webhookTimeoutSeconds: $this->webhookTimeoutSeconds ?: 15,
-        ));
+        try {
+            app(CreateCustomSkillAction::class)->execute(new CreateCustomSkillData(
+                organizationId: $this->requireCurrentOrganizationId(),
+                name: $this->name,
+                description: $this->description,
+                webhookUrl: $this->webhookUrl,
+                webhookTimeoutSeconds: $this->webhookTimeoutSeconds ?: 15,
+            ));
+        } catch (ValidationException $e) {
+            $this->addError('webhookUrl', (string) ($e->validator->errors()->first('webhook_url') ?: $e->getMessage()));
+
+            return;
+        }
 
         $this->reset(['name', 'description', 'webhookUrl']);
         $this->webhookTimeoutSeconds = 15;

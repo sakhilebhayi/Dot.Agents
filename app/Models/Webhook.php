@@ -65,7 +65,7 @@ class Webhook extends Model
 
     /**
      * Generate the HMAC-SHA256 signature for a payload.
-     * Used by WebhookService to sign outgoing requests.
+     * For signing an outgoing delivery (nothing in the platform sends one today).
      */
     public function sign(string $payload): string
     {

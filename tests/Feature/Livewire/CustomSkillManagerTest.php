@@ -6,6 +6,7 @@ use App\Livewire\Organizations\CustomSkillManager;
 use App\Models\AgentSkill;
 use App\Models\Organization;
 use App\Models\User;
+use App\Services\Http\UrlGuard;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -26,6 +27,7 @@ class CustomSkillManagerTest extends TestCase
         $this->admin = User::factory()->create();
         $this->organization->users()->attach($this->admin->id, ['role' => 'admin', 'is_primary' => true, 'joined_at' => now()]);
         session(['current_organization_id' => $this->organization->id]);
+        $this->app->instance(UrlGuard::class, new UrlGuard(fn (string $host) => ['93.184.216.34']));
     }
 
     public function test_org_admin_can_create_a_custom_skill(): void
@@ -51,6 +53,18 @@ class CustomSkillManagerTest extends TestCase
             ->set('webhookUrl', 'not-a-url')
             ->call('create')
             ->assertHasErrors(['webhookUrl' => 'url']);
+    }
+
+    public function test_a_webhook_on_the_servers_own_network_is_refused(): void
+    {
+        Livewire::actingAs($this->admin)
+            ->test(CustomSkillManager::class)
+            ->set('name', 'Metadata Probe')
+            ->set('webhookUrl', 'http://169.254.169.254/latest/meta-data/')
+            ->call('create')
+            ->assertHasErrors(['webhookUrl']);
+
+        $this->assertDatabaseMissing('agent_skills', ['name' => 'Metadata Probe']);
     }
 
     public function test_only_sees_its_own_organizations_custom_skills(): void

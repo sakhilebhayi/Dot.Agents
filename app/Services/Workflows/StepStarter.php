@@ -43,7 +43,9 @@ class StepStarter
                 initiatedBy: $execution->triggered_by,
                 workflowExecutionId: $execution->id,
                 isTest: $execution->is_test,
-                taint: collect($parents)->reduce(fn (int $taint, WorkflowStep $parent) => $taint | (int) $parent->run?->taint, 0),
+                // What the workflow was started with (a webhook body, an API caller's words) and what every step before
+                // this one saw: taint only ever grows down the graph.
+                taint: collect($parents)->reduce(fn (int $taint, WorkflowStep $parent) => $taint | (int) $parent->run?->taint, (int) $execution->taint),
                 directCall: $node['kind'] === 'tool' ? $this->call($node, $parents) : null,
             ));
         } catch (RunRefused $e) {

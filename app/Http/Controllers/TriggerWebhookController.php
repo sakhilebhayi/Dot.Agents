@@ -36,15 +36,24 @@ class TriggerWebhookController extends Controller
         return response()->json(['accepted' => true, 'id' => $work->uuid, 'type' => $work instanceof AgentRun ? 'run' : 'workflow'], 202);
     }
 
+    /**
+     * The signature covers `timestamp.body`, or `timestamp.idempotency_key.body` when an Idempotency-Key is sent. The
+     * key decides whether a delivery is new, so a key outside the signature would let anyone who saw one delivery
+     * replay it under fresh keys within the five minutes. Without a key the body's own hash is the key, which the
+     * signature already covers.
+     */
     private function signed(Request $request, string $secret): bool
     {
         $stamp = (string) $request->header('X-Dot-Timestamp');
         $signature = (string) $request->header('X-Dot-Signature');
+        $key = $request->header('Idempotency-Key');
 
         if (! ctype_digit($stamp) || abs(now()->timestamp - (int) $stamp) > self::MAX_AGE_SECONDS) {
             return false;
         }
 
-        return hash_equals('sha256='.hash_hmac('sha256', $stamp.'.'.$request->getContent(), $secret), $signature);
+        $signed = $key === null || $key === '' ? $stamp.'.'.$request->getContent() : $stamp.'.'.$key.'.'.$request->getContent();
+
+        return hash_equals('sha256='.hash_hmac('sha256', $signed, $secret), $signature);
     }
 }

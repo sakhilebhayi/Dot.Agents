@@ -8,10 +8,13 @@ use App\Models\AgentWorkflow;
 use App\Models\WorkflowExecution;
 use App\Models\WorkflowStep;
 use App\Services\Governance\AuditService;
+use App\Services\Insights\BudgetWatch;
+use App\Support\RunTaint;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Moves an execution along. Nothing is held in memory: every pass reads the steps, starts whatever is ready, and stops.
@@ -21,12 +24,18 @@ class WorkflowConductor
 {
     private const PER_MINUTE = 30;
 
-    public function __construct(private readonly StepStarter $starter, private readonly WorkflowSettlement $settlement, private readonly AuditService $audit) {}
+    public function __construct(private readonly StepStarter $starter, private readonly WorkflowSettlement $settlement, private readonly AuditService $audit, private readonly BudgetWatch $budget) {}
 
-    public function start(AgentWorkflow $workflow, string $request, ?int $by, bool $isTest = false, ?string $idempotencyKey = null): WorkflowExecution
+    /** @param  string  $origin  manual, api, or the trigger kind that started it (see StartWorkflowData). */
+    public function start(AgentWorkflow $workflow, string $request, ?int $by, bool $isTest = false, ?string $idempotencyKey = null, string $origin = 'manual'): WorkflowExecution
     {
         if ($idempotencyKey !== null && ($existing = $this->existing($workflow, $idempotencyKey))) {
             return $existing;
+        }
+
+        // The same monthly budget StartRunAction holds a single run to. Each step is checked again when it starts.
+        if ($this->budget->hasRunOut($workflow->organization_id)) {
+            throw ValidationException::withMessages(['workflow' => 'This business has reached the monthly budget it set for agents.']);
         }
 
         abort_if(RateLimiter::tooManyAttempts("workflow-runs:{$workflow->organization_id}", self::PER_MINUTE), 429, 'Too many workflow runs at once.');
@@ -47,6 +56,8 @@ class WorkflowConductor
                 'total_steps' => count($graph->nodes),
                 'is_test' => $isTest,
                 'idempotency_key' => $idempotencyKey,
+                'origin' => $origin,
+                'taint' => RunTaint::forWorkflowOrigin($origin),
                 'started_at' => now(),
             ]);
         } catch (UniqueConstraintViolationException) {
