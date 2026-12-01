@@ -40,6 +40,16 @@ class EnginePausedNoticesTest extends TestCase
         Livewire::test(RunCentre::class)->call('setTab', 'scheduled')->assertDontSee('Scheduled triggers are paused on this server');
     }
 
+    public function test_the_running_tab_says_how_stuck_runs_are_recovered_while_the_sweep_is_paused(): void
+    {
+        config(['dot_cron.essential_only' => true, 'dot_cron.engine_enabled' => false]);
+        Livewire::test(RunCentre::class)->call('setTab', 'running')->assertSee('still picked up again by the queue heartbeat');
+        Livewire::test(RunCentre::class)->call('setTab', 'failed')->assertDontSee('still picked up again by the queue heartbeat');
+
+        config(['dot_cron.engine_enabled' => true]);
+        Livewire::test(RunCentre::class)->call('setTab', 'running')->assertDontSee('still picked up again by the queue heartbeat');
+    }
+
     public function test_the_approval_email_promises_automatic_rejection_only_while_expiry_runs(): void
     {
         $this->organization->forceFill(['timezone' => 'Africa/Johannesburg'])->save();
