@@ -29,6 +29,16 @@ class SocialWebhookControllerTest extends TestCase
         ]);
     }
 
+    public function test_a_platform_without_inbound_ingestion_is_refused_not_acknowledged(): void
+    {
+        Queue::fake();
+
+        $this->postJson('/social/webhooks/instagram', ['entry' => [['id' => 'x']]])
+            ->assertNotFound();
+
+        Queue::assertNothingPushed();
+    }
+
     public function test_verification_challenge_succeeds_with_correct_token(): void
     {
         $response = $this->get('/social/webhooks/facebook?hub.mode=subscribe&hub.verify_token='.self::VERIFY_TOKEN.'&hub.challenge=1234567890');

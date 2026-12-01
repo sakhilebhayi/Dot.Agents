@@ -185,13 +185,17 @@ paths:
         '200': { description: Changed. }
   /v1/deployments/{deployment}/skills/{skill}/execute:
     post:
-      summary: Run a custom tool directly
+      summary: Run a legacy skill directly (heuristic, no model)
+      description: >-
+        Legacy skills answer from templates and deterministic heuristics; no language model is called. Every
+        response carries `"engine": "heuristic"` beside `data`. To have a model do the work, start a run
+        (`POST /v1/deployments/{deployment}/runs`) instead.
       parameters:
         - { $ref: '#/components/parameters/deployment' }
         - { $ref: '#/components/parameters/skill' }
       responses:
-        '200': { description: Finished. }
-        '202': { description: Waiting for approval. }
+        '201': { description: 'Finished. Body: { data, engine: "heuristic" }.' }
+        '202': { description: 'Waiting for approval. Body: { data, engine: "heuristic" }.' }
   /v1/deployments/{deployment}/skill-scores:
     get:
       summary: Results of custom tools on an agent

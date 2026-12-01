@@ -35,16 +35,19 @@ class AgentVersion extends Model
         'deprecated_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Agent, $this> */
     public function agent(): BelongsTo
     {
         return $this->belongsTo(Agent::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** @return HasMany<AgentDeployment, $this> */
     public function deployments(): HasMany
     {
         return $this->hasMany(AgentDeployment::class);

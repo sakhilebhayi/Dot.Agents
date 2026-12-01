@@ -36,12 +36,14 @@ class SocialWebhookController extends Controller
 
     public function receive(Request $request, string $platform, ReceiveFacebookWebhookAction $action): Response
     {
+        // Only Facebook has inbound ingestion. Anything else is told so (404) rather than acknowledged with a 200 and
+        // silently dropped, so a sender does not believe its events were delivered.
         if ($platform !== 'facebook') {
-            Log::info('SocialWebhookController: inbound ingestion not implemented for platform', [
+            Log::info('SocialWebhookController: webhook for a platform without inbound ingestion refused', [
                 'platform' => $platform,
             ]);
 
-            return response('EVENT_RECEIVED', 200);
+            return response('Unsupported platform', 404);
         }
 
         if (! $action->hasValidSignature($request)) {

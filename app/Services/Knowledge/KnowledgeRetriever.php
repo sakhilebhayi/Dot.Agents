@@ -37,14 +37,21 @@ class KnowledgeRetriever
             return collect();
         }
 
+        // Terms are letters and digits only (Terms::of), so they carry no LIKE wildcards.
+        $patterns = array_map(fn (string $term) => "%{$term}%", $terms);
+
+        // The cap keeps ranking cheap, so which passages reach it matters: those that share the most question words
+        // first, then the newest, instead of whichever were inserted first. Plain CASE/LIKE works on SQLite and Postgres.
         $candidates = KnowledgeChunk::with('article')
             ->where('organization_id', $organizationId)->whereIn('knowledge_base_id', $bases)
             ->whereHas('article', fn ($query) => $query->where('is_published', true))
-            ->where(function ($query) use ($terms) {
-                foreach ($terms as $term) {
-                    $query->orWhere('search_text', 'like', "%{$term}%");
+            ->where(function ($query) use ($patterns) {
+                foreach ($patterns as $pattern) {
+                    $query->orWhere('search_text', 'like', $pattern);
                 }
             })
+            ->orderByRaw('('.implode(' + ', array_fill(0, count($patterns), 'CASE WHEN search_text LIKE ? THEN 1 ELSE 0 END')).') DESC', $patterns)
+            ->orderByDesc('id')
             ->limit(self::CANDIDATES)->get();
 
         return $this->ranked($candidates, $terms)->take($limit)->values();

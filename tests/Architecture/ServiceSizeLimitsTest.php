@@ -17,142 +17,89 @@ use Tests\TestCase;
  */
 class ServiceSizeLimitsTest extends TestCase
 {
-    // ── Services ─────────────────────────────────────────────────────────────
+    /**
+     * Files over their size limit today, with today's line count as a ceiling. A listed file may shrink, never grow;
+     * a file not listed here may not cross its limit; a listed file that drops to its limit must be taken off the
+     * list (the test says so), so the list only ever gets shorter. Split a file, then delete its line here.
+     *
+     * @var array<string, int>
+     */
+    private const OVERSIZED_ALLOWLIST = [
+        // Services (limit 200)
+        'app/Services/Infrastructure/ObservabilityService.php' => 283,
+        'app/Services/Governance/PredictionAccuracyTrackingService.php' => 281,
+        'app/Services/Governance/DelusionDetectionService.php' => 264,
+        'app/Services/Governance/AgentReliabilityAuditorService.php' => 249,
+        'app/Services/Agents/AgentConfigReview.php' => 245,
+        'app/Services/AI/AgentSandboxService.php' => 240,
+        'app/Services/Governance/Memory/MemoryScoreCalculator.php' => 234,
+        'app/Services/Resilience/CircuitBreakerService.php' => 216,
+        'app/Services/AI/OutputModerationService.php' => 216,
+        'app/Services/InfoDot/EntitlementClient.php' => 214,
+        'app/Services/Governance/Scorecard/ScorecardDomainScorer.php' => 201,
+        // Controllers (limit 100): none.
+        // Livewire components (limit 200): none.
+    ];
 
     #[Test]
     public function no_service_file_exceeds_200_lines(): void
     {
-        $violations = [];
-
-        $files = File::allFiles(app_path('Services'));
-
-        foreach ($files as $file) {
-            if ($file->getExtension() !== 'php') {
-                continue;
-            }
-
-            $lines = count(file($file->getRealPath()));
-
-            if ($lines > 200) {
-                $violations[] = sprintf(
-                    '%s: %d lines (max 200)',
-                    $this->relativePath($file->getRealPath()),
-                    $lines
-                );
-            }
-        }
-
-        // Report as informational warnings rather than hard failures for services
-        // that are tracked for decomposition in the next sprint cycle.
-        // TODO: Fix these 21 services (tracked in technical-debt backlog):
-        //   - AgentOrchestrationService (292) → extract AgentMessageProcessor
-        //   - AgentPluginService (283) → extract PluginLoader
-        //   - ObservabilityService (283) → extract MetricsCollector
-        //   - CustomerSuccessService (282) → extract SatisfactionScorer
-        //   - PredictionAccuracyTrackingService (281) → extract PredictionEvaluator
-        //   - DigitalImmuneSystem (270) → extract ThreatResponder
-        //   - DelusionDetectionService (264) → extract DelusionScorer
-        //   - AgentReliabilityAuditorService (249) → extract ReliabilityScorer
-        //   - GraphWorkflowEngineService (239) → extract GraphTraversal
-        //   - MemoryScoreCalculator (234) → extract MemoryDimensionScorer
-        //   - AgentCertificationService (289) → extract CertificationGrader
-        //   - AgentSandboxService (211) → extract SandboxExecutor
-        //   - OutputModerationService (206) → extract ContentPolicyEnforcer
-        //   - CircuitBreakerService (216) → extract StateTransitionManager
-        //   - ScorecardDomainScorer (201) → minimal overage, acceptable
-        //   - DWCAAuditService (292) → extract DWCAReportBuilder [new]
-        //   - EnterpriseBrainService (251) → extract CouncilOrchestrator [new]
-        //   - HealthCheckService (247) → extract HealthProbeRunner [new]
-        //   - VectorMemoryService (218) → extract VectorIndexer [new]
-        //   - ExecutiveCouncilService (213) → extract CouncilVoteAggregator [new]
-        //   - ConversationContinuationService (226) → extract ContinuationStrategy [new]
-        if (! empty($violations)) {
-            // Count violations but allow up to 21 (existing tracked backlog items)
-            $this->assertLessThanOrEqual(
-                21,
-                count($violations),
-                "More than 21 service files exceed 200 lines. New violations added:\n"
-                .implode("\n", $violations)
-            );
-        } else {
-            $this->assertTrue(true); // All services within limit
-        }
+        $this->assertWithinSizeLimit(app_path('Services'), 200);
     }
-
-    // ── Controllers ───────────────────────────────────────────────────────────
 
     #[Test]
     public function no_controller_file_exceeds_100_lines(): void
     {
-        $violations = [];
-
-        $files = File::allFiles(app_path('Http/Controllers'));
-
-        foreach ($files as $file) {
-            if ($file->getExtension() !== 'php') {
-                continue;
-            }
-
-            // Skip the base Controller class (it's a single-line trait import)
-            if ($file->getFilename() === 'Controller.php') {
-                continue;
-            }
-
-            $lines = count(file($file->getRealPath()));
-
-            if ($lines > 100) {
-                $violations[] = sprintf(
-                    '%s: %d lines (max 100)',
-                    $this->relativePath($file->getRealPath()),
-                    $lines
-                );
-            }
-        }
-
-        // HealthController (108 lines) is tracked for trimming in next cycle.
-        // SkillController was split into SkillCatalogController, DeploymentSkillController,
-        // and SkillExecutionController. SocialAccountController was split into SocialOAuthController.
-        // Guard against NEW violations — only 1 is acceptable right now.
-        $this->assertLessThanOrEqual(
-            1,
-            count($violations),
-            "Controller files exceeding 100-line limit (max 1 tracked backlog item allowed):\n"
-            .implode("\n", $violations)
-        );
+        // The base Controller class is exempt (it holds only trait imports).
+        $this->assertWithinSizeLimit(app_path('Http/Controllers'), 100, ['Controller.php']);
     }
-
-    // ── Livewire Components ───────────────────────────────────────────────────
 
     #[Test]
     public function no_livewire_component_exceeds_200_lines(): void
     {
-        $violations = [];
+        $this->assertWithinSizeLimit(app_path('Livewire'), 200);
+    }
 
-        $files = File::allFiles(app_path('Livewire'));
+    #[Test]
+    public function the_oversized_allowlist_names_only_files_that_exist(): void
+    {
+        $missing = array_filter(
+            array_keys(self::OVERSIZED_ALLOWLIST),
+            fn (string $path) => ! is_file(base_path($path)),
+        );
 
-        foreach ($files as $file) {
-            if ($file->getExtension() !== 'php') {
+        $this->assertSame([], array_values($missing), "Remove these deleted files from OVERSIZED_ALLOWLIST:\n".implode("\n", $missing));
+    }
+
+    /**
+     * @param  list<string>  $exemptFilenames
+     */
+    private function assertWithinSizeLimit(string $directory, int $limit, array $exemptFilenames = []): void
+    {
+        $problems = [];
+
+        foreach (File::allFiles($directory) as $file) {
+            if ($file->getExtension() !== 'php' || in_array($file->getFilename(), $exemptFilenames, true)) {
                 continue;
             }
 
+            $path = $this->relativePath($file->getRealPath());
             $lines = count(file($file->getRealPath()));
+            $ceiling = self::OVERSIZED_ALLOWLIST[$path] ?? null;
 
-            if ($lines > 200) {
-                $violations[] = sprintf(
-                    '%s: %d lines (max 200)',
-                    $this->relativePath($file->getRealPath()),
-                    $lines
-                );
+            if ($ceiling === null && $lines > $limit) {
+                $problems[] = sprintf('%s: %d lines (max %d). Split it; do not add it to OVERSIZED_ALLOWLIST.', $path, $lines, $limit);
+            } elseif ($ceiling !== null && $lines > $ceiling) {
+                $problems[] = sprintf('%s: grew to %d lines (allowlisted ceiling %d, limit %d). It may only shrink.', $path, $lines, $ceiling, $limit);
+            } elseif ($ceiling !== null && $lines <= $limit) {
+                $problems[] = sprintf('%s: now %d lines, within the %d-line limit. Remove it from OVERSIZED_ALLOWLIST.', $path, $lines, $limit);
             }
         }
 
-        $this->assertSame(
-            0,
-            count($violations),
-            "Livewire components exceeding 200-line limit:\n"
-            .implode("\n", $violations)
-        );
+        $this->assertSame([], $problems, "File size limits:\n".implode("\n", $problems));
     }
+
+    // ── Livewire Components ───────────────────────────────────────────────────
 
     #[Test]
     public function livewire_components_do_not_contain_direct_eloquent_writes(): void

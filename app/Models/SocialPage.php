@@ -42,26 +42,31 @@ class SocialPage extends Model
         });
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<SocialAccount, $this> */
     public function socialAccount(): BelongsTo
     {
         return $this->belongsTo(SocialAccount::class);
     }
 
+    /** @return HasMany<SocialPost, $this> */
     public function posts(): HasMany
     {
         return $this->hasMany(SocialPost::class);
     }
 
+    /** @return HasMany<SocialConversation, $this> */
     public function conversations(): HasMany
     {
         return $this->hasMany(SocialConversation::class);
     }
 
+    /** @return HasMany<SocialEngagement, $this> */
     public function engagements(): HasMany
     {
         return $this->hasMany(SocialEngagement::class);

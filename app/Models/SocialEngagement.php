@@ -23,16 +23,19 @@ class SocialEngagement extends Model
         'engagement_date' => 'date',
     ];
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<SocialPage, $this> */
     public function socialPage(): BelongsTo
     {
         return $this->belongsTo(SocialPage::class);
     }
 
+    /** @return BelongsTo<SocialPost, $this> */
     public function socialPost(): BelongsTo
     {
         return $this->belongsTo(SocialPost::class);

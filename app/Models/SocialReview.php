@@ -44,21 +44,25 @@ class SocialReview extends Model
         });
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<SocialAccount, $this> */
     public function socialAccount(): BelongsTo
     {
         return $this->belongsTo(SocialAccount::class);
     }
 
+    /** @return BelongsTo<AgentDeployment, $this> */
     public function agentDeployment(): BelongsTo
     {
         return $this->belongsTo(AgentDeployment::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function respondedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'responded_by');

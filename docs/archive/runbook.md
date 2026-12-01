@@ -1,3 +1,5 @@
+> **Superseded** by [docs/operations/runbook.md](../operations/runbook.md). Kept as history: it describes an earlier MySQL/Redis design that is not how the platform runs.
+
 # Deployment Runbook
 
 ## Prerequisites

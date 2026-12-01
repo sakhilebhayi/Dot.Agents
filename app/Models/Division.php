@@ -22,16 +22,19 @@ class Division extends Model
         'metadata' => 'array',
     ];
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function head(): BelongsTo
     {
         return $this->belongsTo(User::class, 'head_user_id');
     }
 
+    /** @return HasMany<Department, $this> */
     public function departments(): HasMany
     {
         return $this->hasMany(Department::class);

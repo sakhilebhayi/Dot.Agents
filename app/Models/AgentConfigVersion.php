@@ -44,6 +44,7 @@ class AgentConfigVersion extends Model
         return $this->belongsTo(AgentDeployment::class, 'agent_deployment_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

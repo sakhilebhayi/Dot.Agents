@@ -43,16 +43,19 @@ class ExecutiveCouncilSession extends Model
         static::creating(fn (self $m) => $m->uuid ??= (string) Str::uuid());
     }
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function triggeredBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'triggered_by');
     }
 
+    /** @return HasMany<ExecutiveRecommendation, $this> */
     public function recommendations(): HasMany
     {
         return $this->hasMany(ExecutiveRecommendation::class, 'session_id');

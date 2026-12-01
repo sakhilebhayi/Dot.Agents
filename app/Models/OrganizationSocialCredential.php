@@ -29,11 +29,13 @@ class OrganizationSocialCredential extends Model
 
     protected $hidden = ['client_id', 'client_secret'];
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function updatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');

@@ -24,16 +24,19 @@ class KnowledgeBase extends Model
         'is_active' => 'boolean',
     ];
 
+    /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
     }
 
+    /** @return HasMany<KnowledgeArticle, $this> */
     public function articles(): HasMany
     {
         return $this->hasMany(KnowledgeArticle::class);
     }
 
+    /** @return HasMany<KnowledgeArticle, $this> */
     public function publishedArticles(): HasMany
     {
         return $this->hasMany(KnowledgeArticle::class)->where('is_published', true);

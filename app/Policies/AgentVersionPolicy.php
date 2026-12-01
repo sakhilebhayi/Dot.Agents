@@ -15,7 +15,7 @@ class AgentVersionPolicy
     public function view(User $user, AgentVersion $version): bool
     {
         return $user->hasRole('platform_admin')
-            || $user->organizations()->whereHas('agents', fn ($q) => $q->where('agents.id', $version->agent_id))->exists();
+            || $user->organizations()->whereHas('agentDeployments', fn ($q) => $q->where('agent_id', $version->agent_id))->exists();
     }
 
     public function create(User $user): bool
