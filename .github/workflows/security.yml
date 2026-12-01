@@ -9,6 +9,9 @@ on:
     # Run every Monday at 08:00 UTC
     - cron: "0 8 * * 1"
 
+permissions:
+  contents: read
+
 jobs:
   composer-audit:
     name: Composer Vulnerability Audit
@@ -72,7 +75,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: OWASP Dependency Check
-        uses: dependency-check/Dependency-Check_Action@main
+        uses: dependency-check/Dependency-Check_Action@1e54355a8b4c8abaa8cc7d0b70aa655a3bb15a6c # main, 2025-12-10
         with:
           project: "Dot.Agents"
           path: "."

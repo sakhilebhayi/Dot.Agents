@@ -43,6 +43,13 @@ Denying a tool or changing an approval rule applies at the next tool call of a r
 
 `agents:backup-database` writes `storage/backups/agents-YYYY-MM-DD.sqlite` with SQLite's online backup and keeps 14 copies. Those copies are on the same host as the live file. **There is no off-host copy yet**, so losing the host loses them. Until there is one, the honest recovery point is the last copy someone took off the host.
 
+While the essential-only cron order is in force the nightly copy does not run. Two copies are still taken:
+
+- **Before every deploy** `deploy.yml` puts the site in maintenance mode and writes `~/dot-agents-db-snapshots/pre-<mode>-<stamp>.sqlite` with SQLite's online backup API, then runs `PRAGMA integrity_check` on it. If either fails the release stops and the site comes back up on the old code. The newest five are kept, outside every web root, mode 600. The rollback tar beside it holds the code and files but no longer the live database file, which a plain copy could tear.
+- **On demand** InfoDot's `backups.yml` (mode=run, then mode=verify) before every EA deploy.
+
+A deploy also refuses to run from any branch but `main`, and stops with nothing changed if `origin/main` moved after the CI gate tested it.
+
 Restore:
 
 1. `php artisan down`
@@ -76,7 +83,7 @@ One `APP_KEY` protects stored instructions, memory, tool secrets and webhook sec
 
 API keys last 90 days and are stored hashed. A trigger's secret is shown once; to replace it, delete the trigger and make a new one.
 
-Remove `.env.bak-secrets` from the host, and treat every rollback tarball as sensitive: each one holds `.env` and the database.
+Remove `.env.bak-secrets` from the host, and treat every rollback tarball and database snapshot as sensitive: the tarball holds `.env`, the snapshot holds the data.
 
 ## Load
 

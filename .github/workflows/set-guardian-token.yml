@@ -16,6 +16,10 @@ concurrency:
   group: agents-production-deploy
   cancel-in-progress: false
 
+
+permissions:
+  contents: read
+
 jobs:
   provision:
     name: Set GUARDIAN_TOKEN on agents.infodot.co.za
@@ -71,12 +75,14 @@ jobs:
           echo "App directory: ${APP#/home/}"
 
       - name: Provision token
+        # The token travels inside the script on stdin, never on the ssh command line, where the host's process list
+        # would show it to anyone on the account.
+        env:
+          GUARDIAN_TOKEN: ${{ secrets.GUARDIAN_TOKEN }}
         run: |
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
-              "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" \
-              DEPLOY_PATH="$APP_PATH" \
-              GUARDIAN_TOKEN="${{ secrets.GUARDIAN_TOKEN }}" \
-              'bash -s' <<'PROVISION'
+          {
+            printf 'GUARDIAN_TOKEN=%q\n' "$GUARDIAN_TOKEN"
+            cat <<'PROVISION'
           set -euo pipefail
           cd "$DEPLOY_PATH"
           PHP=php
@@ -91,6 +97,10 @@ jobs:
           $PHP artisan config:cache
           echo "GUARDIAN_TOKEN provisioned and config cache rebuilt."
           PROVISION
+          } | ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+              "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" \
+              DEPLOY_PATH="$APP_PATH" \
+              'bash -s'
 
       - name: Verify from outside
         env:

@@ -10,6 +10,10 @@ on:
   # the entire deploy.yml file at parse time (zero jobs ever run).
   workflow_call: {}
 
+
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
