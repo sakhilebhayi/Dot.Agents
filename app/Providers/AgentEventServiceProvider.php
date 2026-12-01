@@ -135,8 +135,8 @@ class AgentEventServiceProvider extends ServiceProvider
             LogSkillBlockedEvent::class,
         ],
 
+        // HandleSkillApprovalRequested tells the business's admins; SendApprovalNotification is for AgentApproval only.
         SkillApprovalRequested::class => [
-            SendApprovalNotification::class,
             HandleSkillApprovalRequested::class,
         ],
 
