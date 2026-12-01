@@ -18,6 +18,8 @@ class ApprovalRequiredNotification extends Notification implements ShouldQueue
         private readonly AgentDeployment $deployment,
     ) {
         $this->onQueue('notifications');
+        // Sent only once the change that caused it has committed (not the queue connection's after_commit, which run dispatch relies on).
+        $this->afterCommit();
     }
 
     public function via(object $notifiable): array

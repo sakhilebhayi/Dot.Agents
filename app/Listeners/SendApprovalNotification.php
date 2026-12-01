@@ -17,6 +17,9 @@ class SendApprovalNotification implements ShouldQueue
 
     public string $queue = 'notifications';
 
+    /** Queued only after the transaction that fired the event commits. */
+    public bool $afterCommit = true;
+
     public int $tries = 3;
 
     public function handle(ApprovalRequested $event): void

@@ -11,6 +11,9 @@ class NotifyOnAgentRunContractBreach implements ShouldQueue
 {
     public string $queue = 'notifications';
 
+    /** Queued only after the transaction that fired the event commits. */
+    public bool $afterCommit = true;
+
     public function __construct(private readonly RunAlerts $alerts) {}
 
     public function handle(AgentRunContractBreach $event): void

@@ -33,6 +33,8 @@ class SendPlatformNotification implements ShouldQueue
         public readonly ?string $actionLabel = null
     ) {
         $this->onQueue('notifications');
+        // Sent only once the change that caused it has committed (not the queue connection's after_commit, which run dispatch relies on).
+        $this->afterCommit();
     }
 
     public function handle(PlatformInbox $inbox): void
