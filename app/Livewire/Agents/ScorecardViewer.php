@@ -25,7 +25,7 @@ class ScorecardViewer extends Component
     public function mount(int $deploymentId): void
     {
         $this->deploymentId = $deploymentId;
-        Gate::authorize('view', $this->deployment);
+        Gate::authorize('view', $this->deployment());
     }
 
     #[Computed]
@@ -57,7 +57,8 @@ class ScorecardViewer extends Component
 
     public function recalculate(): void
     {
-        Gate::authorize('update', $this->deployment);
+        $deployment = $this->deployment();
+        Gate::authorize('update', $deployment);
 
         $period = match ($this->period) {
             '7d' => 'weekly',
@@ -65,7 +66,7 @@ class ScorecardViewer extends Component
             default => 'monthly',
         };
 
-        app(ScorecardService::class)->calculatePeriodScorecard($this->deployment, $period);
+        app(ScorecardService::class)->calculatePeriodScorecard($deployment, $period);
 
         // Invalidate caches after recalculation
         Cache::forget($this->cacheKey('deployment'));
