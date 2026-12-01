@@ -16,12 +16,15 @@ class PaymentFailedEmail extends Mailable implements ShouldQueue
 
     public function __construct(
         public readonly Organization $organization,
-    ) {}
+    ) {
+        // Queued only once the transaction that caused it has committed.
+        $this->afterCommit();
+    }
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '[Action Required] Payment Failed — Dot.Agents',
+            subject: 'Payment failed for Dot.Agents',
         );
     }
 
@@ -29,9 +32,10 @@ class PaymentFailedEmail extends Mailable implements ShouldQueue
     {
         return new Content(
             view: 'emails.payment-failed',
+            text: 'emails.text.payment-failed',
             with: [
                 'orgName' => $this->organization->name,
-                'billingUrl' => url('/billing'),
+                'billingUrl' => route('billing.index'),
             ],
         );
     }

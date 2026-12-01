@@ -37,14 +37,14 @@
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
     <tr><td style="padding:0 4px 16px 4px;font-family:{{ $font }};">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-        <td width="10" height="10" style="width:10px;height:10px;background-color:{{ $lamp }};border-radius:5px;font-size:0;line-height:0;">&nbsp;</td>
+        <td width="10" valign="middle" style="width:10px;"><div style="width:10px;height:10px;background-color:{{ $lamp }};border-radius:5px;font-size:0;line-height:0;">&nbsp;</div></td>
         <td style="padding-left:10px;font-family:{{ $font }};font-size:15px;line-height:20px;font-weight:600;color:#17151E;letter-spacing:0.01em;">Dot.Agents</td>
         @if($label)
         <td style="padding-left:12px;font-family:{{ $font }};font-size:13px;line-height:20px;color:#5D5A69;">{{ $label }}</td>
         @endif
       </tr></table>
     </td></tr>
-    <tr><td style="background-color:#FFFFFF;border:1px solid #DEDDE4;border-radius:6px;padding:32px 32px 28px 32px;font-family:{{ $font }};">
+    <tr><td style="background-color:#FFFFFF;border:1px solid #DEDDE4;border-radius:6px;padding:28px 24px 24px 24px;font-family:{{ $font }};">
       <h1 style="margin:0 0 16px 0;font-family:{{ $font }};font-size:22px;line-height:28px;font-weight:600;color:#17151E;">{{ $title }}</h1>
       {{ $slot }}
     </td></tr>

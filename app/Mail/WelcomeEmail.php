@@ -19,12 +19,15 @@ class WelcomeEmail extends Mailable implements ShouldQueue
     public function __construct(
         public readonly User $user,
         public readonly Organization $organization,
-    ) {}
+    ) {
+        // Queued only once the transaction that caused it has committed.
+        $this->afterCommit();
+    }
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Welcome to Dot.Agents — Your AI Workforce is Ready',
+            subject: 'Welcome to Dot.Agents',
         );
     }
 
@@ -32,11 +35,13 @@ class WelcomeEmail extends Mailable implements ShouldQueue
     {
         return new Content(
             view: 'emails.welcome',
+            text: 'emails.text.welcome',
             with: [
                 'userName' => $this->user->name,
                 'orgName' => $this->organization->name,
                 'loginUrl' => CentralSignIn::active() ? CentralSignIn::login() : url('/login'),
-                'docsUrl' => url('/docs'),
+                'firstAgentUrl' => route('agents.create'),
+                'marketplaceUrl' => route('marketplace'),
             ],
         );
     }

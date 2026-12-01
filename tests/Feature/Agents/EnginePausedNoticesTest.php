@@ -46,10 +46,10 @@ class EnginePausedNoticesTest extends TestCase
 
         config(['dot_cron.essential_only' => true, 'dot_cron.engine_enabled' => false]);
         $paused = (new ApprovalRequestedEmail($approval, $deployment))->render();
-        $this->assertStringNotContainsString('automatically rejected', $paused);
-        $this->assertStringContainsString('Please answer by', $paused);
+        $this->assertStringNotContainsString('If nobody answers before it expires', $paused);
+        $this->assertStringContainsString('Answer by', $paused);
 
         config(['dot_cron.engine_enabled' => true]);
-        $this->assertStringContainsString('automatically rejected', (new ApprovalRequestedEmail($approval, $deployment))->render());
+        $this->assertStringContainsString('If nobody answers before it expires', (new ApprovalRequestedEmail($approval, $deployment))->render());
     }
 }
