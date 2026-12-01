@@ -80,7 +80,7 @@ The restore has been tested locally only. Run it once on a copy on the host and 
 
 ## Audit log
 
-Every audit row is sealed into a hash chain within a minute. `php artisan agents:verify-audit` walks the chain and names the first row that does not match. The chain shows that a row was changed or removed. It does not stop someone with write access to the database from doing so, and it does not prove who did. Retention takes the oldest entries once a person approves the purge, so after an approved purge a business's chain may start part way along. Before any purge is approved, a missing first entry is reported.
+Every audit row is sealed into a hash chain by `agents:seal-audit`, which runs every five minutes when scheduled work runs. It is an engine job, so under the essential-only order it is paused unless `DOT_CRON_ENGINE=true`, and rows written meanwhile wait unsealed until it runs (or `php artisan agents:seal-audit` is run by hand). `php artisan agents:verify-audit` walks the chain and names the first row that does not match. The chain shows that a row was changed or removed. It does not stop someone with write access to the database from doing so, and it does not prove who did. Retention takes the oldest entries once a person approves the purge, so after an approved purge a business's chain may start part way along. Before any purge is approved, a missing first entry is reported.
 
 ## Retention
 
@@ -105,4 +105,4 @@ Remove `.env.bak-secrets` from the host, and treat every rollback tarball and da
 
 Measured on a laptop with the scripted model, a throwaway SQLite file and `busy_timeout` of 15 seconds: see the readiness report. A model call happens outside any database transaction, so a slow provider does not hold the write lock.
 
-SQLite stays in its default journal mode. WAL would let readers run during a write, but the deploy's rollback copy and any plain file copy would then miss what sits in the `-wal` file. Writes take the lock at the start of a transaction (`transaction_mode` IMMEDIATE) and wait up to 15 seconds.
+SQLite stays in its default journal mode. WAL would let readers run during a write. The deploy no longer copies the database file in its rollback tar (it takes a consistent snapshot with SQLite's backup API, which would cope with WAL), so that is not the reason now: WAL is kept off until it has been measured on the shared host, where its `-wal` and `-shm` files and the host's file locking have not been tested under the real workers. Writes take the lock at the start of a transaction (`transaction_mode` IMMEDIATE) and wait up to 15 seconds.
