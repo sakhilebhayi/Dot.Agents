@@ -1,7 +1,5 @@
 <x-layouts.platform>
-    <x-slot:header>Connect Social Account</x-slot:header>
+    <x-slot:header>Connect a social account</x-slot:header>
 
-    <div class="max-w-3xl mx-auto py-4">
-        @livewire('social.connect-platform-wizard')
-    </div>
+    @livewire('social.connect-platform-wizard')
 </x-layouts.platform>
