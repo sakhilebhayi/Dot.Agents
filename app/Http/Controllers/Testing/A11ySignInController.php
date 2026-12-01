@@ -28,6 +28,7 @@ class A11ySignInController extends Controller
 
         $to = (string) $request->query('to', '/dashboard');
 
-        return redirect(str_starts_with($to, '/') && ! str_starts_with($to, '//') ? $to : '/dashboard');
+        // A path on this site only: one leading slash, not followed by another slash or a backslash.
+        return redirect(preg_match('#^/(?![/\\\\])#', $to) === 1 ? $to : '/dashboard');
     }
 }
