@@ -3,8 +3,10 @@
 namespace App\Services\Privacy;
 
 use App\Models\AgentEffect;
+use App\Models\AgentMessage;
 use App\Models\AgentRun;
 use App\Models\AgentRunStep;
+use App\Models\AgentSession;
 use App\Models\AgentUsageEvent;
 use App\Models\WorkflowExecution;
 use App\Models\WorkflowStep;
@@ -21,7 +23,7 @@ final class HistoryPruner
 {
     public function __construct(private readonly RunContentEraser $eraser) {}
 
-    /** @return array{runs_erased: int, runs_deleted: int, workflows_deleted: int, failed_jobs_deleted: int} */
+    /** @return array{runs_erased: int, runs_deleted: int, workflows_deleted: int, failed_jobs_deleted: int, chats_deleted: int} */
     public function prune(): array
     {
         $days = config('agents.retention');
@@ -31,6 +33,7 @@ final class HistoryPruner
             'runs_deleted' => $this->deleteOldRuns(now()->subDays(max((int) $days['runs_days'], (int) $days['usage_events_days']))),
             'workflows_deleted' => $this->deleteOldWorkflows(now()->subDays((int) $days['workflow_executions_days'])),
             'failed_jobs_deleted' => DB::table('failed_jobs')->where('failed_at', '<', now()->subDays((int) $days['failed_jobs_days']))->delete(),
+            'chats_deleted' => $this->deleteQuietChats(now()->subDays((int) ($days['chat_days'] ?? 365))),
         ];
     }
 
@@ -57,6 +60,24 @@ final class HistoryPruner
                 AgentUsageEvent::withoutGlobalScopes()->whereIn('agent_run_id', $ids)->toBase()->delete();
 
                 return AgentRun::withoutGlobalScopes()->whereIn('id', $ids)->toBase()->delete();
+            });
+        }
+
+        return $deleted;
+    }
+
+    /** A chat goes, with its messages, once nothing has been said in it since the cutoff. */
+    private function deleteQuietChats(Carbon $cutoff): int
+    {
+        $deleted = 0;
+
+        while (($ids = AgentSession::withoutGlobalScopes()->where('updated_at', '<', $cutoff)
+            ->whereNotExists(fn ($recent) => $recent->selectRaw('1')->from('agent_messages')->whereColumn('agent_messages.session_id', 'agent_sessions.id')->where('agent_messages.created_at', '>=', $cutoff))
+            ->orderBy('id')->limit($this->chunk())->pluck('id')->all()) !== []) {
+            $deleted += DB::transaction(function () use ($ids) {
+                AgentMessage::withoutGlobalScopes()->whereIn('session_id', $ids)->toBase()->delete();
+
+                return AgentSession::withoutGlobalScopes()->whereIn('id', $ids)->toBase()->delete();
             });
         }
 

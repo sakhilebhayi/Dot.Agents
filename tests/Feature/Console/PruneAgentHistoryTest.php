@@ -6,8 +6,10 @@ use App\Actions\Agents\StartRunAction;
 use App\DTOs\Agents\StartRunData;
 use App\Models\AgentDeployment;
 use App\Models\AgentEffect;
+use App\Models\AgentMessage;
 use App\Models\AgentRun;
 use App\Models\AgentRunStep;
+use App\Models\AgentSession;
 use App\Models\AgentUsageEvent;
 use App\Models\AgentWorkflow;
 use App\Models\WorkflowExecution;
@@ -32,7 +34,7 @@ class PruneAgentHistoryTest extends TestCase
     {
         parent::setUp();
 
-        config(['agents.retention' => ['runs_days' => 365, 'usage_events_days' => 400, 'workflow_executions_days' => 365, 'failed_jobs_days' => 30, 'chunk' => 2]]);
+        config(['agents.retention' => ['runs_days' => 365, 'usage_events_days' => 400, 'workflow_executions_days' => 365, 'failed_jobs_days' => 30, 'chat_days' => 365, 'chunk' => 2]]);
         $this->deployment = AgentDeployment::factory()->create(['status' => 'active']);
     }
 
@@ -143,6 +145,37 @@ class PruneAgentHistoryTest extends TestCase
 
         $this->assertNotNull($event);
         $this->assertStringContainsString('agents:prune-history', (string) $event->command);
+        config(['dot_cron.essential_only' => true, 'dot_cron.engine_enabled' => false]);
         $this->assertFalse(EssentialCron::isEssential($event));
+        $this->assertTrue(EssentialCron::isPaused('agents-prune-history'));
+        $this->assertContains('agents-prune-history', EssentialCron::enginePaused());
+
+        // N-03: the owner's engine switch turns retention back on with the rest of the engine.
+        config(['dot_cron.engine_enabled' => true]);
+        $this->assertTrue(EssentialCron::isEssential($event));
+        $this->assertFalse(EssentialCron::isPaused('agents-prune-history'));
+    }
+
+    public function test_a_chat_quiet_past_its_period_goes_with_its_messages_and_a_recent_one_stays(): void
+    {
+        $chat = fn (int $daysAgo) => tap(AgentSession::factory()->create(['agent_deployment_id' => $this->deployment->id, 'organization_id' => $this->deployment->organization_id]), function (AgentSession $session) use ($daysAgo) {
+            AgentMessage::create(['organization_id' => $session->organization_id, 'session_id' => $session->id, 'role' => 'user', 'content' => 'Hello']);
+            AgentMessage::where('session_id', $session->id)->toBase()->update(['created_at' => now()->subDays($daysAgo)]);
+            AgentSession::whereKey($session->id)->toBase()->update(['updated_at' => now()->subDays($daysAgo)]);
+        });
+        $old = $chat(400);
+        $recent = $chat(10);
+        // Started long ago but still talked in recently: it stays.
+        $revived = $chat(500);
+        AgentMessage::create(['organization_id' => $revived->organization_id, 'session_id' => $revived->id, 'role' => 'user', 'content' => 'Back again']);
+        AgentSession::whereKey($revived->id)->toBase()->update(['updated_at' => now()->subDays(500)]);
+
+        $this->artisan('agents:prune-history')->expectsOutputToContain('1 chat(s)')->assertSuccessful();
+
+        $this->assertDatabaseMissing('agent_sessions', ['id' => $old->id]);
+        $this->assertDatabaseMissing('agent_messages', ['session_id' => $old->id]);
+        $this->assertDatabaseHas('agent_sessions', ['id' => $recent->id]);
+        $this->assertDatabaseHas('agent_sessions', ['id' => $revived->id]);
+        $this->assertSame(2, AgentMessage::withoutGlobalScopes()->where('session_id', $revived->id)->count());
     }
 }

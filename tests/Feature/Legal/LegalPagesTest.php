@@ -61,4 +61,24 @@ class LegalPagesTest extends TestCase
             $this->assertStringNotContainsString('dotagents.com', (string) file_get_contents($template), basename($template));
         }
     }
+
+    public function test_the_policy_says_automatic_deletion_is_paused_while_the_retention_job_is(): void
+    {
+        config(['dot_cron.essential_only' => true, 'dot_cron.engine_enabled' => false, 'agents.retention.chat_days' => 365]);
+
+        $this->get('/policy')->assertOk()
+            ->assertSee('365 days after the last message')
+            ->assertSee('Automatic deletion is currently paused')
+            ->assertSee('runs once scheduled work resumes')
+            ->assertDontSee('applied every day by scheduled jobs');
+    }
+
+    public function test_the_policy_says_the_periods_are_applied_once_the_retention_job_runs(): void
+    {
+        config(['dot_cron.essential_only' => true, 'dot_cron.engine_enabled' => true]);
+        $this->get('/policy')->assertOk()->assertSee('applied every day by scheduled jobs')->assertDontSee('Automatic deletion is currently paused');
+
+        config(['dot_cron.essential_only' => false, 'dot_cron.engine_enabled' => false]);
+        $this->get('/policy')->assertOk()->assertSee('applied every day by scheduled jobs')->assertDontSee('Automatic deletion is currently paused');
+    }
 }

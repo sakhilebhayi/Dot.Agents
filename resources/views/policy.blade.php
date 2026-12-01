@@ -201,6 +201,7 @@
                         ['Workflow executions', $keep['workflow_executions_days'].' days after they finished', 'Deleted'],
                         ['Failed background jobs', $keep['failed_jobs_days'].' days', 'Deleted'],
                         ['Agent memory', 'As set for each agent (90 days unless changed)', 'No longer used once expired, then deleted'],
+                        ['Chats with agents (the conversation and its messages)', $keep['chat_days'].' days after the last message', 'Deleted'],
                         ['Chat sessions and tasks', '60 days after a session ends; 90 days for tasks', 'Deleted after a platform administrator approves the purge'],
                         ['Audit trail', config('audit.retention_days', 730).' days', 'Deleted after a platform administrator approves the purge'],
                         ['Account, business, billing and decision records', 'While the account exists', 'On request, see section 9'],
@@ -213,7 +214,11 @@
                     @endforeach
                 </tbody>
             </table>
-            <p>These periods are applied by scheduled jobs. Since November 2026 the shared host runs only the scheduled work that sends email and notifications, by an operational decision while the Dot ecosystem is being built. Until that is lifted, the jobs above do not run, so records are kept past these periods; expired agent memory is still never used. Anyone can ask for their own data to be erased at any time (section 9), and that does not wait for these jobs.</p>
+            @if(\App\Support\EssentialCron::isPaused('agents-prune-history'))
+                <p class="retention-status">These periods are the policy. Automatic deletion is currently paused: since November 2026 the shared host runs only the scheduled work that sends email and notifications, by an operational decision while the Dot ecosystem is being built. It runs once scheduled work resumes, so until then records are kept past these periods; expired agent memory is still never used. To have your data deleted sooner, write to <a href="mailto:{{ $mail['privacy'] }}">{{ $mail['privacy'] }}</a> (section 9); that does not wait for the scheduled jobs.</p>
+            @else
+                <p class="retention-status">These periods are applied every day by scheduled jobs. Anyone can ask for their own data to be erased sooner at any time (section 9), at <a href="mailto:{{ $mail['privacy'] }}">{{ $mail['privacy'] }}</a>.</p>
+            @endif
         </section>
 
         <section id="security">

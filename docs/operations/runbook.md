@@ -28,7 +28,7 @@ The schedule (`routes/console.php`): every minute `agents:fire-schedules` and th
 
 Everything else in the schedule is **paused**: the agent engine's upkeep, the immune-system check, retention detection and pruning, the scorecard, the DWCA audit and the nightly database backup.
 
-`DOT_CRON_ENGINE=true` (then `php artisan config:cache`) turns the engine jobs back on while essential-only stays in force: `agents:fire-schedules`, `agents:sweep-runs`, `approvals:expire-overdue`, `agents:seal-audit` and `agents:forget-expired` (`dot_cron.engine`). While they are off, scheduled agent triggers do not fire, stuck runs are only resumed by web requests and the queue worker, approvals do not expire on time and the audit chain is not sealed; `/up/scheduler`, the Run centre, the trigger form and the approval email say so.
+`DOT_CRON_ENGINE=true` (then `php artisan config:cache`) turns the engine jobs back on while essential-only stays in force: `agents:fire-schedules`, `agents:sweep-runs`, `approvals:expire-overdue`, `agents:seal-audit`, `agents:forget-expired` and `agents:prune-history` (`dot_cron.engine`). While they are off, scheduled agent triggers do not fire, approvals do not expire on time, the audit chain is not sealed and nothing is pruned to its retention period; stuck runs are still recovered by the always-on queue heartbeat (`SweepStuckRuns`), at most every few minutes. `/up/scheduler`, `dot:cron-status`, the Run centre, the trigger form, the approval card and email, and the privacy policy say so.
 
 `DOT_CRON_ESSENTIAL_ONLY=false` (then `php artisan config:cache`) restores the whole schedule. `php artisan dot:cron-status` lists what runs and what is paused on this host right now.
 
@@ -84,9 +84,9 @@ Every audit row is sealed into a hash chain within a minute. `php artisan agents
 
 ## Retention
 
-`agents:prune-history` (schedule name `agents-prune-history`) applies `config('agents.retention')`: a finished run's words are erased after `AGENTS_RETENTION_RUNS_DAYS` (365), and the run with its journal, effects and cost lines is deleted once it is also past `AGENTS_RETENTION_USAGE_DAYS` (400). Finished workflow executions go after `AGENTS_RETENTION_WORKFLOWS_DAYS` (365) and failed jobs after `AGENTS_RETENTION_FAILED_JOBS_DAYS` (30). Runs still under way and runs an agent test points at are never touched. It works in chunks of `AGENTS_RETENTION_CHUNK` (200), each its own short transaction.
+`agents:prune-history` (schedule name `agents-prune-history`) applies `config('agents.retention')`: a finished run's words are erased after `AGENTS_RETENTION_RUNS_DAYS` (365), and the run with its journal, effects and cost lines is deleted once it is also past `AGENTS_RETENTION_USAGE_DAYS` (400). Finished workflow executions go after `AGENTS_RETENTION_WORKFLOWS_DAYS` (365), chats (the session and its messages) once nothing has been said in them for `AGENTS_RETENTION_CHAT_DAYS` (365), and failed jobs after `AGENTS_RETENTION_FAILED_JOBS_DAYS` (30). Runs still under way and runs an agent test points at are never touched. It works in chunks of `AGENTS_RETENTION_CHUNK` (200), each its own short transaction.
 
-Status (2026-12-01): it is not in `dot_cron.essential`, so while `DOT_CRON_ESSENTIAL_ONLY` is on (owner order 2026-11-27) it is skipped, as are `agents:forget-expired` and `retention:detect-purge-candidates`. Records are kept past these periods until the owner lifts that order; the privacy policy says so. `php artisan dot:cron-status` shows it as paused. It can be run by hand: `php artisan agents:prune-history`.
+Status (2026-12-01): it is an engine job (`dot_cron.engine`, with `agents:forget-expired`), so while `DOT_CRON_ESSENTIAL_ONLY` is on (owner order 2026-11-27) it is skipped unless `DOT_CRON_ENGINE=true`; `retention:detect-purge-candidates` stays paused either way. While it is skipped records are kept past these periods, and the privacy policy says so, read from config when the page renders. `php artisan dot:cron-status` shows it as paused. It can be run by hand: `php artisan agents:prune-history`.
 
 ## Rotating keys
 

@@ -18,9 +18,9 @@ return [
     'essential' => [],
 
     // The agent engine's own upkeep: scheduled triggers firing, stuck-run recovery, approvals expiring, the audit chain
-    // being sealed and expired memories forgotten. Paused with everything else while essential_only is on, unless the
+    // being sealed, expired memories forgotten and the record of work pruned to its retention periods. Paused with everything else while essential_only is on, unless the
     // owner turns them back on with DOT_CRON_ENGINE=true (then `php artisan config:cache`). While they are paused the
-    // platform says so: /up/scheduler, `dot:cron-status`, the Run centre, the trigger form and the approval email.
+    // platform says so: /up/scheduler, `dot:cron-status`, the Run centre, the trigger form, the approval card and email, and the privacy policy.
     'engine_enabled' => (bool) env('DOT_CRON_ENGINE', false),
 
     'engine' => [
@@ -29,5 +29,6 @@ return [
         'approvals:expire-overdue',
         'agents-seal-audit',
         'agents-forget-expired',
+        'agents-prune-history',
     ],
 ];
