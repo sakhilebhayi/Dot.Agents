@@ -65,8 +65,7 @@
     .inbox-list { max-height: 320px; border-right: 0; border-bottom: 1px solid var(--border); }
     .message { max-width: 88%; }
     .share { grid-template-columns: minmax(72px, 96px) minmax(0, 1fr) 44px 40px; gap: 8px; }
-    .steps .label { display: none; }
-    .steps [aria-current='step'] .label { display: inline; }
+    .steps li:not([aria-current='step']) .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 .stats.flush { margin: 0; border: 0; border-radius: 0; }
 .gap-top { margin-top: var(--gap); }

@@ -40,10 +40,11 @@
     $token = $csrf ?? (function_exists('csrf_token') ? csrf_token() : null);
     $out = is_array($signOut) ? $signOut + ['method' => 'post', 'label' => 'Sign out'] : null;
 @endphp
+{{-- Dot.Agents EA-6: the initials are drawn from data-initials (CSS), so the button's text is its name alone (WCAG 2.5.3; axe label-content-name-mismatch). Offer upstream to dot-ui. --}}
 @if (! $inline)
 <div {{ $attributes->class(['dh-account']) }} data-dh-menu data-dh-account>
     <button type="button" class="dh-account__btn" data-dh-menu-trigger aria-expanded="false" aria-controls="{{ $id }}" aria-label="{{ $name ? $label.': '.$name : $label }}">
-        <span class="dh-avatar" aria-hidden="true">@if($avatar)<img src="{{ $avatar }}" alt="" width="34" height="34">@else{{ $letters }}@endif</span>
+        <span class="dh-avatar" aria-hidden="true" @unless($avatar) data-initials="{{ $letters }}" @endunless>@if($avatar)<img src="{{ $avatar }}" alt="" width="34" height="34">@endif</span>
     </button>
     <div id="{{ $id }}" class="dh-menu dh-menu--end" data-dh-menu-panel hidden>
         <div class="dh-menu__who">
@@ -75,7 +76,7 @@
 @else
 <section {{ $attributes->class(['dh-dacct']) }} aria-label="Account">
     <div class="dh-dacct__who">
-        <span class="dh-avatar" aria-hidden="true">@if($avatar)<img src="{{ $avatar }}" alt="" width="34" height="34">@else{{ $letters }}@endif</span>
+        <span class="dh-avatar" aria-hidden="true" @unless($avatar) data-initials="{{ $letters }}" @endunless>@if($avatar)<img src="{{ $avatar }}" alt="" width="34" height="34">@endif</span>
         <span>
             <span class="dh-menu__name" title="{{ $name }}">{{ $name }}</span>
             @if($email)<span class="dh-menu__sub" title="{{ $email }}">{{ $email }}</span>@endif

@@ -14,6 +14,7 @@ use App\Http\Controllers\SocialAccountController;
 use App\Http\Controllers\SocialOAuthController;
 use App\Http\Controllers\SocialWebhookController;
 use App\Http\Controllers\SwitchOrganizationController;
+use App\Http\Controllers\Testing\A11ySignInController;
 use App\Http\Middleware\AuthenticateGuardian;
 use App\Models\AgentDeployment;
 use App\Models\AgentRun;
@@ -41,6 +42,12 @@ Route::post('/auth/ecosystem', [EcosystemAuthController::class, 'handle'])
 Route::get('/auth/ecosystem', [EcosystemAuthController::class, 'legacy']);
 
 // Landing page
+
+// EA-6 (A-03): the accessibility sweep signs in its seeded person. Local and testing only, and only with A11Y_SIGN_IN=true;
+// production signs in through InfoDot alone. The controller checks both conditions again.
+if (app()->environment('local', 'testing') && config('a11y.sign_in')) {
+    Route::get('/_a11y/sign-in', A11ySignInController::class)->name('a11y.sign-in');
+}
 
 Route::get('/', function () {
     return Auth::check() ? redirect()->route('dashboard') : view('welcome');

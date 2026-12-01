@@ -558,3 +558,6 @@ a.row:hover, button.row:hover { background: var(--raised); }
     .roster td.name a { min-height: 52px; }
     .row.roster-row { min-height: 52px; }
 }
+
+/* EA-6: <x-dot.account-menu> draws the avatar initials from data-initials, so the avatar adds no text to the button's name. */
+.dh-avatar[data-initials]::before { content: attr(data-initials); }
