@@ -19,7 +19,9 @@ class ApiReferenceTest extends TestCase
             ->sort()->values()->all();
 
         $routes = collect(Router::getRoutes()->getRoutes())
-            ->filter(fn (Route $route) => str_starts_with($route->uri(), 'api/'))
+            // R-81: the shared dot-connect package's routes (api/connect/v1/*) are InfoDot's server-to-server door, not
+            // part of the customer API this reference describes, and answer 404 while DOTCONNECT_ENABLED is off.
+            ->filter(fn (Route $route) => str_starts_with($route->uri(), 'api/') && ! str_starts_with($route->uri(), 'api/connect/'))
             ->flatMap(fn (Route $route) => collect($route->methods())->reject(fn (string $m) => $m === 'HEAD')->map(fn (string $m) => $m.' '.substr($route->uri(), 3)))
             ->sort()->values()->all();
 

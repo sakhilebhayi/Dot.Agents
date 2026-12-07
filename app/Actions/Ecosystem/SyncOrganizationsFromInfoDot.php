@@ -36,12 +36,15 @@ class SyncOrganizationsFromInfoDot
      * @param  Collection<int|string, mixed>  $listed  non-personal companies that hold this platform, keyed by uuid
      * @param  list<string>|null  $named  every company InfoDot listed, entitled or not (R-50); a listed company that
      *                                    does not hold this platform is never revoked or changed here. Null: $listed.
+     * @param  bool  $followActive  what belongs to a sign-in: the company InfoDot says is active becomes the open
+     *                              business (R-81: false when the same rules are applied during a session, where the
+     *                              person stays in the business they have open unless they lose it)
      */
-    public function __invoke(User $user, Collection $listed, ?string $currentUuid, ?array $named = null): void
+    public function __invoke(User $user, Collection $listed, ?string $currentUuid, ?array $named = null, bool $followActive = true): void
     {
         $named ??= $listed->keys()->map(fn ($k) => (string) $k)->all();
 
-        DB::transaction(function () use ($user, $listed, $currentUuid, $named) {
+        DB::transaction(function () use ($user, $listed, $currentUuid, $named, $followActive) {
             foreach ($listed as $uuid => $info) {
                 if (is_array($info)) {
                     $this->apply($user, (string) $uuid, $info);
@@ -49,7 +52,10 @@ class SyncOrganizationsFromInfoDot
             }
 
             $this->revoke($user, $named);
-            $this->selectCurrent($user, $currentUuid, $listed, collect($named));
+
+            if ($followActive) {
+                $this->selectCurrent($user, $currentUuid, $listed, collect($named));
+            }
         });
     }
 

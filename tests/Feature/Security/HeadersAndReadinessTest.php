@@ -69,7 +69,9 @@ class HeadersAndReadinessTest extends TestCase
 
     public function test_ready_fails_when_a_migration_is_pending(): void
     {
-        Artisan::call('migrate:rollback', ['--step' => 1, '--force' => true]);
+        // R-81: the newest migration is now the shared dot-connect package's (dotconnect_events), which /ready does not
+        // count (it reads database/migrations). Two steps reach this app's own newest migration, as one step did before.
+        Artisan::call('migrate:rollback', ['--step' => 2, '--force' => true]);
 
         $this->getJson('/ready')->assertStatus(503)->assertJsonPath('status', 'fail')->assertJsonPath('checks.database.ok', false);
     }

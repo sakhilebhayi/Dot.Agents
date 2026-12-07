@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Middleware\EnsureCompanyEntitled;
+use App\Http\Middleware\FollowBusinessContext;
 use App\Http\Middleware\OrganizationContextMiddleware;
 use App\Models\AgentCategory;
 use App\Models\AgentDepartment;
@@ -56,7 +57,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Livewire's update route skips page middleware unless told otherwise: a person removed from a business must
         // lose it on their next click, not their next page load.
-        Livewire::addPersistentMiddleware([OrganizationContextMiddleware::class, EnsureCompanyEntitled::class]);
+        // R-81: and, ahead of both, the follow of the person's companies (Livewire keeps the page's own order, where
+        // FollowBusinessContext is before `org.context`). A page without it carries none of the three.
+        Livewire::addPersistentMiddleware([FollowBusinessContext::class, OrganizationContextMiddleware::class, EnsureCompanyEntitled::class]);
 
         // Enforce strong password policy platform-wide (min 12 chars, mixed case, numbers, symbols)
         // In testing, use a relaxed rule so test factories and Jetstream tests still pass.
