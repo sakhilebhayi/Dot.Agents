@@ -94,6 +94,9 @@ Route::middleware([
     'verified',
     'reverify',
     'consent.required',
+    // R-81: the person's companies follow InfoDot during the session (off unless DOTCONNECT_ENABLED). It runs ahead of
+    // `org.context` (bootstrap/app.php puts it there in the priority list), so the open business is one they still have.
+    'follows',
     'org.context',
     'entitled', // R-50: the company must still hold Dot.Agents; sits before `writable` so a refusal wins
     'writable', // a read-only (viewer) role gets 403 on every non-GET request

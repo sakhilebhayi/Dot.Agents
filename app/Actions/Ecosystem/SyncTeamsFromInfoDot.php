@@ -32,8 +32,11 @@ class SyncTeamsFromInfoDot
 {
     /**
      * @param  array<string, mixed>  $identity  the redeem response
+     * @param  bool  $followActive  what belongs to a sign-in: the company InfoDot says is active becomes the current
+     *                              team and the open business (R-81: false when the same rules are applied during a
+     *                              session, where the person stays where they are working)
      */
-    public function __invoke(User $user, array $identity): void
+    public function __invoke(User $user, array $identity, bool $followActive = true): void
     {
         $named = collect($identity['teams'] ?? [])
             ->filter(fn ($t) => is_array($t) && filled($t['uuid'] ?? null) && ! ($t['personal'] ?? false))
@@ -43,7 +46,7 @@ class SyncTeamsFromInfoDot
         $refused = $named->filter(fn ($t) => array_key_exists('entitled', $t) && $t['entitled'] !== true);
         $listed = $named->diffKeys($refused);
 
-        DB::transaction(function () use ($user, $named, $listed, $identity) {
+        DB::transaction(function () use ($user, $named, $listed, $identity, $followActive) {
             foreach ($listed as $uuid => $info) {
                 $this->apply($user, (string) $uuid, $info);
                 $this->forgetCachedTeams($user);
@@ -57,11 +60,11 @@ class SyncTeamsFromInfoDot
             $active = $identity['current_team_uuid'] ?? null;
             $team = $active && $listed->has($active) ? Team::where('infodot_team_uuid', $active)->first() : null;
 
-            if ($team && $user->belongsToTeam($team)) {
+            if ($followActive && $team && $user->belongsToTeam($team)) {
                 $user->switchTeam($team);
             }
 
-            app(SyncOrganizationsFromInfoDot::class)($user, $listed, is_string($active) ? $active : null, $named->keys()->map(fn ($uuid) => (string) $uuid)->all());
+            app(SyncOrganizationsFromInfoDot::class)($user, $listed, is_string($active) ? $active : null, $named->keys()->map(fn ($uuid) => (string) $uuid)->all(), $followActive);
         });
     }
 

@@ -5,6 +5,7 @@ use App\Http\Middleware\ConsentRequiredMiddleware;
 use App\Http\Middleware\CorrelationIdMiddleware;
 use App\Http\Middleware\EnforceTokenAbility;
 use App\Http\Middleware\EnsureCompanyEntitled;
+use App\Http\Middleware\FollowBusinessContext;
 use App\Http\Middleware\OrganizationContextMiddleware;
 use App\Http\Middleware\RefuseLocalSignIn;
 use App\Http\Middleware\ResetTenantContext;
@@ -33,6 +34,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Tenant context comes before route model binding, and starts empty on every request.
         $middleware->prepend(ResetTenantContext::class);
         $middleware->prependToPriorityList(SubstituteBindings::class, OrganizationContextMiddleware::class);
+        // R-81: where a route carries both, the person's companies follow InfoDot before the open business is decided
+        // (off unless DOTCONNECT_ENABLED). Without this the priority list would run `org.context` first.
+        $middleware->prependToPriorityList(OrganizationContextMiddleware::class, FollowBusinessContext::class);
 
         // Security headers on every response
         $middleware->append(SecurityHeadersMiddleware::class);
@@ -52,6 +56,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'consent.required' => ConsentRequiredMiddleware::class,
             'entitled' => EnsureCompanyEntitled::class,
             'writable' => BlockWritesForReadOnlyUsers::class,
+            // R-81: only ever beside `org.context` and `entitled` on the signed-in group, never in the web group.
+            'follows' => FollowBusinessContext::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

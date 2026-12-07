@@ -22,6 +22,7 @@ use App\Events\SocialMessageReceived;
 use App\Events\SocialPostApproved;
 use App\Events\SocialPostPublished;
 use App\Events\SocialPostScheduled;
+use App\Listeners\ApplyConnectEvent;
 use App\Listeners\LogOrganizationLifecycleEvents;
 use App\Listeners\LogPurchaseIntentDetected;
 use App\Listeners\LogSocialConversionAchieved;
@@ -30,6 +31,7 @@ use App\Listeners\LogSocialLifecycleEvents;
 use App\Listeners\LogSocialMessageReceived;
 use App\Listeners\LogSocialPostPublished;
 use App\Listeners\NotifyOnNegativeSentiment;
+use Dot\Connect\Events\ConnectEventReceived;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 use SocialiteProviders\Discord\DiscordExtendSocialite;
 use SocialiteProviders\Instagram\InstagramExtendSocialite;
@@ -96,6 +98,9 @@ class EventServiceProvider extends ServiceProvider
         KnowledgeArticleDeleted::class => [LogOrganizationLifecycleEvents::class.'@handleKnowledgeArticleDeleted'],
         ConnectionSettingsSaved::class => [LogOrganizationLifecycleEvents::class.'@handleConnectionSettingsSaved'],
         ApiTokenRevoked::class => [LogOrganizationLifecycleEvents::class.'@handleApiTokenRevoked'],
+
+        // ── R-81: a change to a person or a company, sent by InfoDot (Dot Connect) ────
+        ConnectEventReceived::class => [ApplyConnectEvent::class],
     ];
 
     public function boot(): void {}

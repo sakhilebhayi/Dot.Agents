@@ -13,6 +13,7 @@ use App\Providers\JetstreamServiceProvider;
 use App\Providers\PolicyServiceProvider;
 use App\Providers\ReadOnlyServiceProvider;
 use App\Providers\SocialServiceProvider;
+use Dot\Connect\DotConnectServiceProvider;
 use Dot\SsoClient\DotSsoServiceProvider;
 
 return [
@@ -33,4 +34,5 @@ return [
     // Read-only (viewer) role: Gate, Livewire and Blade hooks
     ReadOnlyServiceProvider::class,
     DotSsoServiceProvider::class,
+    DotConnectServiceProvider::class,
 ];
