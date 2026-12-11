@@ -15,7 +15,10 @@ return [
     ],
 
     // This platform's scheduled jobs that send email or notifications (matched against the command or name).
-    'essential' => [],
+    'essential' => [
+        // Digital office, O5: tells each business's InfoDot office which agent approvals wait (it notifies the people there).
+        'agents-report-activity',
+    ],
 
     // The agent engine's own upkeep: scheduled triggers firing, stuck-run recovery, approvals expiring, the audit chain
     // being sealed, expired memories forgotten and the record of work pruned to its retention periods. Paused with everything else while essential_only is on, unless the

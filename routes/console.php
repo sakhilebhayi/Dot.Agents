@@ -47,6 +47,8 @@ Schedule::command('agents:forget-expired')->dailyAt('02:30')->name('agents-forge
 // Retention for the record of work (config('agents.retention')). Not essential: skipped while the host runs essential
 // cron only, until the owner allows it.
 Schedule::command('agents:prune-history')->dailyAt('02:45')->withoutOverlapping(60)->name('agents-prune-history');
+// Digital office, O5: waiting approvals and failed runs, sent to each business's InfoDot office every hour.
+Schedule::command('agents:report-activity')->hourlyAt(37)->name('agents-report-activity')->withoutOverlapping(30)->onOneServer();
 
 Schedule::command('approvals:expire-overdue')
     ->everyThirtyMinutes()
