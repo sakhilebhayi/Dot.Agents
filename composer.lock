@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "12e31bbde210e7b6b01ea40d129bdf1a",
+    "content-hash": "9f711fd256de33d1836f01da8d47c36e",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -5251,20 +5251,19 @@
         },
         {
             "name": "socialiteproviders/pinterest",
-            "version": "4.3.0",
+            "version": "5.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/SocialiteProviders/Pinterest.git",
-                "reference": "7f7e04c78b9988ab350a6a53e8542ebddcd09527"
+                "reference": "7bf13c5d5cc067880b510c37f6ebb872eab55102"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/SocialiteProviders/Pinterest/zipball/7f7e04c78b9988ab350a6a53e8542ebddcd09527",
-                "reference": "7f7e04c78b9988ab350a6a53e8542ebddcd09527",
+                "url": "https://api.github.com/repos/SocialiteProviders/Pinterest/zipball/7bf13c5d5cc067880b510c37f6ebb872eab55102",
+                "reference": "7bf13c5d5cc067880b510c37f6ebb872eab55102",
                 "shasum": ""
             },
             "require": {
-                "ext-json": "*",
                 "php": "^8.0",
                 "socialiteproviders/manager": "^4.4"
             },
@@ -5297,7 +5296,7 @@
                 "issues": "https://github.com/socialiteproviders/providers/issues",
                 "source": "https://github.com/socialiteproviders/providers"
             },
-            "time": "2023-08-31T07:33:03+00:00"
+            "time": "2026-10-23T04:25:22+00:00"
         },
         {
             "name": "socialiteproviders/reddit",
