@@ -485,15 +485,7 @@ a.row:hover, button.row:hover { background: var(--raised); }
     --dsr-text-2: var(--muted);
     --dsr-text-3: var(--muted);
     --dsr-radius-panel: var(--radius);
-    --dsr-filter-radius: var(--radius);
-    --dsr-filter-bg: var(--surface);
-    --dsr-filter-ink: var(--text);
-    --dsr-filter-placeholder: var(--muted);
-    --dsr-filter-border: var(--control-edge);
-    --dsr-filter-border-hover: var(--muted);
-    --dsr-filter-border-focus: var(--accent);
-    --dsr-focus-ring: var(--accent);
-    --dsr-filter-h: 34px;
+    /* In-page filters are the header's search pill since dot-ui 0.7.0 (owner, 2026-12-15), so the old filter tokens are gone. */
     --dh-bg: var(--ground);
     --dh-ink: var(--text);
     --dh-ink-2: var(--muted);
