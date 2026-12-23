@@ -72,7 +72,10 @@ class ViewerReadOnlyLivewireTest extends TestCase
 
     private function as(User $user, string $component, array $params = [])
     {
-        return Livewire::actingAs($user)->test($component, $params);
+        // Livewire resets withoutLazyLoading() on every state flush, so set it
+        // again for each component: since 3.8.12 an action on a #[Lazy]
+        // component that has not loaded yet is refused instead of running.
+        return Livewire::withoutLazyLoading()->actingAs($user)->test($component, $params);
     }
 
     // ── deployments, approvals, scorecards ───────────────────────────────
