@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ReferenceIndexes;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -323,18 +324,20 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('agent_memories', function (Blueprint $table) {
-            $table->dropIndex(['content_hash']);
-            $table->dropColumn(['embedding', 'embedding_model', 'content_hash']);
-        });
+        ReferenceIndexes::keptFor(['agent_memories'], function (): void {
+            Schema::table('agent_memories', function (Blueprint $table) {
+                $table->dropIndex(['content_hash']);
+                $table->dropColumn(['embedding', 'embedding_model', 'content_hash']);
+            });
 
-        Schema::dropIfExists('enterprise_health_scores');
-        Schema::dropIfExists('enterprise_decisions');
-        Schema::dropIfExists('organizational_embeddings');
-        Schema::dropIfExists('memory_embeddings');
-        Schema::dropIfExists('organization_twins');
-        Schema::dropIfExists('executive_recommendations');
-        Schema::dropIfExists('executive_council_sessions');
-        Schema::dropIfExists('organization_dna');
+            Schema::dropIfExists('enterprise_health_scores');
+            Schema::dropIfExists('enterprise_decisions');
+            Schema::dropIfExists('organizational_embeddings');
+            Schema::dropIfExists('memory_embeddings');
+            Schema::dropIfExists('organization_twins');
+            Schema::dropIfExists('executive_recommendations');
+            Schema::dropIfExists('executive_council_sessions');
+            Schema::dropIfExists('organization_dna');
+        });
     }
 };

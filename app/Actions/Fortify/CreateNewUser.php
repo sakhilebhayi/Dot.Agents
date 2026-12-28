@@ -5,6 +5,8 @@ namespace App\Actions\Fortify;
 use App\Models\Organization;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\TakeTurns;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -30,7 +32,7 @@ class CreateNewUser implements CreatesNewUsers
             'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['accepted', 'required'] : '',
         ])->validate();
 
-        return DB::transaction(function () use ($input) {
+        return TakeTurns::again(function () use ($input) {
             return tap(User::create([
                 'name' => $input['name'],
                 'email' => $input['email'],
@@ -69,7 +71,7 @@ class CreateNewUser implements CreatesNewUsers
             $slug = $baseSlug.'-'.$count++;
         }
 
-        $org = Organization::create([
+        $make = fn (string $slug) => DB::transaction(fn () => Organization::create([
             'name' => $baseName,
             'slug' => $slug,
             'owner_id' => $user->id,
@@ -78,7 +80,13 @@ class CreateNewUser implements CreatesNewUsers
             'timezone' => 'UTC',
             'currency' => 'USD',
             'trial_ends_at' => now()->addDays(14),
-        ]);
+        ]));
+
+        try {
+            $org = $make($slug);
+        } catch (UniqueConstraintViolationException) {
+            $org = $make($baseSlug.'-'.Str::lower(Str::random(6))); // someone with the same first name registered just now
+        }
 
         // Attach the user as the owner member (primary)
         $org->users()->attach($user->id, [

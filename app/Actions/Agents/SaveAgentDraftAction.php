@@ -6,8 +6,8 @@ use App\DTOs\Agents\SaveAgentDraftData;
 use App\Models\AgentConfigVersion;
 use App\Models\AgentDeployment;
 use App\Services\Agents\AgentConfig;
+use App\Support\TakeTurns;
 use App\Support\TenantRules;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 
@@ -26,7 +26,7 @@ class SaveAgentDraftAction
             abort_unless($deployment->organization->users()->where('users.id', $data->ownerId)->exists(), 422, 'The owner has to belong to this business.');
         }
 
-        return DB::transaction(function () use ($deployment, $data, $config) {
+        return TakeTurns::on($deployment, function () use ($deployment, $data, $config) {
             $deployment->update(array_filter([
                 'name' => $data->name,
                 'role' => $data->role,
@@ -51,6 +51,6 @@ class SaveAgentDraftAction
                 'config' => $config,
                 'created_by' => $data->savedBy,
             ]);
-        });
+        }, $deployment);
     }
 }

@@ -5,7 +5,7 @@ namespace App\Actions\Agents;
 use App\DTOs\Agents\PublishAgentVersionData;
 use App\Models\AgentConfigVersion;
 use App\Models\AgentDeployment;
-use Illuminate\Support\Facades\DB;
+use App\Support\TakeTurns;
 use Illuminate\Support\Facades\Gate;
 
 /** Rolling back writes history forward: the old setup comes back as a new version, and nothing is rewritten. */
@@ -18,7 +18,7 @@ class RestoreAgentVersionAction
         $deployment = $version->deployment;
         Gate::authorize('update', $deployment);
 
-        return DB::transaction(function () use ($version, $deployment, $data) {
+        return TakeTurns::on($deployment, function () use ($version, $deployment, $data) {
             $deployment->versions()->where('state', AgentConfigVersion::DRAFT)->delete();
 
             $copy = AgentConfigVersion::create([
@@ -32,6 +32,6 @@ class RestoreAgentVersionAction
             ]);
 
             return $this->publish->execute($copy, $data);
-        });
+        }, $deployment);
     }
 }

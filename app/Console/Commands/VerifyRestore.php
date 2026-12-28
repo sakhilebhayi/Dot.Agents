@@ -21,7 +21,7 @@ class VerifyRestore extends Command
 
     public function handle(): int
     {
-        $file = $this->argument('file') ?? collect(glob(storage_path('backups/agents-*.sqlite')) ?: [])->sort()->last();
+        $file = $this->argument('file') ?? collect([...(glob(storage_path('backups/agents-*.sqlite')) ?: []), ...(glob(storage_path('backups/agents-*.sql.gz')) ?: [])])->sort()->last();
 
         if (! is_string($file) || ! is_file($file)) {
             $this->error('There is no backup to check.');
@@ -29,9 +29,13 @@ class VerifyRestore extends Command
             return self::FAILURE;
         }
 
-        $database = new SQLite3($file, SQLITE3_OPEN_READONLY);
-        $problems = [...$this->soundness($database), ...$this->tables($database), ...$this->readable($database)];
-        $database->close();
+        if (str_ends_with($file, '.gz')) {
+            $problems = $this->mariadbCopy($file);
+        } else {
+            $database = new SQLite3($file, SQLITE3_OPEN_READONLY);
+            $problems = [...$this->soundness($database), ...$this->tables($database), ...$this->readable($database)];
+            $database->close();
+        }
 
         foreach ($problems as $problem) {
             $this->error($problem);
@@ -42,6 +46,49 @@ class VerifyRestore extends Command
         }
 
         return $problems === [] ? self::SUCCESS : self::FAILURE;
+    }
+
+    /**
+     * A MariaDB copy is one long script. This reads it to the end: it has to be whole, hold every table, and its newest work has to open with
+     * this server's key. Loading it into an empty database is the full proof.
+     *
+     * @return list<string>
+     */
+    private function mariadbCopy(string $file): array
+    {
+        $copy = gzopen($file, 'rb');
+        $made = [];
+        $sample = null;
+        $last = '';
+
+        while ($copy !== false && ($line = gzgets($copy)) !== false) {
+            if (preg_match('/^CREATE TABLE `(\w+)`/', $line, $name)) {
+                $made[] = $name[1];
+            }
+
+            // Encrypted text starts with these letters and holds no quotation marks.
+            if (str_starts_with($line, 'INSERT INTO `agent_runs`') || ($sample === null && str_starts_with($line, '('))) {
+                $sample = preg_match_all("/'(eyJpdiI6[A-Za-z0-9+\/=]+)'/", $line, $found) ? end($found[1]) : $sample;
+            }
+
+            $last = trim($line) === '' ? $last : $line;
+        }
+
+        $problems = array_map(fn (string $table) => "The table {$table} is missing.", array_values(array_diff(self::REQUIRED, $made)));
+
+        if (! str_starts_with($last, '-- Dump completed')) {
+            $problems[] = 'The copy is not whole.';
+        }
+
+        if ($sample !== null) {
+            try {
+                Crypt::decryptString($sample);
+            } catch (DecryptException) {
+                $problems[] = 'This server\'s APP_KEY cannot read the data in this backup.';
+            }
+        }
+
+        return $problems;
     }
 
     /** @return list<string> */

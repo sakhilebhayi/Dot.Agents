@@ -202,6 +202,17 @@ jobs:
           # It is called as `if ! snapshot_database`, where bash ignores `set -e` inside the function, so every step
           # that can fail returns non-zero itself, and old snapshots are pruned only after a good one exists.
           snapshot_database() {
+            # On MariaDB the copy is made with the server's own dump tool, read back to the end and checked for every table.
+            # The script is taken from the release that is about to be installed (CI tested exactly that commit).
+            if grep -qE '^DB_CONNECTION="?(mysql|mariadb)"?[[:space:]]*$' .env; then
+              mkdir -p "$HOME/dot-agents-db-snapshots" && chmod 700 "$HOME/dot-agents-db-snapshots" || return 1
+              DB_SNAPSHOT="$HOME/dot-agents-db-snapshots/pre-$MODE-$STAMP.sql.gz"
+              git show origin/main:scripts/deploy/mariadb-copy.php | DEPLOY_PATH="$PWD" OUT="$DB_SNAPSHOT" $PHP > /dev/null || { echo "::error::the MariaDB copy failed"; rm -f "$DB_SNAPSHOT"; return 1; }
+              [ -s "$DB_SNAPSHOT" ] && chmod 600 "$DB_SNAPSHOT" || return 1
+              { ls -1t "$HOME"/dot-agents-db-snapshots/pre-*.sql.gz 2>/dev/null || true; } | tail -n +6 | xargs -r rm -f
+              echo "== Database snapshot: $DB_SNAPSHOT ($(du -h "$DB_SNAPSHOT" | cut -f1))  [restore: artisan down, gunzip -c it into the database with mariadb, artisan up]"
+              return 0
+            fi
             if ! grep -qE '^DB_CONNECTION=("?)sqlite' .env; then echo "== Database snapshot: skipped (not SQLite)"; return 0; fi
             local f; f="$(grep -E '^DB_DATABASE=' .env | tail -1 | cut -d= -f2- | tr -d "\"' ")"
             [ -n "$f" ] || f="database/database.sqlite"

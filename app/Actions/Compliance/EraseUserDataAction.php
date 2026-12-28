@@ -7,6 +7,7 @@ use App\Models\AgentMemory;
 use App\Models\User;
 use App\Services\Governance\AuditService;
 use App\Services\Privacy\RunContentEraser;
+use App\Support\TakeTurns;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -38,7 +39,7 @@ class EraseUserDataAction
 
         $erased = $this->eraser->forUser($subject);
 
-        DB::transaction(function () use ($subject) {
+        TakeTurns::on($subject, function () use ($subject) {
             // .invalid is reserved (RFC 2606): mail to it can never be delivered to anyone.
             $anonymisedEmail = 'erased-'.$subject->id.'@erased.invalid';
             $anonymisedName = 'Erased User #'.$subject->id;
@@ -69,7 +70,7 @@ class EraseUserDataAction
             // What agents kept about this person goes with them.
             AgentMemory::withoutGlobalScopes()->where('user_id', $subject->id)->forceDelete();
             $subject->favouriteAgents()->detach();
-        });
+        }, $subject);
 
         $this->auditService->logUserAction(
             event: 'compliance.data_erased',

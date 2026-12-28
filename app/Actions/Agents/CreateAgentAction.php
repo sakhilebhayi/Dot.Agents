@@ -9,9 +9,10 @@ use App\Models\AgentConfigVersion;
 use App\Models\AgentDepartment;
 use App\Models\AgentDeployment;
 use App\Models\Department;
+use App\Models\Organization;
 use App\Services\Agents\AgentConfig;
 use App\Services\Governance\AuditService;
-use Illuminate\Support\Facades\DB;
+use App\Support\TakeTurns;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
@@ -28,7 +29,10 @@ class CreateAgentAction
             Department::withoutGlobalScopes()->where('organization_id', $data->organizationId)->findOrFail($data->departmentId);
         }
 
-        $deployment = DB::transaction(function () use ($data) {
+        // The plan's number of agents is counted and used in one turn, so two people cannot both take the last place.
+        $deployment = TakeTurns::on(Organization::withoutGlobalScopes()->findOrFail($data->organizationId), function () use ($data) {
+            Gate::authorize('create', [AgentDeployment::class, $data->organizationId]);
+
             $agent = $data->templateId !== null ? Agent::findOrFail($data->templateId) : $this->privateAgent($data);
 
             $deployment = AgentDeployment::create([

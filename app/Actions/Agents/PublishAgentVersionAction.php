@@ -7,7 +7,7 @@ use App\Models\AgentConfigVersion;
 use App\Models\AgentDeployment;
 use App\Services\Agents\AgentConfigReview;
 use App\Services\Governance\AuditService;
-use Illuminate\Support\Facades\DB;
+use App\Support\TakeTurns;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -30,7 +30,12 @@ class PublishAgentVersionAction
             throw ValidationException::withMessages(['publish' => 'Fix what the review marks before publishing.']);
         }
 
-        DB::transaction(function () use ($version, $deployment, $data) {
+        TakeTurns::on($deployment, function () use ($version, $deployment, $data) {
+            // Someone else may have published it, or thrown it away, a moment ago.
+            if ($deployment->versions()->whereKey($version->id)->value('state') !== AgentConfigVersion::DRAFT) {
+                throw new InvalidArgumentException('Only a draft can be published.');
+            }
+
             $deployment->versions()->where('state', AgentConfigVersion::PUBLISHED)->update(['state' => AgentConfigVersion::RETIRED]);
 
             $version->update([
@@ -47,7 +52,7 @@ class PublishAgentVersionAction
                 'status' => in_array($deployment->status, ['draft', 'testing'], true) ? 'active' : $deployment->status,
                 'deployed_at' => $deployment->deployed_at ?? now(),
             ]);
-        });
+        }, $deployment, $version);
 
         $this->audit->logUserAction(
             event: 'agent.version_published',

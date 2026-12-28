@@ -18,8 +18,16 @@ class AuditChain
     {
         $rows = DB::table('audit_logs')->whereNull('entry_hash')->orderBy('id')->limit(self::BATCH)->get();
         $heads = [];
+        $last = DB::table('audit_logs')->whereNotNull('entry_hash')->max('id');
 
-        foreach ($rows as $row) {
+        foreach ($rows as $index => $row) {
+            // A number that is left out may belong to an entry that is still being saved. Sealing past it would break the chain when it lands,
+            // so new entries after a gap wait a minute. SQLite saves one at a time and never leaves such a gap.
+            if ($last !== null && $row->id > $last + 1 && DB::getDriverName() !== 'sqlite' && now()->subMinute()->lt($row->created_at)) {
+                return $index;
+            }
+
+            $last = $row->id;
             $key = (string) $row->organization_id;
             $heads[$key] ??= DB::table('audit_logs')->where('organization_id', $row->organization_id)->whereNotNull('entry_hash')->orderByDesc('id')->value('entry_hash');
 

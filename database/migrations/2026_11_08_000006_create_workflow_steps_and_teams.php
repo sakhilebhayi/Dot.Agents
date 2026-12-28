@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ReferenceIndexes;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -71,20 +72,22 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('agent_team_members');
-        Schema::dropIfExists('agent_teams');
+        ReferenceIndexes::keptFor(['agent_approvals', 'agent_effects', 'workflow_executions'], function (): void {
+            Schema::dropIfExists('agent_team_members');
+            Schema::dropIfExists('agent_teams');
 
-        Schema::table('agent_effects', function (Blueprint $table) {
-            $table->dropIndex(['child_run_id']);
-            $table->dropColumn('child_run_id');
-        });
+            Schema::table('agent_effects', function (Blueprint $table) {
+                $table->dropIndex(['child_run_id']);
+                $table->dropColumn('child_run_id');
+            });
 
-        Schema::table('agent_approvals', fn (Blueprint $table) => $table->dropConstrainedForeignId('workflow_step_id'));
-        Schema::dropIfExists('workflow_steps');
+            Schema::table('agent_approvals', fn (Blueprint $table) => $table->dropConstrainedForeignId('workflow_step_id'));
+            Schema::dropIfExists('workflow_steps');
 
-        Schema::table('workflow_executions', function (Blueprint $table) {
-            $table->dropUnique(['organization_id', 'idempotency_key']);
-            $table->dropColumn(['graph', 'is_test', 'idempotency_key', 'advancing_until']);
+            Schema::table('workflow_executions', function (Blueprint $table) {
+                $table->dropUnique(['organization_id', 'idempotency_key']);
+                $table->dropColumn(['graph', 'is_test', 'idempotency_key', 'advancing_until']);
+            });
         });
     }
 };

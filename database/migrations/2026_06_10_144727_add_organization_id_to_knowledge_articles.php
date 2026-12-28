@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ReferenceIndexes;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -58,15 +59,17 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('knowledge_articles', function (Blueprint $table) {
-            $table->dropIndex('ka_org_published_idx');
-            $table->dropForeign(['organization_id']);
-            $table->dropColumn('organization_id');
+        ReferenceIndexes::keptFor(['knowledge_articles'], function (): void {
+            Schema::table('knowledge_articles', function (Blueprint $table) {
+                $table->dropIndex('ka_org_published_idx');
+                $table->dropForeign(['organization_id']);
+                $table->dropColumn('organization_id');
 
-            if (Schema::hasColumn('knowledge_articles', 'author_id')) {
-                $table->dropForeign(['author_id']);
-                $table->dropColumn('author_id');
-            }
+                if (Schema::hasColumn('knowledge_articles', 'author_id')) {
+                    $table->dropForeign(['author_id']);
+                    $table->dropColumn('author_id');
+                }
+            });
         });
     }
 };

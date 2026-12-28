@@ -5,6 +5,7 @@ namespace App\Actions\Skills;
 use App\Events\SkillScoreRecorded;
 use App\Models\AgentDeployment;
 use App\Models\AgentSkillScore;
+use App\Support\TakeTurns;
 use Illuminate\Support\Facades\Gate;
 
 class RecordSkillScoreAction
@@ -52,46 +53,49 @@ class RecordSkillScoreAction
             ]
         );
 
-        // Increment counters
-        $score->increment('total_executions');
+        // One at a time, so that results that arrive together all count in the averages.
+        TakeTurns::on($score, function () use ($score, $executionStatus, $confidence, $durationMs): void {
+            // Increment counters
+            $score->increment('total_executions');
 
-        match ($executionStatus) {
-            'completed' => $score->increment('successful_executions'),
-            'failed' => $score->increment('failed_executions'),
-            'skipped' => $score->increment('blocked_executions'),
-            default => null,
-        };
+            match ($executionStatus) {
+                'completed' => $score->increment('successful_executions'),
+                'failed' => $score->increment('failed_executions'),
+                'skipped' => $score->increment('blocked_executions'),
+                default => null,
+            };
 
-        // Refresh for recalculation
-        $score->refresh();
+            // Refresh for recalculation
+            $score->refresh();
 
-        $updates = [];
+            $updates = [];
 
-        // Recalculate success rate
-        if ($score->total_executions > 0) {
-            $updates['success_rate'] = round(
-                ($score->successful_executions / $score->total_executions) * 100,
-                2
-            );
-        }
+            // Recalculate success rate
+            if ($score->total_executions > 0) {
+                $updates['success_rate'] = round(
+                    ($score->successful_executions / $score->total_executions) * 100,
+                    2
+                );
+            }
 
-        // Update running average confidence
-        if ($confidence !== null) {
-            $updates['avg_confidence'] = $score->avg_confidence
-                ? round(($score->avg_confidence + $confidence) / 2, 2)
-                : $confidence;
-        }
+            // Update running average confidence
+            if ($confidence !== null) {
+                $updates['avg_confidence'] = $score->avg_confidence
+                    ? round(($score->avg_confidence + $confidence) / 2, 2)
+                    : $confidence;
+            }
 
-        // Update running average duration
-        if ($durationMs !== null) {
-            $updates['avg_duration_ms'] = $score->avg_duration_ms
-                ? round(($score->avg_duration_ms + $durationMs) / 2, 2)
-                : $durationMs;
-        }
+            // Update running average duration
+            if ($durationMs !== null) {
+                $updates['avg_duration_ms'] = $score->avg_duration_ms
+                    ? round(($score->avg_duration_ms + $durationMs) / 2, 2)
+                    : $durationMs;
+            }
 
-        if (! empty($updates)) {
-            $score->update($updates);
-        }
+            if (! empty($updates)) {
+                $score->update($updates);
+            }
+        }, $score);
 
         event(new SkillScoreRecorded($skillId, $deploymentId, $organizationId, $executionStatus, $confidence));
     }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ReferenceIndexes;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -379,20 +380,22 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('social_posts', function (Blueprint $table) {
-            $table->dropForeign(['campaign_id']);
-        });
+        ReferenceIndexes::keptFor(['social_posts'], function (): void {
+            Schema::table('social_posts', function (Blueprint $table) {
+                $table->dropForeign(['campaign_id']);
+            });
 
-        Schema::dropIfExists('social_conversions');
-        Schema::dropIfExists('social_sentiment_scores');
-        Schema::dropIfExists('social_engagements');
-        Schema::dropIfExists('social_reviews');
-        Schema::dropIfExists('social_leads');
-        Schema::dropIfExists('social_messages');
-        Schema::dropIfExists('social_conversations');
-        Schema::dropIfExists('social_campaigns');
-        Schema::dropIfExists('social_posts');
-        Schema::dropIfExists('social_pages');
-        Schema::dropIfExists('social_accounts');
+            Schema::dropIfExists('social_conversions');
+            Schema::dropIfExists('social_sentiment_scores');
+            Schema::dropIfExists('social_engagements');
+            Schema::dropIfExists('social_reviews');
+            Schema::dropIfExists('social_leads');
+            Schema::dropIfExists('social_messages');
+            Schema::dropIfExists('social_conversations');
+            Schema::dropIfExists('social_campaigns');
+            Schema::dropIfExists('social_posts');
+            Schema::dropIfExists('social_pages');
+            Schema::dropIfExists('social_accounts');
+        });
     }
 };

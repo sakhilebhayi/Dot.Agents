@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ReferenceIndexes;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -22,11 +23,13 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (Schema::hasColumn('users', 'infodot_user_uuid')) {
-            Schema::table('users', function (Blueprint $table) {
-                $table->dropUnique(['infodot_user_uuid']);
-                $table->dropColumn('infodot_user_uuid');
-            });
-        }
+        ReferenceIndexes::keptFor(['users'], function (): void {
+            if (Schema::hasColumn('users', 'infodot_user_uuid')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->dropUnique(['infodot_user_uuid']);
+                    $table->dropColumn('infodot_user_uuid');
+                });
+            }
+        });
     }
 };

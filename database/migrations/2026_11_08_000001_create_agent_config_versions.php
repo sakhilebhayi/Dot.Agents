@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ReferenceIndexes;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Crypt;
@@ -74,16 +75,18 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('agent_config_versions');
+        ReferenceIndexes::keptFor(['agent_deployments', 'agents'], function (): void {
+            Schema::dropIfExists('agent_config_versions');
 
-        Schema::table('agent_deployments', function (Blueprint $table) {
-            $table->dropIndex(['owner_id']);
-            $table->dropColumn(['role', 'responsibility', 'owner_id', 'published_version_id', 'autonomy_level']);
-        });
+            Schema::table('agent_deployments', function (Blueprint $table) {
+                $table->dropIndex(['owner_id']);
+                $table->dropColumn(['role', 'responsibility', 'owner_id', 'published_version_id', 'autonomy_level']);
+            });
 
-        Schema::table('agents', function (Blueprint $table) {
-            $table->dropIndex(['organization_id']);
-            $table->dropColumn(['organization_id', 'created_by', 'template']);
+            Schema::table('agents', function (Blueprint $table) {
+                $table->dropIndex(['organization_id']);
+                $table->dropColumn(['organization_id', 'created_by', 'template']);
+            });
         });
     }
 };

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ReferenceIndexes;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -48,10 +49,12 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('agent_messages', function (Blueprint $table) {
-            $table->dropForeign(['organization_id']);
-            $table->dropIndex('agent_messages_org_session_idx');
-            $table->dropColumn('organization_id');
+        ReferenceIndexes::keptFor(['agent_messages'], function (): void {
+            Schema::table('agent_messages', function (Blueprint $table) {
+                $table->dropForeign(['organization_id']);
+                $table->dropIndex('agent_messages_org_session_idx');
+                $table->dropColumn('organization_id');
+            });
         });
     }
 };
