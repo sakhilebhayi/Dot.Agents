@@ -6,7 +6,7 @@
 | on InfoDot's own legal pages and in /.well-known/security.txt.
 */
 return [
-    'operator' => env('LEGAL_OPERATOR', 'InfoDot'),
+    'operator' => env('LEGAL_OPERATOR', 'BluePin Media, trading as BluPin Inc'),
     'operator_url' => env('LEGAL_OPERATOR_URL', 'https://infodot.co.za'),
     'platform_url' => env('LEGAL_PLATFORM_URL', 'https://agents.infodot.co.za'),
 
