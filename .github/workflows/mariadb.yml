@@ -98,6 +98,8 @@ jobs:
         run: |
           sed -e 's|^DB_CONNECTION=.*|DB_CONNECTION=sqlite|' -e "s|^DB_DATABASE=.*|DB_DATABASE=$SOURCE|" .env.example > .env
           php artisan key:generate
+          # The scripts below run as "testing", which has a key of its own. One key, so that the restore check can read what they wrote.
+          sed -i "s|^APP_KEY=.*|$(grep '^APP_KEY=' .env)|" .env.testing; [ "$(grep '^APP_KEY=' .env.testing)" = "$(grep '^APP_KEY=' .env)" ]
           touch "$SOURCE"
           php artisan migrate --force > /dev/null
           php artisan db:seed --class=AgentPlatformSeeder --force > /dev/null && php artisan db:seed --class=EnterpriseSkillsSeeder --force > /dev/null
@@ -112,7 +114,7 @@ jobs:
       - name: The rules of the tables, as MariaDB made them
         run: |
           docker exec mariadb mariadb -h127.0.0.1 -uroot -N -B -e "
-            select 'RULE', 'column', table_name, column_name, column_type, is_nullable from information_schema.columns where table_schema = 'dotagents' order by table_name, ordinal_position;
+            select 'RULE', 'column', table_name, column_name, column_type, is_nullable, ifnull(collation_name, '') from information_schema.columns where table_schema = 'dotagents' order by table_name, ordinal_position;
             select 'RULE', 'json', table_name, constraint_name from information_schema.check_constraints where constraint_schema = 'dotagents' and check_clause like 'json_valid%';
             select 'RULE', 'unique', table_name, index_name, group_concat(column_name order by seq_in_index) from information_schema.statistics where table_schema = 'dotagents' and non_unique = 0 group by table_name, index_name;" | tee rules.tsv
           php scripts/database/check-sqlite-fits.php "$SOURCE" < rules.tsv
@@ -140,14 +142,6 @@ jobs:
         run: |
           touch "$PWD/database/race.sqlite"; export DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/race.sqlite"
           php artisan migrate --force > /dev/null && APP_ENV=testing php tests/fixtures/agents-race.php
-      - name: TEMPORARY - the code as it is live now, on SQLite and on MariaDB
-        if: ${{ !cancelled() }}
-        continue-on-error: true
-        run: |
-          git fetch -q --depth=1 origin main && git checkout -q FETCH_HEAD -- app
-          echo "== SQLite"; APP_ENV=testing DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/race.sqlite" php tests/fixtures/agents-race.php || true
-          echo "== MariaDB"; APP_ENV=testing DB_CONNECTION=mysql DB_DATABASE=dotagents php tests/fixtures/agents-race.php || true
-          git checkout -q HEAD -- app
       - name: The set-up can be undone and made again
         if: ${{ !cancelled() }}
         env:
