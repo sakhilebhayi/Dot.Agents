@@ -62,7 +62,9 @@ jobs:
           # Every test file belongs to exactly one part: every third file of the sorted list.
           mapfile -t FILES < <(find tests/Unit tests/Feature tests/Architecture packages/*/tests -name '*Test.php' | LC_ALL=C sort | awk 'NR % 3 == ${{ matrix.part }} - 1')
           echo "${#FILES[@]} files"
-          vendor/bin/phpunit --configuration=phpunit.mariadb.xml --colors=never "${FILES[@]}"
+          TESTS_KEEP_DATABASE=1 vendor/bin/phpunit --configuration=phpunit.mariadb.xml --colors=never "${FILES[@]}"
+          # A suite that quietly ran on SQLite would leave this database empty.
+          MADE=$(docker exec mariadb mariadb -h127.0.0.1 -uroot -N -e "select count(*) from information_schema.tables where table_schema = 'testing'"); echo "$MADE tables made in MariaDB"; [ "$MADE" -ge 100 ]
 
   move:
     name: Move SQLite data to MariaDB and compare
@@ -99,7 +101,7 @@ jobs:
           touch "$SOURCE"
           php artisan migrate --force > /dev/null
           php artisan db:seed --class=AgentPlatformSeeder --force > /dev/null && php artisan db:seed --class=EnterpriseSkillsSeeder --force > /dev/null
-          for _ in 1; do APP_ENV=testing php tests/fixtures/agents-race.php > /dev/null || true; done   # the script's own businesses, agents and runs
+          APP_ENV=testing DB_CONNECTION=sqlite DB_DATABASE="$SOURCE" php tests/fixtures/agents-race.php > /dev/null || true   # the script's own businesses, agents and runs
           # Letters outside latin1, a time that British summer time skips, and an hour it repeats.
           php -r '$d = new PDO("sqlite:".getenv("SOURCE")); $d->exec("update users set name = \x27Zoë Đặng 名前 😀\x27, created_at = \x272026-03-29 01:30:00\x27, updated_at = \x272026-10-25 01:30:00\x27 where id = (select min(id) from users)");'
           php tests/fixtures/fill-empty-tables.php "$SOURCE"

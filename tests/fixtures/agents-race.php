@@ -146,7 +146,7 @@ $say = function (string $what, int $round, bool $ok, array $said, string $found,
 
 for ($round = 1; $round <= 2; $round++) {
     $owner = User::factory()->create();
-    $business = Organization::factory()->create(['owner_id' => $owner->id, 'plan' => 'race']);
+    $business = Organization::factory()->create(['owner_id' => $owner->id, 'plan' => 'race', 'domain' => Str::uuid().'.test']);
     $business->users()->attach($owner->id, ['role' => 'owner', 'is_primary' => true, 'joined_at' => now()]);
     session(['current_organization_id' => $business->id]);
     Auth::setUser($owner);
