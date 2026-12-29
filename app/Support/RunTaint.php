@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\AgentRun;
+use Illuminate\Support\Facades\DB;
 
 /** What a run has been exposed to. It only ever grows, and it is stored as bits on the run. */
 final class RunTaint
@@ -19,7 +20,9 @@ final class RunTaint
     public static function add(AgentRun $run, int $flag): void
     {
         if (! self::has($run, $flag)) {
-            $run->update(['taint' => $run->taint | $flag]);
+            // Added in the database, so a mark set by a teammate a moment ago stays.
+            AgentRun::whereKey($run->id)->update(['taint' => DB::raw('taint | '.$flag)]);
+            $run->forceFill(['taint' => $run->taint | $flag])->syncOriginalAttribute('taint');
         }
     }
 

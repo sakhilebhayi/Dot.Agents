@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ReferenceIndexes;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -216,8 +217,8 @@ return new class extends Migration
             $table->softDeletes();
             $table->timestamps();
 
-            $table->index(['social_conversation_id', 'direction', 'created_at']);
-            $table->index(['organization_id', 'is_ai_generated', 'requires_approval']);
+            $table->index(['social_conversation_id', 'direction', 'created_at'], 'social_messages_conversation_direction_index');
+            $table->index(['organization_id', 'is_ai_generated', 'requires_approval'], 'social_messages_approval_index');
         });
 
         // ── Social Leads ─────────────────────────────────────────────────────
@@ -320,8 +321,8 @@ return new class extends Migration
             $table->json('metadata')->nullable();
             $table->timestamps();
 
-            $table->index(['organization_id', 'platform', 'engagement_date']);
-            $table->index(['social_post_id', 'engagement_type', 'engagement_date']);
+            $table->index(['organization_id', 'platform', 'engagement_date'], 'social_engagements_org_platform_date_index');
+            $table->index(['social_post_id', 'engagement_type', 'engagement_date'], 'social_engagements_post_type_date_index');
         });
 
         // ── Social Sentiment Scores ──────────────────────────────────────────
@@ -346,8 +347,8 @@ return new class extends Migration
             $table->timestamp('scored_at');
             $table->timestamps();
 
-            $table->index(['organization_id', 'sentiment', 'scored_at']);
-            $table->index(['organization_id', 'requires_escalation']);
+            $table->index(['organization_id', 'sentiment', 'scored_at'], 'social_sentiment_org_scored_index');
+            $table->index(['organization_id', 'requires_escalation'], 'social_sentiment_org_escalation_index');
         });
 
         // ── Social Conversions ───────────────────────────────────────────────
@@ -372,27 +373,29 @@ return new class extends Migration
             $table->timestamp('converted_at');
             $table->timestamps();
 
-            $table->index(['organization_id', 'conversion_type', 'converted_at']);
+            $table->index(['organization_id', 'conversion_type', 'converted_at'], 'social_conversions_org_type_index');
             $table->index(['organization_id', 'platform']);
         });
     }
 
     public function down(): void
     {
-        Schema::table('social_posts', function (Blueprint $table) {
-            $table->dropForeign(['campaign_id']);
-        });
+        ReferenceIndexes::keptFor(['social_posts'], function (): void {
+            Schema::table('social_posts', function (Blueprint $table) {
+                $table->dropForeign(['campaign_id']);
+            });
 
-        Schema::dropIfExists('social_conversions');
-        Schema::dropIfExists('social_sentiment_scores');
-        Schema::dropIfExists('social_engagements');
-        Schema::dropIfExists('social_reviews');
-        Schema::dropIfExists('social_leads');
-        Schema::dropIfExists('social_messages');
-        Schema::dropIfExists('social_conversations');
-        Schema::dropIfExists('social_campaigns');
-        Schema::dropIfExists('social_posts');
-        Schema::dropIfExists('social_pages');
-        Schema::dropIfExists('social_accounts');
+            Schema::dropIfExists('social_conversions');
+            Schema::dropIfExists('social_sentiment_scores');
+            Schema::dropIfExists('social_engagements');
+            Schema::dropIfExists('social_reviews');
+            Schema::dropIfExists('social_leads');
+            Schema::dropIfExists('social_messages');
+            Schema::dropIfExists('social_conversations');
+            Schema::dropIfExists('social_campaigns');
+            Schema::dropIfExists('social_posts');
+            Schema::dropIfExists('social_pages');
+            Schema::dropIfExists('social_accounts');
+        });
     }
 };

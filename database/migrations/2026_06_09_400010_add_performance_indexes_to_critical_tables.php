@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ReferenceIndexes;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -62,23 +63,25 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('agent_tasks', function (Blueprint $table) {
-            $table->dropIndexIfExists('agent_tasks_org_created_at_idx');
-        });
+        ReferenceIndexes::keptFor(['agent_tasks', 'audit_logs', 'decision_logs', 'security_events'], function (): void {
+            Schema::table('agent_tasks', function (Blueprint $table) {
+                $table->dropIndex('agent_tasks_org_created_at_idx');
+            });
 
-        Schema::table('security_events', function (Blueprint $table) {
-            $table->dropIndexIfExists('security_events_org_created_at_idx');
-            $table->dropIndexIfExists('security_events_org_type_status_idx');
-        });
+            Schema::table('security_events', function (Blueprint $table) {
+                $table->dropIndex('security_events_org_created_at_idx');
+                $table->dropIndex('security_events_org_type_status_idx');
+            });
 
-        Schema::table('decision_logs', function (Blueprint $table) {
-            $table->dropIndexIfExists('decision_logs_org_created_at_idx');
-            $table->dropIndexIfExists('decision_logs_deployment_created_at_idx');
-        });
+            Schema::table('decision_logs', function (Blueprint $table) {
+                $table->dropIndex('decision_logs_org_created_at_idx');
+                $table->dropIndex('decision_logs_deployment_created_at_idx');
+            });
 
-        Schema::table('audit_logs', function (Blueprint $table) {
-            $table->dropIndexIfExists('audit_logs_org_created_at_idx');
-            $table->dropIndexIfExists('audit_logs_org_event_idx');
+            Schema::table('audit_logs', function (Blueprint $table) {
+                $table->dropIndex('audit_logs_org_created_at_idx');
+                $table->dropIndex('audit_logs_org_event_idx');
+            });
         });
     }
 };

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ReferenceIndexes;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -52,15 +53,17 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('decision_logs', function (Blueprint $table) {
-            $table->dropIndex(['input_hash']);
-            $table->dropColumn(['input_hash', 'model_used']);
-        });
+        ReferenceIndexes::keptFor(['agents', 'decision_logs'], function (): void {
+            Schema::table('decision_logs', function (Blueprint $table) {
+                $table->dropIndex(['input_hash']);
+                $table->dropColumn(['input_hash', 'model_used']);
+            });
 
-        Schema::table('agents', function (Blueprint $table) {
-            $table->dropIndex(['maturity_level']);
-            $table->dropIndex(['dwca_certification_level']);
-            $table->dropColumn(['maturity_level', 'dwca_certified_at', 'dwca_certification_level']);
+            Schema::table('agents', function (Blueprint $table) {
+                $table->dropIndex(['maturity_level']);
+                $table->dropIndex(['dwca_certification_level']);
+                $table->dropColumn(['maturity_level', 'dwca_certified_at', 'dwca_certification_level']);
+            });
         });
     }
 };

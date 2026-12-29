@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ReferenceIndexes;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -166,29 +167,31 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('agent_skill_scores');
-        Schema::dropIfExists('agent_skill_audits');
-        Schema::dropIfExists('agent_skill_approvals');
-        Schema::dropIfExists('agent_skill_requirements');
-        Schema::dropIfExists('agent_skill_permissions');
+        ReferenceIndexes::keptFor(['agent_skills'], function (): void {
+            Schema::dropIfExists('agent_skill_scores');
+            Schema::dropIfExists('agent_skill_audits');
+            Schema::dropIfExists('agent_skill_approvals');
+            Schema::dropIfExists('agent_skill_requirements');
+            Schema::dropIfExists('agent_skill_permissions');
 
-        Schema::table('agent_skills', function (Blueprint $table) {
-            $table->dropIndex('idx_skills_dept_risk');
-            $table->dropIndex('idx_skills_approval_risk');
-            $table->dropColumn([
-                'department',
-                'agent_type',
-                'output_type',
-                'risk_level',
-                'approval_required',
-                'audit_required',
-                'delegation_capable',
-                'required_permissions',
-                'required_data_sources',
-                'governance_rules',
-                'confidence_score',
-                'sla_target',
-            ]);
+            Schema::table('agent_skills', function (Blueprint $table) {
+                $table->dropIndex('idx_skills_dept_risk');
+                $table->dropIndex('idx_skills_approval_risk');
+                $table->dropColumn([
+                    'department',
+                    'agent_type',
+                    'output_type',
+                    'risk_level',
+                    'approval_required',
+                    'audit_required',
+                    'delegation_capable',
+                    'required_permissions',
+                    'required_data_sources',
+                    'governance_rules',
+                    'confidence_score',
+                    'sla_target',
+                ]);
+            });
         });
     }
 };

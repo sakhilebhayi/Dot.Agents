@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ReferenceIndexes;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -48,16 +49,18 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('agent_memories', function (Blueprint $table) {
-            $table->dropIndex(['organization_id', 'status', 'scope']);
-            $table->dropConstrainedForeignId('agent_run_id');
-            $table->dropColumn(['scope', 'status', 'source']);
-        });
+        ReferenceIndexes::keptFor(['agent_memories', 'knowledge_articles'], function (): void {
+            Schema::table('agent_memories', function (Blueprint $table) {
+                $table->dropIndex(['organization_id', 'status', 'scope']);
+                $table->dropConstrainedForeignId('agent_run_id');
+                $table->dropColumn(['scope', 'status', 'source']);
+            });
 
-        Schema::dropIfExists('knowledge_chunks');
+            Schema::dropIfExists('knowledge_chunks');
 
-        Schema::table('knowledge_articles', function (Blueprint $table) {
-            $table->dropColumn(['index_status', 'index_error', 'indexed_at', 'file_name']);
+            Schema::table('knowledge_articles', function (Blueprint $table) {
+                $table->dropColumn(['index_status', 'index_error', 'indexed_at', 'file_name']);
+            });
         });
     }
 };

@@ -4,6 +4,8 @@ namespace App\Actions\Ecosystem;
 
 use App\Models\Team;
 use App\Models\User;
+use App\Support\TakeTurns;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -46,7 +48,7 @@ class SyncTeamsFromInfoDot
         $refused = $named->filter(fn ($t) => array_key_exists('entitled', $t) && $t['entitled'] !== true);
         $listed = $named->diffKeys($refused);
 
-        DB::transaction(function () use ($user, $named, $listed, $identity, $followActive) {
+        TakeTurns::on($user, function () use ($user, $named, $listed, $identity, $followActive) {
             foreach ($listed as $uuid => $info) {
                 $this->apply($user, (string) $uuid, $info);
                 $this->forgetCachedTeams($user);
@@ -65,7 +67,7 @@ class SyncTeamsFromInfoDot
             }
 
             app(SyncOrganizationsFromInfoDot::class)($user, $listed, is_string($active) ? $active : null, $named->keys()->map(fn ($uuid) => (string) $uuid)->all(), $followActive);
-        });
+        }, $user);
     }
 
     /** Membership checks read relations cached on the model; reload after changing them. */
@@ -87,12 +89,17 @@ class SyncTeamsFromInfoDot
                 return;
             }
 
-            $team = Team::forceCreate([
-                'user_id' => $user->id,
-                'name' => (string) ($info['name'] ?? 'Company'),
-                'personal_team' => false,
-                'infodot_team_uuid' => $uuid,
-            ]);
+            try {
+                $team = DB::transaction(fn () => Team::forceCreate([
+                    'user_id' => $user->id,
+                    'name' => (string) ($info['name'] ?? 'Company'),
+                    'personal_team' => false,
+                    'infodot_team_uuid' => $uuid,
+                ]));
+            } catch (UniqueConstraintViolationException) {
+                // A colleague signed in at the same moment and made it: this person joins it.
+                $team = Team::where('infodot_team_uuid', $uuid)->firstOrFail();
+            }
         } elseif (filled($info['name'] ?? null) && $team->name !== $info['name']) {
             $team->forceFill(['name' => $info['name']])->save();
         }

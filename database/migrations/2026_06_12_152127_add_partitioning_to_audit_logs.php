@@ -1,7 +1,7 @@
 <?php
 
+use App\Support\ReferenceIndexes;
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -27,46 +27,19 @@ return new class extends Migration
             // Index already exists — acceptable in re-run scenarios
         }
 
-        // Partitioning is MySQL-only
-        if (DB::getDriverName() !== 'mysql') {
-            return;
-        }
-
-        DB::statement(<<<'SQL'
-            ALTER TABLE audit_logs
-            PARTITION BY RANGE (YEAR(created_at) * 100 + MONTH(created_at)) (
-                PARTITION p_before_2025 VALUES LESS THAN (202501),
-                PARTITION p_2025_01    VALUES LESS THAN (202502),
-                PARTITION p_2025_02    VALUES LESS THAN (202503),
-                PARTITION p_2025_03    VALUES LESS THAN (202504),
-                PARTITION p_2025_04    VALUES LESS THAN (202505),
-                PARTITION p_2025_05    VALUES LESS THAN (202506),
-                PARTITION p_2025_06    VALUES LESS THAN (202507),
-                PARTITION p_2025_07    VALUES LESS THAN (202508),
-                PARTITION p_2025_08    VALUES LESS THAN (202509),
-                PARTITION p_2025_09    VALUES LESS THAN (202510),
-                PARTITION p_2025_10    VALUES LESS THAN (202511),
-                PARTITION p_2025_11    VALUES LESS THAN (202512),
-                PARTITION p_2025_12    VALUES LESS THAN (202601),
-                PARTITION p_future     VALUES LESS THAN MAXVALUE
-            )
-        SQL);
+        // Never split into parts: MySQL and MariaDB refuse that for a table with references, and audit_logs has them.
     }
 
     public function down(): void
     {
-        try {
-            Schema::table('audit_logs', function ($table) {
-                $table->dropIndex('audit_logs_created_at_index');
-            });
-        } catch (Exception $e) {
-            // Index did not exist
-        }
-
-        if (DB::getDriverName() !== 'mysql') {
-            return;
-        }
-
-        DB::statement('ALTER TABLE audit_logs REMOVE PARTITIONING');
+        ReferenceIndexes::keptFor(['audit_logs'], function (): void {
+            try {
+                Schema::table('audit_logs', function ($table) {
+                    $table->dropIndex('audit_logs_created_at_index');
+                });
+            } catch (Exception $e) {
+                // Index did not exist
+            }
+        });
     }
 };

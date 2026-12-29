@@ -38,13 +38,15 @@ class InstallAgentPluginAction
             return $existing;
         }
 
-        $installation = AgentPluginInstallation::create([
-            'plugin_id' => $plugin->id,
-            'organization_id' => $organization->id,
+        $installation = AgentPluginInstallation::createOrFirst(['plugin_id' => $plugin->id, 'organization_id' => $organization->id], [
             'installed_by' => auth()->id(),
             'config' => $config,
             'installed_at' => now(),
         ]);
+
+        if (! $installation->wasRecentlyCreated) {
+            return $installation;
+        }
 
         $this->auditService->logUserAction(
             event: 'marketplace.plugin_installed',

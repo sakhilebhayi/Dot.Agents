@@ -4,6 +4,8 @@ namespace App\Actions\Ecosystem;
 
 use App\Models\Organization;
 use App\Models\User;
+use App\Support\TakeTurns;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -44,7 +46,7 @@ class SyncOrganizationsFromInfoDot
     {
         $named ??= $listed->keys()->map(fn ($k) => (string) $k)->all();
 
-        DB::transaction(function () use ($user, $listed, $currentUuid, $named, $followActive) {
+        TakeTurns::on($user, function () use ($user, $listed, $currentUuid, $named, $followActive) {
             foreach ($listed as $uuid => $info) {
                 if (is_array($info)) {
                     $this->apply($user, (string) $uuid, $info);
@@ -56,7 +58,7 @@ class SyncOrganizationsFromInfoDot
             if ($followActive) {
                 $this->selectCurrent($user, $currentUuid, $listed, collect($named));
             }
-        });
+        }, $user);
     }
 
     /**
@@ -72,7 +74,12 @@ class SyncOrganizationsFromInfoDot
                 return;
             }
 
-            $organization = $this->create($user, $uuid, (string) ($info['name'] ?? 'Company'));
+            try {
+                $organization = DB::transaction(fn () => $this->create($user, $uuid, (string) ($info['name'] ?? 'Company')));
+            } catch (UniqueConstraintViolationException) {
+                // A colleague signed in at the same moment and made it: this person joins it. Or another company took the short name just now.
+                $organization = Organization::where('infodot_team_uuid', $uuid)->first() ?? $this->create($user, $uuid, (string) ($info['name'] ?? 'Company'));
+            }
         } elseif (filled($info['name'] ?? null) && $organization->name !== $info['name']) {
             $organization->forceFill(['name' => Str::limit((string) $info['name'], 255, '')])->save();
         }

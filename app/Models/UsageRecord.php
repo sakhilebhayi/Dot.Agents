@@ -28,7 +28,7 @@ class UsageRecord extends Model
         'recorded_date' => 'date',
         'quantity' => 'integer',
         'unit_cost' => 'decimal:8',
-        'total_cost' => 'decimal:4',
+        'total_cost' => 'decimal:6',
     ];
 
     /** @return BelongsTo<Organization, $this> */

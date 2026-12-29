@@ -322,7 +322,10 @@ class ConnectBusinessContextTest extends TestCase
         $work();
         $this->counting = false;
 
-        return array_values(array_filter($this->writes, fn (string $sql) => preg_match('/^\s*delete from "(memberships|organization_user)"/i', $sql) === 1));
+        // MariaDB writes names between backticks.
+        $writes = array_map(fn (string $sql) => str_replace('`', '"', $sql), $this->writes);
+
+        return array_values(array_filter($writes, fn (string $sql) => preg_match('/^\s*delete from "(memberships|organization_user)"/i', $sql) === 1));
     }
 
     /** One request by the signed-in person, with the browser session, handed straight to the middleware as if it had arrived at $route. */

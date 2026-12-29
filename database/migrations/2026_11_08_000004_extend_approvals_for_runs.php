@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ReferenceIndexes;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -47,14 +48,16 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('approval_rules');
-        Schema::dropIfExists('agent_approval_events');
+        ReferenceIndexes::keptFor(['agent_approvals'], function (): void {
+            Schema::dropIfExists('approval_rules');
+            Schema::dropIfExists('agent_approval_events');
 
-        Schema::table('agent_approvals', function (Blueprint $table) {
-            $table->dropIndex(['organization_id', 'status', 'expires_at']);
-            $table->dropConstrainedForeignId('agent_effect_id');
-            $table->dropConstrainedForeignId('agent_run_id');
-            $table->dropColumn(['action_hash', 'gate_code']);
+            Schema::table('agent_approvals', function (Blueprint $table) {
+                $table->dropIndex(['organization_id', 'status', 'expires_at']);
+                $table->dropConstrainedForeignId('agent_effect_id');
+                $table->dropConstrainedForeignId('agent_run_id');
+                $table->dropColumn(['action_hash', 'gate_code']);
+            });
         });
     }
 };

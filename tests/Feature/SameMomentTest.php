@@ -15,11 +15,13 @@ use App\Models\Organization;
 use App\Models\UsageBudget;
 use App\Models\User;
 use App\Services\Agents\AgentConfig;
+use App\Services\Governance\AuditChain;
 use App\Services\Insights\BudgetWatch;
 use App\Support\TakeTurns;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
@@ -78,6 +80,37 @@ class SameMomentTest extends TestCase
         $this->assertSame(2, $told());
     }
 
+    public function test_keys_from_outside_that_differ_in_capitals_or_accents_are_different_requests(): void
+    {
+        $start = fn (string $key) => app(StartRunAction::class)->execute($this->agent, new StartRunData('Do this', idempotencyKey: $key, deferred: true))->id;
+
+        $this->assertSame($start('order-a'), $start('order-a'));
+        $this->assertCount(3, array_unique([$start('order-a'), $start('ORDER-A'), $start('ordér-a')]));
+    }
+
+    public function test_an_entry_still_being_saved_is_not_sealed_past(): void
+    {
+        $entry = fn (int $id) => DB::table('audit_logs')->insert(['id' => $id, 'uuid' => "entry-{$id}", 'organization_id' => $this->business->id, 'event' => 'x', 'event_category' => 'system', 'description' => "Entry {$id}", 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('audit_logs')->delete();
+        $entry(1000);
+        app(AuditChain::class)->seal();
+        $entry(1002); // 1001 is still on its way
+
+        $this->assertSame(DB::getDriverName() === 'sqlite' ? 1 : 0, app(AuditChain::class)->seal());
+
+        if (DB::getDriverName() !== 'sqlite') {
+            $entry(1001);
+            $this->assertSame(2, app(AuditChain::class)->seal());
+        }
+        $this->assertSame([], app(AuditChain::class)->verify());
+
+        // A number that nothing will ever fill holds nobody up for longer than a minute.
+        $entry(1010);
+        $this->travel(2)->minutes();
+        $this->assertSame(1, app(AuditChain::class)->seal());
+        $this->assertSame([], app(AuditChain::class)->verify());
+    }
+
     public function test_an_account_made_on_another_screen_a_moment_ago_is_used(): void
     {
         $uuid = '11111111-1111-4111-8111-111111111111';
@@ -86,6 +119,24 @@ class SameMomentTest extends TestCase
         $this->assertTrue($made->is(app(ProvisionUserFromInfoDot::class)->create('new@example.test', 'New Person', $uuid)));
         // The same address with another InfoDot identity is not the same person.
         $this->assertThrows(fn () => app(ProvisionUserFromInfoDot::class)->create('new@example.test', 'Someone', '22222222-2222-4222-8222-222222222222'));
+    }
+
+    public function test_a_mariadb_copy_is_read_to_the_end_before_it_is_trusted(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'copy').'.sql.gz';
+        $tables = ['migrations', 'users', 'organizations', 'agent_deployments', 'agent_config_versions', 'agent_runs', 'agent_run_steps', 'agent_effects', 'agent_approvals', 'audit_logs'];
+        $write = fn (array $tables, string $secret, string $end) => file_put_contents($file, gzencode(implode("\n", array_map(fn ($name) => "CREATE TABLE `{$name}` (", $tables))."\nINSERT INTO `agent_runs` VALUES (1,'{$secret}');\n{$end}\n"));
+        $end = '-- Dump completed on 2026-12-29  1:00:00';
+
+        $write($tables, Crypt::encryptString('Hello'), $end);
+        $this->artisan('agents:verify-restore', ['file' => $file])->assertSuccessful();
+        $write($tables, Crypt::encryptString('Hello'), '-- half way');
+        $this->artisan('agents:verify-restore', ['file' => $file])->expectsOutputToContain('not whole')->assertFailed();
+        $write(array_slice($tables, 1), Crypt::encryptString('Hello'), $end);
+        $this->artisan('agents:verify-restore', ['file' => $file])->expectsOutputToContain('migrations is missing')->assertFailed();
+        $write($tables, 'eyJpdiI6bm90IG91cnM=', $end);
+        $this->artisan('agents:verify-restore', ['file' => $file])->expectsOutputToContain('cannot read the data')->assertFailed();
+        unlink($file);
     }
 
     /** On a database of its own: inside another transaction, as every other test here is, nothing is tried again. */
