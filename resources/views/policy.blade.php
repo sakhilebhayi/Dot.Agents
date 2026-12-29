@@ -39,7 +39,7 @@
     @endphp
     <header class="legal-head">
         <h1>Privacy Policy</h1>
-        <p class="legal-date">Last updated: December 1, 2026</p>
+        <p class="legal-date">Last updated: December 29, 2026</p>
         <p class="legal-lede">
             What Dot.Agents collects, where it goes, how long it is kept and how to have it removed. Every statement
             here describes what the platform does today.
