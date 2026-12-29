@@ -263,6 +263,8 @@ class CommandCentreDashboardTest extends TestCase
 
     public function test_the_lamp_strip_counts_only_this_businesss_records_and_the_chart_names_its_busiest_day(): void
     {
+        $this->travelTo(now()->setTime(12, 0)); // an hour ago is today, whatever time the tests run
+
         $agent = $this->agent();
         $this->hold($agent);
         $this->work($agent, AgentRun::FAILED, ['finished_at' => now()->subHour(), 'error_message' => 'x']);
