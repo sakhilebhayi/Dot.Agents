@@ -4,8 +4,10 @@ namespace App\Actions\Agents;
 
 use App\DTOs\Agents\SaveCustomToolData;
 use App\Models\CustomTool;
+use App\Models\Organization;
 use App\Services\Http\UnsafeUrl;
 use App\Services\Http\UrlGuard;
+use App\Support\TakeTurns;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 
@@ -24,21 +26,24 @@ class SaveCustomToolAction
 
         $this->check($data);
 
-        $version = (int) CustomTool::where('organization_id', $data->organizationId)->where('key', $data->key)->max('version') + 1;
+        // One number for each version, also when two people save at once.
+        return TakeTurns::on(Organization::withoutGlobalScopes()->findOrFail($data->organizationId), function () use ($data) {
+            $version = (int) CustomTool::where('organization_id', $data->organizationId)->where('key', $data->key)->max('version') + 1;
 
-        return CustomTool::create([
-            'organization_id' => $data->organizationId,
-            'key' => $data->key,
-            'version' => $version,
-            'label' => $data->label,
-            'description' => $data->description,
-            'method' => $data->method,
-            'url' => $data->url,
-            'headers' => $data->headers,
-            'input_schema' => $data->inputSchema,
-            'reads_sensitive' => $data->readsSensitive,
-            'created_by' => $data->actor->id,
-        ]);
+            return CustomTool::create([
+                'organization_id' => $data->organizationId,
+                'key' => $data->key,
+                'version' => $version,
+                'label' => $data->label,
+                'description' => $data->description,
+                'method' => $data->method,
+                'url' => $data->url,
+                'headers' => $data->headers,
+                'input_schema' => $data->inputSchema,
+                'reads_sensitive' => $data->readsSensitive,
+                'created_by' => $data->actor->id,
+            ]);
+        });
     }
 
     private function check(SaveCustomToolData $data): void
