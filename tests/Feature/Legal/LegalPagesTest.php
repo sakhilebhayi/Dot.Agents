@@ -20,7 +20,7 @@ class LegalPagesTest extends TestCase
         $response = $this->get($path)->assertOk();
 
         $response->assertDontSee('dotagents.com');
-        $response->assertSee('Last updated: December 1, 2026');
+        $response->assertSee('Last updated: December 29, 2026');
         $response->assertSee(config('legal.emails.privacy'));
         $response->assertSee(config('legal.emails.security'));
         $response->assertSee(config('legal.emails.support'));

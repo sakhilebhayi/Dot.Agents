@@ -38,13 +38,14 @@
     @endphp
     <header class="legal-head">
         <h1>Terms of Service</h1>
-        <p class="legal-date">Last updated: December 1, 2026</p>
+        <p class="legal-date">Last updated: December 29, 2026</p>
     </header>
 
     <nav class="legal-toc" aria-labelledby="in-this-document">
         <h2 id="in-this-document">In this document</h2>
         <ol>
             @foreach([
+                ['#guidance',          'Please read this first'],
                 ['#acceptance',        '1. Acceptance of Terms'],
                 ['#description',       '2. Description of Service'],
                 ['#accounts',          '3. Accounts & Access'],
@@ -67,6 +68,15 @@
     </nav>
 
     <div class="legal-body">
+        <section id="guidance">
+            <h2>Please read this first: general guidance, not advice</h2>
+            <p><strong>Dot.Agents is a tool to help with your work. Any guidance, templates, examples, calculations and suggestions in it, including what an agent writes, are general information. They are not financial, investment, tax, legal, accounting or other professional advice, and they are not business advice written for your situation.</strong></p>
+            <p><strong>The guidance has not been tested in real businesses.</strong> Unless a page says otherwise, we have not tried this content out in real businesses, and we do not promise that it suits you or that it will bring a particular result.</p>
+            <p><strong>Ask a professional.</strong> Rules and facts change, and we can make mistakes. Check the official source, and speak to a registered professional who knows your situation before a decision that matters.</p>
+            <p><strong>You decide.</strong> You are responsible for your decisions and for what happens in your business.</p>
+            <p>As far as the law allows, we are not liable for loss or damage that comes from relying on this content. Nothing in these Terms takes away a right that the law says cannot be taken away, including your rights under the Consumer Protection Act, and nothing here excludes liability for our own gross negligence.</p>
+        </section>
+
         <section id="acceptance">
             <h2><span class="legal-num">1</span> Acceptance of Terms</h2>
             <p>Dot.Agents, at {{ parse_url($legal['platform_url'], PHP_URL_HOST) }}, is part of the Dot ecosystem operated by {{ $legal['operator'] }} (<strong>"we"</strong>, <strong>"us"</strong>). By accessing or using the Dot.Agents platform (the <strong>"Service"</strong>), you (<strong>"Customer"</strong> or <strong>"User"</strong>) agree to be bound by these Terms of Service (<strong>"Terms"</strong>). If you are entering into these Terms on behalf of an organization, you represent and warrant that you have the authority to bind that organization.</p>
