@@ -5,7 +5,9 @@ namespace App\Actions\Agents;
 use App\DTOs\Agents\SaveBusinessTemplateData;
 use App\Models\AgentDeployment;
 use App\Models\BusinessTemplate;
+use App\Models\Organization;
 use App\Models\User;
+use App\Support\TakeTurns;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
 
@@ -18,16 +20,19 @@ class SaveBusinessTemplateAction
 
         $version = $agent->draftVersion()->first() ?? $agent->publishedVersion;
 
-        return BusinessTemplate::create([
-            'organization_id' => $agent->organization_id,
-            'name' => $data->name,
-            'version' => (int) BusinessTemplate::where('organization_id', $agent->organization_id)->where('name', $data->name)->max('version') + 1,
-            'role' => $agent->role,
-            'responsibility' => $agent->responsibility,
-            'summary' => $data->summary,
-            'config' => [...$version->settings(), 'knowledge' => []],
-            'created_by' => $data->actor->id,
-        ]);
+        // One number for each version, also when two people save at once.
+        return TakeTurns::on(Organization::withoutGlobalScopes()->findOrFail($agent->organization_id), function () use ($agent, $version, $data) {
+            return BusinessTemplate::create([
+                'organization_id' => $agent->organization_id,
+                'name' => $data->name,
+                'version' => (int) BusinessTemplate::where('organization_id', $agent->organization_id)->where('name', $data->name)->max('version') + 1,
+                'role' => $agent->role,
+                'responsibility' => $agent->responsibility,
+                'summary' => $data->summary,
+                'config' => [...$version->settings(), 'knowledge' => []],
+                'created_by' => $data->actor->id,
+            ]);
+        });
     }
 
     public function remove(User $actor, int $organizationId, string $name): void

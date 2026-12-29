@@ -40,7 +40,13 @@ class BudgetWatch
             return;
         }
 
-        $budget->update(['warned_for' => now()->format('Y-m')]);
+        // Whoever marks the month tells the people, so runs that end together do not all tell them.
+        $month = now()->format('Y-m');
+        $first = UsageBudget::whereKey($budget->id)->where(fn ($query) => $query->whereNull('warned_for')->orWhere('warned_for', '!=', $month))->update(['warned_for' => $month]);
+
+        if ($first !== 1) {
+            return;
+        }
 
         Notification::send($this->payers($organizationId), new BudgetNotification($spent, (float) $budget->monthly_limit, $organizationId));
     }
