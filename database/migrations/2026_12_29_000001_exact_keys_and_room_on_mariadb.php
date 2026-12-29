@@ -18,6 +18,13 @@ return new class extends Migration
 
     public function up(): void
     {
+        // Every database but SQLite rounds to the decimals a column has.
+        if (DB::getDriverName() !== 'sqlite') {
+            foreach (self::COSTS as $table => $column) {
+                Schema::table($table, fn (Blueprint $t) => $t->decimal($column, 12, 6)->default(0)->change());
+            }
+        }
+
         if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
             return;
         }
@@ -25,10 +32,6 @@ return new class extends Migration
         foreach (self::EXACT as $table => $column) {
             $is = collect(Schema::getColumns($table))->firstWhere('name', $column);
             DB::statement("alter table `{$table}` modify `{$column}` {$is['type']} character set utf8mb4 collate utf8mb4_bin ".($is['nullable'] ? 'null' : 'not null'));
-        }
-
-        foreach (self::COSTS as $table => $column) {
-            Schema::table($table, fn (Blueprint $t) => $t->decimal($column, 12, 6)->default(0)->change());
         }
 
         Schema::table('agent_tasks', fn (Blueprint $table) => $table->mediumText('description')->change());
