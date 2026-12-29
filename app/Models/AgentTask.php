@@ -39,7 +39,7 @@ class AgentTask extends Model
         'risk_score' => 'decimal:2',
         'delusion_risk_score' => 'decimal:2',
         'reality_alignment_score' => 'decimal:2',
-        'cost' => 'decimal:4',
+        'cost' => 'decimal:6',
         'due_at' => 'datetime',
         'started_at' => 'datetime',
         'completed_at' => 'datetime',

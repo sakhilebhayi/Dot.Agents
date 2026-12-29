@@ -7,11 +7,14 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * SQLite tells "abc" from "ABC" and stores text of any length. MariaDB does neither unless asked: a caller's second key would be taken for the
- * first and its work left undone, and a long text would be refused.
+ * first and its work left undone, and a long text would be refused. A short call to a model costs less than a hundredth of a cent, which SQLite
+ * keeps and four decimals would round to nothing, so costs keep six, as the runs they are added up from do.
  */
 return new class extends Migration
 {
     private const EXACT = ['agent_runs' => 'idempotency_key', 'agent_effects' => 'idempotency_key', 'workflow_executions' => 'idempotency_key', 'business_templates' => 'name'];
+
+    private const COSTS = ['usage_records' => 'total_cost', 'agent_tasks' => 'cost', 'workflow_executions' => 'total_cost', 'agent_scorecards' => 'total_cost'];
 
     public function up(): void
     {
@@ -22,6 +25,10 @@ return new class extends Migration
         foreach (self::EXACT as $table => $column) {
             $is = collect(Schema::getColumns($table))->firstWhere('name', $column);
             DB::statement("alter table `{$table}` modify `{$column}` {$is['type']} character set utf8mb4 collate utf8mb4_bin ".($is['nullable'] ? 'null' : 'not null'));
+        }
+
+        foreach (self::COSTS as $table => $column) {
+            Schema::table($table, fn (Blueprint $t) => $t->decimal($column, 12, 6)->default(0)->change());
         }
 
         Schema::table('agent_tasks', fn (Blueprint $table) => $table->mediumText('description')->change());

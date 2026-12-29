@@ -29,7 +29,7 @@ class WorkflowExecution extends Model
         'input_data' => 'array',
         'output_data' => 'array',
         'step_results' => 'array',
-        'total_cost' => 'decimal:4',
+        'total_cost' => 'decimal:6',
         'started_at' => 'datetime',
         'completed_at' => 'datetime',
         'taint' => 'integer',

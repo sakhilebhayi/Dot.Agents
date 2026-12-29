@@ -204,7 +204,8 @@ jobs:
           snapshot_database() {
             # On MariaDB the copy is made with the server's own dump tool, read back to the end and checked for every table.
             # The script is taken from the release that is about to be installed (CI tested exactly that commit).
-            if grep -qE '^DB_CONNECTION="?(mysql|mariadb)"?[[:space:]]*$' .env; then
+            local kind; kind="$({ grep -E '^DB_CONNECTION=' .env || true; } | tail -1 | cut -d= -f2- | tr -d "\"' \r")"   # however it is quoted
+            if [ "$kind" = mysql ] || [ "$kind" = mariadb ]; then
               mkdir -p "$HOME/dot-agents-db-snapshots" && chmod 700 "$HOME/dot-agents-db-snapshots" || return 1
               DB_SNAPSHOT="$HOME/dot-agents-db-snapshots/pre-$MODE-$STAMP.sql.gz"
               git show origin/main:scripts/deploy/mariadb-copy.php | DEPLOY_PATH="$PWD" OUT="$DB_SNAPSHOT" $PHP > /dev/null || { echo "::error::the MariaDB copy failed"; rm -f "$DB_SNAPSHOT"; return 1; }
@@ -213,7 +214,8 @@ jobs:
               echo "== Database snapshot: $DB_SNAPSHOT ($(du -h "$DB_SNAPSHOT" | cut -f1))  [restore: artisan down, gunzip -c it into the database with mariadb, artisan up]"
               return 0
             fi
-            if ! grep -qE '^DB_CONNECTION=("?)sqlite' .env; then echo "== Database snapshot: skipped (not SQLite)"; return 0; fi
+            # No copy, no deploy: a database this step does not know stops the release.
+            case "$kind" in sqlite|"") ;; *) echo "::error::DB_CONNECTION is neither SQLite nor MariaDB, so no copy can be made"; return 1 ;; esac
             local f; f="$(grep -E '^DB_DATABASE=' .env | tail -1 | cut -d= -f2- | tr -d "\"' ")"
             [ -n "$f" ] || f="database/database.sqlite"
             case "$f" in /*) ;; *) f="$DEPLOY_PATH/$f" ;; esac

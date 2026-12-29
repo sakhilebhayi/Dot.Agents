@@ -55,7 +55,11 @@ use Symfony\Component\Process\Process;
 
 require __DIR__.'/../../vendor/autoload.php';
 (require __DIR__.'/../../bootstrap/app.php')->make(Kernel::class)->bootstrap();
-restore_exception_handler(); // so that a fault ends the script with an error, not with success
+// Laravel shows an error it was not expecting and then ends with success: here that has to count as a failure.
+set_exception_handler(function (Throwable $e): void {
+    fwrite(STDERR, 'FAIL '.$e::class.': '.$e->getMessage().' at '.$e->getFile().':'.$e->getLine()."\n");
+    exit(1);
+});
 app()->isProduction() && exit('never in production');
 
 if (isset($argv[1])) {
@@ -145,7 +149,7 @@ $say = function (string $what, int $round, bool $ok, array $said, string $found,
 };
 
 for ($round = 1; $round <= 2; $round++) {
-    $owner = User::factory()->create();
+    $owner = User::factory()->create(['email' => 'race-'.str()->uuid().'@example.test']);
     $business = Organization::factory()->create(['owner_id' => $owner->id, 'plan' => 'race', 'domain' => Str::uuid().'.test']);
     $business->users()->attach($owner->id, ['role' => 'owner', 'is_primary' => true, 'joined_at' => now()]);
     session(['current_organization_id' => $business->id]);
@@ -229,7 +233,7 @@ for ($round = 1; $round <= 2; $round++) {
     $wrong = count(app(AuditChain::class)->verify());
     $say('entries saved while others are sealed', $round, $found === 5 && $wrong === 0, $said, "{$found} entries, {$wrong} breaks in the chain");
 
-    $people = array_map(fn () => User::factory()->create()->id, range(0, 5));
+    $people = array_map(fn () => User::factory()->create(['email' => 'race-'.str()->uuid().'@example.test'])->id, range(0, 5));
     $uuid = (string) Str::uuid();
     $said = six('company', $ids + ['people' => $people, 'uuid' => $uuid]);
     $found = [DB::table('teams')->where('infodot_team_uuid', $uuid)->count(), DB::table('organizations')->where('infodot_team_uuid', $uuid)->count(), DB::table('organization_user')->whereIn('user_id', $people)->count()];

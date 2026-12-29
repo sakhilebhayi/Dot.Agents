@@ -37,7 +37,7 @@ class AgentScorecard extends Model
         'user_satisfaction_score' => 'decimal:2',
         'learning_rate_score' => 'decimal:2',
         'overall_health_score' => 'decimal:2',
-        'total_cost' => 'decimal:4',
+        'total_cost' => 'decimal:6',
         'estimated_savings' => 'decimal:2',
         'estimated_revenue_impact' => 'decimal:2',
         'avg_response_time_ms' => 'decimal:2',
