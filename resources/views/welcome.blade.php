@@ -10,10 +10,7 @@
     <meta property="og:title" content="Dot.Agents. AI agents that stop and ask">
     <meta property="og:description" content="Agents that do real work with the tools you allow, and hold at a signal whenever something needs a person.">
     <meta property="og:url" content="{{ url('/') }}">
-    <meta property="og:image" content="{{ url('/og-image.png') }}">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:card" content="summary_large_image">
+    @include('partials.share-image')
     <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png">
     <link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
