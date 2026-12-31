@@ -53,8 +53,8 @@ class ScorecardViewerTest extends TestCase
         AgentScorecard::factory()->create([
             'agent_deployment_id' => $this->deployment->id,
             'organization_id' => $this->organization->id,
-            'period_start' => now()->subMonth()->startOfMonth()->toDateString(),
-            'period_end' => now()->subMonth()->endOfMonth()->toDateString(),
+            'period_start' => now()->subMonthNoOverflow()->startOfMonth()->toDateString(),
+            'period_end' => now()->subMonthNoOverflow()->endOfMonth()->toDateString(),
             'tasks_completed' => 111222,
         ]);
 
